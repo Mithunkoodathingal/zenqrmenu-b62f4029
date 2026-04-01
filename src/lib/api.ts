@@ -77,3 +77,49 @@ export async function verifyPayment(data: PaymentVerification): Promise<{ succes
   if (!res.ok) throw new Error("Payment verification failed");
   return res.json();
 }
+
+// ─── Auth ───
+
+export async function apiRegister(data: {
+  username: string;
+  email: string;
+  password1: string;
+  password2: string;
+}): Promise<{ success: boolean; message?: string; errors?: Record<string, string[]> }> {
+  const res = await fetch(`${BASE_URL}/api/register/`, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+  return res.json();
+}
+
+export async function apiLogin(data: {
+  username: string;
+  password: string;
+}): Promise<{ success: boolean; message?: string; user?: { username: string; email: string } }> {
+  const res = await fetch(`${BASE_URL}/api/login/`, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+  return res.json();
+}
+
+export async function apiLogout(): Promise<{ success: boolean }> {
+  const res = await fetch(`${BASE_URL}/api/logout/`, {
+    method: "POST",
+    credentials: "include",
+  });
+  return res.json();
+}
+
+export async function apiGetUser(): Promise<{ authenticated: boolean; user?: { username: string; email: string } }> {
+  const res = await fetch(`${BASE_URL}/api/user/`, {
+    credentials: "include",
+    headers: { "Accept": "application/json" },
+  });
+  return res.json();
+}
