@@ -168,8 +168,8 @@ const PricingPage = () => {
               <Loader2 className="h-8 w-8 animate-spin text-primary" />
             </div>
           ) : (
-            <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-              {plans.map((plan, i) => {
+            <div className={`grid gap-8 max-w-5xl mx-auto ${normalizedPlans.length === 4 ? 'md:grid-cols-2 lg:grid-cols-4' : 'md:grid-cols-3'}`}>
+              {normalizedPlans.map((plan, i) => {
                 const Icon = iconMap[plan.name] || Zap;
                 const isPaying = payingPlanId === plan.id;
 
