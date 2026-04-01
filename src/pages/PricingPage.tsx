@@ -7,7 +7,7 @@ import { Check, Loader2, Crown, Zap, Building2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { fetchPlans, createSubscription, verifyPayment, type Plan } from "@/lib/api";
+import { fetchPlans, createSubscription, verifyPayment, normalizePlan, type Plan } from "@/lib/api";
 import { loadRazorpayScript, openRazorpayCheckout } from "@/lib/razorpay";
 
 const iconMap: Record<string, React.ElementType> = {
