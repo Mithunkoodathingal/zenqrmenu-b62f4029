@@ -9,13 +9,11 @@ import {
   QrCode, Plus, Trash2, Utensils, Settings, BarChart3, LogOut,
   Image as ImageIcon, ClipboardList, ExternalLink
 } from "lucide-react";
-import MenuManager, { sampleCategories, sampleItems, type Category, type MenuItem } from "@/components/dashboard/MenuManager";
+import MenuManager from "@/components/dashboard/MenuManager";
 import OrdersManager from "@/components/dashboard/OrdersManager";
 
 const DashboardPage = () => {
   const [activeTab, setActiveTab] = useState<"menu" | "orders" | "qr" | "restaurant" | "analytics">("menu");
-  const [categories, setCategories] = useState<Category[]>(sampleCategories);
-  const [items, setItems] = useState<MenuItem[]>(sampleItems);
   const [tables, setTables] = useState([1, 2, 3, 4, 5, 6]);
   const [restaurantName, setRestaurantName] = useState("My Restaurant");
 
@@ -96,9 +94,7 @@ const DashboardPage = () => {
 
       {/* Main */}
       <main className="flex-1 lg:p-8 p-4 pt-28 lg:pt-8 overflow-auto">
-        {activeTab === "menu" && (
-          <MenuManager categories={categories} setCategories={setCategories} items={items} setItems={setItems} />
-        )}
+        {activeTab === "menu" && <MenuManager />}
 
         {activeTab === "orders" && <OrdersManager />}
 
@@ -209,7 +205,7 @@ const DashboardPage = () => {
                 { label: "Total Scans", value: "1,247", change: "+12%" },
                 { label: "Menu Views", value: "3,891", change: "+8%" },
                 { label: "Active Tables", value: tables.length.toString(), change: "" },
-                { label: "Menu Items", value: items.length.toString(), change: "" },
+                { label: "Menu Items", value: "—", change: "" },
               ].map((stat) => (
                 <Card key={stat.label} className="p-5 shadow-card">
                   <p className="text-sm text-muted-foreground">{stat.label}</p>
@@ -220,17 +216,7 @@ const DashboardPage = () => {
             </div>
             <Card className="p-6 shadow-card">
               <h3 className="font-semibold mb-4">Top Viewed Items</h3>
-              <div className="space-y-3">
-                {items.slice(0, 5).map((item, i) => (
-                  <div key={item.id} className="flex items-center justify-between py-2 border-b last:border-b-0">
-                    <div className="flex items-center gap-3">
-                      <span className="text-sm font-bold text-muted-foreground w-6">{i + 1}.</span>
-                      <span className="text-sm font-medium">{item.name}</span>
-                    </div>
-                    <span className="text-sm text-muted-foreground">{Math.floor(Math.random() * 200 + 50)} views</span>
-                  </div>
-                ))}
-              </div>
+              <p className="text-sm text-muted-foreground text-center py-4">Analytics data will appear here once connected.</p>
             </Card>
           </div>
         )}

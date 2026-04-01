@@ -1,0 +1,27 @@
+---
+name: Backend integration
+description: Django API endpoints, JWT auth, Razorpay flow, menu CRUD APIs
+type: feature
+---
+Django backend at zenqrmenu.com. Session auth for login/register, JWT Bearer tokens for menu APIs.
+
+Auth endpoints (session-based, credentials: "include"):
+- POST /api/register/
+- POST /api/login/
+- POST /api/logout/
+- GET  /api/user/
+
+Subscription/Payment endpoints:
+- GET  /subscription/api/plans/
+- POST /subscription/api/create/
+- POST /subscription/api/verify/
+
+Menu CRUD endpoints (JWT Bearer token):
+- GET/POST        /menu/api/categories/
+- PATCH/DELETE    /menu/api/categories/:id/
+- GET/POST        /menu/api/items/
+- PATCH/DELETE    /menu/api/items/:id/
+
+Token stored in localStorage via src/lib/auth.ts. Menu API layer in src/lib/menuApi.ts. React Query hooks in src/hooks/useMenuData.ts.
+
+**Important**: Login API must return a JWT token. Frontend stores it via setToken() and sends as Authorization: Bearer header for menu APIs.
