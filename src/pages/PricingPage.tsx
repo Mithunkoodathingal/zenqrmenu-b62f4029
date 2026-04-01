@@ -91,7 +91,7 @@ const PricingPage = () => {
       navigate("/register");
       return;
     }
-    if (plan.name === "Enterprise") {
+    if (plan.name === "Enterprise" && plan.price === 0) {
       window.location.href = "mailto:hello@zenqrmenu.com?subject=Enterprise%20Plan%20Inquiry";
       return;
     }
