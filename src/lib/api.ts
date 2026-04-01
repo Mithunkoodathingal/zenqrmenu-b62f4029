@@ -47,7 +47,7 @@ export async function createSubscription(planId: string | number): Promise<Razor
 
 // Verify payment after Razorpay checkout
 export async function verifyPayment(data: PaymentVerification): Promise<{ success: boolean; message?: string }> {
-  const res = await fetch(`${BASE_URL}/subscription/payment-success/`, {
+  const res = await fetch(`${BASE_URL}/subscription/api/verify/`, {
     method: "POST",
     credentials: "include",
     headers: { "Content-Type": "application/json" },
