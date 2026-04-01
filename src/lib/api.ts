@@ -13,8 +13,10 @@ export interface Plan {
 export interface RazorpayOrder {
   order_id: string;
   amount: number;
-  razorpay_key: string;
+  key: string;
+  razorpay_key?: string;
   currency?: string;
+  free?: boolean;
 }
 
 export interface PaymentVerification {

@@ -95,16 +95,24 @@ const PricingPage = () => {
     setPayingPlanId(plan.id);
 
     try {
-      // 1. Load Razorpay SDK
+      // 1. Create order on backend
+      const order = await createSubscription(plan.id);
+
+      // Handle free plan activation
+      if (order.free) {
+        toast({ title: "Success!", description: "Free plan activated successfully." });
+        navigate("/payment-success");
+        setPayingPlanId(null);
+        return;
+      }
+
+      // 2. Load Razorpay SDK
       const loaded = await loadRazorpayScript();
       if (!loaded) {
         toast({ title: "Error", description: "Failed to load payment gateway. Please try again.", variant: "destructive" });
         setPayingPlanId(null);
         return;
       }
-
-      // 2. Create order on backend
-      const order = await createSubscription(plan.id);
 
       // 3. Open Razorpay checkout
       openRazorpayCheckout(order, {
