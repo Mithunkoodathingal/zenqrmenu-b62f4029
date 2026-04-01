@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { QrCode, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiLogin } from "@/lib/api";
+import { setToken } from "@/lib/auth";
 
 const LoginPage = () => {
   const [username, setUsername] = useState("");
