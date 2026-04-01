@@ -8,7 +8,7 @@ const navItems = [
   { label: "Home", path: "/" },
   { label: "Features", path: "/#features" },
   { label: "How It Works", path: "/#how-it-works" },
-  { label: "Pricing", path: "/#pricing" },
+  { label: "Pricing", path: "/pricing" },
 ];
 
 const Navbar = () => {

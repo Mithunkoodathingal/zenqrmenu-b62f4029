@@ -288,7 +288,7 @@ const LandingPage = () => {
                     </li>
                   ))}
                 </ul>
-                <Link to="/register">
+                <Link to={plan.popular ? "/pricing" : "/register"}>
                   <Button
                     variant={plan.popular ? "hero" : "outline"}
                     className="w-full"
