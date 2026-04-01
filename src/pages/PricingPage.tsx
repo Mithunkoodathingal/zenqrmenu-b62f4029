@@ -247,7 +247,7 @@ const PricingPage = () => {
                           </>
                         ) : plan.name === "Free" ? (
                           "Start Free"
-                        ) : plan.name === "Enterprise" ? (
+                        ) : plan.name === "Enterprise" && plan.price === 0 ? (
                           "Contact Us"
                         ) : (
                           "Subscribe Now"
