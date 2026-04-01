@@ -39,7 +39,7 @@ export function openRazorpayCheckout(
   prefill?: { name?: string; email?: string; contact?: string }
 ) {
   const options = {
-    key: order.razorpay_key,
+    key: order.razorpay_key || (order as any).key,
     amount: order.amount,
     currency: order.currency || "INR",
     name: "Zen Menu",
