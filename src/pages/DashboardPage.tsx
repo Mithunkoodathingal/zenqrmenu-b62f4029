@@ -9,7 +9,7 @@ import {
   QrCode, Plus, Trash2, Utensils, Settings, BarChart3, LogOut,
   Image as ImageIcon, ClipboardList, ExternalLink
 } from "lucide-react";
-import MenuManager, { sampleCategories, sampleItems, type Category, type MenuItem } from "@/components/dashboard/MenuManager";
+import MenuManager from "@/components/dashboard/MenuManager";
 import OrdersManager from "@/components/dashboard/OrdersManager";
 
 const DashboardPage = () => {
