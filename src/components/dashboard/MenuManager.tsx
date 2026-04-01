@@ -5,7 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
 import {
-  Plus, Trash2, Edit, ChevronDown, ChevronUp, Image as ImageIcon
+  Plus, Trash2, Edit, ChevronDown, ChevronUp, Image as ImageIcon, Pause, Play
 } from "lucide-react";
 
 export type MenuItem = {
@@ -15,6 +15,7 @@ export type MenuItem = {
   price: string;
   category: string;
   image?: string;
+  paused?: boolean;
 };
 
 export type Category = {
@@ -149,18 +150,30 @@ const MenuManager = ({ categories, setCategories, items, setItems }: Props) => {
                     <p className="p-4 text-sm text-muted-foreground text-center">No items yet</p>
                   ) : (
                     catItems.map((item) => (
-                      <div key={item.id} className="flex items-center justify-between p-4 border-b last:border-b-0 hover:bg-muted/30 transition-colors">
+                      <div key={item.id} className={`flex items-center justify-between p-4 border-b last:border-b-0 hover:bg-muted/30 transition-colors ${item.paused ? "opacity-50" : ""}`}>
                         <div className="flex items-center gap-3">
                           <div className="h-10 w-10 rounded-lg bg-accent flex items-center justify-center">
                             <ImageIcon className="h-4 w-4 text-accent-foreground" />
                           </div>
                           <div>
-                            <p className="font-medium text-sm">{item.name}</p>
+                            <div className="flex items-center gap-2">
+                              <p className="font-medium text-sm">{item.name}</p>
+                              {item.paused && <span className="text-xs bg-muted text-muted-foreground px-1.5 py-0.5 rounded">Paused</span>}
+                            </div>
                             <p className="text-xs text-muted-foreground">{item.description}</p>
                           </div>
                         </div>
                         <div className="flex items-center gap-3">
                           <span className="font-semibold text-sm">₹{item.price}</span>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className={`h-8 w-8 ${item.paused ? "text-primary" : "text-muted-foreground"}`}
+                            onClick={() => setItems(items.map((i) => i.id === item.id ? { ...i, paused: !i.paused } : i))}
+                            title={item.paused ? "Resume item" : "Pause item"}
+                          >
+                            {item.paused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
+                          </Button>
                           <Button variant="ghost" size="icon" className="h-8 w-8"><Edit className="h-3.5 w-3.5" /></Button>
                           <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => deleteItem(item.id)}><Trash2 className="h-3.5 w-3.5" /></Button>
                         </div>
