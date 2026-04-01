@@ -21,8 +21,9 @@ const LoginPage = () => {
     try {
       const res = await apiLogin({ username, password });
       if (res.success) {
+        // Store JWT token if returned by backend
+        if ((res as any).token) setToken((res as any).token);
         toast({ title: "Welcome back!", description: `Logged in as ${res.user?.username || username}` });
-        navigate("/dashboard");
       } else {
         toast({ title: "Login Failed", description: res.message || "Invalid credentials.", variant: "destructive" });
       }
