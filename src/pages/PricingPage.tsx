@@ -12,6 +12,8 @@ import { loadRazorpayScript, openRazorpayCheckout } from "@/lib/razorpay";
 
 const iconMap: Record<string, React.ElementType> = {
   Free: Zap,
+  Basic: Crown,
+  Standard: Crown,
   Pro: Crown,
   Enterprise: Building2,
 };
