@@ -25,7 +25,7 @@ export interface PaymentVerification {
 
 // Fetch subscription plans
 export async function fetchPlans(): Promise<Plan[]> {
-  const res = await fetch(`${BASE_URL}/subscription/plans/`, {
+  const res = await fetch(`${BASE_URL}/subscription/`, {
     credentials: "include",
   });
   if (!res.ok) throw new Error("Failed to fetch plans");
