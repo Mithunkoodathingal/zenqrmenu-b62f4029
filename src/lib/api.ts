@@ -55,9 +55,13 @@ export async function createSubscription(planId: string | number): Promise<Razor
   const res = await fetch(`${BASE_URL}/subscription/api/create/`, {
     method: "POST",
     credentials: "include",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", "Accept": "application/json" },
     body: JSON.stringify({ plan_id: planId }),
   });
+  const contentType = res.headers.get("content-type") || "";
+  if (!contentType.includes("application/json")) {
+    throw new Error("LOGIN_REQUIRED");
+  }
   if (!res.ok) throw new Error("Failed to create subscription");
   return res.json();
 }
