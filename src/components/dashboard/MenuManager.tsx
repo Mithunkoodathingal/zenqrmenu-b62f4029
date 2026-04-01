@@ -8,7 +8,7 @@ import {
   Plus, Trash2, Edit, ChevronDown, ChevronUp, Image as ImageIcon, Pause, Play, Loader2, Check, X
 } from "lucide-react";
 import { useCategories, useMenuItems, useMenuMutations } from "@/hooks/useMenuData";
-import type { ApiCategory, ApiMenuItem } from "@/lib/menuApi";
+import type { ApiMenuItem } from "@/lib/menuApi";
 
 const MenuManager = () => {
   const { data: categories = [], isLoading: catsLoading } = useCategories();
