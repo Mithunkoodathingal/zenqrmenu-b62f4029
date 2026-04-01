@@ -25,7 +25,7 @@ export interface PaymentVerification {
 
 // Fetch subscription plans
 export async function fetchPlans(): Promise<Plan[]> {
-  const res = await fetch(`${BASE_URL}/subscription/`, {
+  const res = await fetch(`${BASE_URL}/subscription/api/plans/`, {
     credentials: "include",
     headers: { "Accept": "application/json" },
   });
@@ -35,10 +35,11 @@ export async function fetchPlans(): Promise<Plan[]> {
 
 // Create subscription + Razorpay order
 export async function createSubscription(planId: string | number): Promise<RazorpayOrder> {
-  const res = await fetch(`${BASE_URL}/subscription/create/${planId}/`, {
+  const res = await fetch(`${BASE_URL}/subscription/api/create/`, {
     method: "POST",
     credentials: "include",
     headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ plan_id: planId }),
   });
   if (!res.ok) throw new Error("Failed to create subscription");
   return res.json();
@@ -46,7 +47,7 @@ export async function createSubscription(planId: string | number): Promise<Razor
 
 // Verify payment after Razorpay checkout
 export async function verifyPayment(data: PaymentVerification): Promise<{ success: boolean; message?: string }> {
-  const res = await fetch(`${BASE_URL}/subscription/payment-success/`, {
+  const res = await fetch(`${BASE_URL}/subscription/api/verify/`, {
     method: "POST",
     credentials: "include",
     headers: { "Content-Type": "application/json" },
