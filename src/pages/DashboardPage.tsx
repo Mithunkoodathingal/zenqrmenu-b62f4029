@@ -14,8 +14,6 @@ import OrdersManager from "@/components/dashboard/OrdersManager";
 
 const DashboardPage = () => {
   const [activeTab, setActiveTab] = useState<"menu" | "orders" | "qr" | "restaurant" | "analytics">("menu");
-  const [categories, setCategories] = useState<Category[]>(sampleCategories);
-  const [items, setItems] = useState<MenuItem[]>(sampleItems);
   const [tables, setTables] = useState([1, 2, 3, 4, 5, 6]);
   const [restaurantName, setRestaurantName] = useState("My Restaurant");
 
