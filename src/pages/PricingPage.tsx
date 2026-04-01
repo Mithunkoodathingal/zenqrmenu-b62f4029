@@ -1,0 +1,265 @@
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Check, Loader2, Crown, Zap, Building2 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import { fetchPlans, createSubscription, verifyPayment, type Plan } from "@/lib/api";
+import { loadRazorpayScript, openRazorpayCheckout } from "@/lib/razorpay";
+
+const iconMap: Record<string, React.ElementType> = {
+  Free: Zap,
+  Pro: Crown,
+  Enterprise: Building2,
+};
+
+// Fallback plans when API isn't available
+const fallbackPlans: Plan[] = [
+  {
+    id: "free",
+    name: "Free",
+    price: 0,
+    period: "/month",
+    features: ["1 Restaurant", "Up to 20 menu items", "5 QR codes", "Basic analytics"],
+  },
+  {
+    id: "pro",
+    name: "Pro",
+    price: 499,
+    period: "/month",
+    features: [
+      "Unlimited restaurants",
+      "Unlimited menu items",
+      "Unlimited QR codes",
+      "Advanced analytics",
+      "Custom branding",
+      "Priority support",
+    ],
+    popular: true,
+  },
+  {
+    id: "enterprise",
+    name: "Enterprise",
+    price: 0,
+    period: "",
+    features: [
+      "Everything in Pro",
+      "Multi-location support",
+      "API access",
+      "Dedicated account manager",
+      "SLA guarantee",
+    ],
+  },
+];
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 30 },
+  visible: (i: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: { delay: i * 0.1, duration: 0.5, ease: [0.25, 0.1, 0.25, 1] as const },
+  }),
+};
+
+const PricingPage = () => {
+  const [plans, setPlans] = useState<Plan[]>(fallbackPlans);
+  const [loading, setLoading] = useState(true);
+  const [payingPlanId, setPayingPlanId] = useState<string | number | null>(null);
+  const navigate = useNavigate();
+  const { toast } = useToast();
+
+  useEffect(() => {
+    fetchPlans()
+      .then((data) => {
+        if (data && data.length > 0) setPlans(data);
+      })
+      .catch(() => {
+        // Use fallback plans
+      })
+      .finally(() => setLoading(false));
+  }, []);
+
+  const handleSubscribe = async (plan: Plan) => {
+    if (plan.name === "Free") {
+      navigate("/register");
+      return;
+    }
+    if (plan.name === "Enterprise") {
+      window.location.href = "mailto:hello@zenqrmenu.com?subject=Enterprise%20Plan%20Inquiry";
+      return;
+    }
+
+    setPayingPlanId(plan.id);
+
+    try {
+      // 1. Load Razorpay SDK
+      const loaded = await loadRazorpayScript();
+      if (!loaded) {
+        toast({ title: "Error", description: "Failed to load payment gateway. Please try again.", variant: "destructive" });
+        setPayingPlanId(null);
+        return;
+      }
+
+      // 2. Create order on backend
+      const order = await createSubscription(plan.id);
+
+      // 3. Open Razorpay checkout
+      openRazorpayCheckout(order, {
+        onSuccess: async (response) => {
+          try {
+            // 4. Verify payment on backend
+            await verifyPayment({
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+            });
+            navigate("/payment-success");
+          } catch {
+            navigate("/payment-failure");
+          }
+        },
+        onFailure: () => {
+          toast({ title: "Payment Cancelled", description: "You cancelled the payment. No charges were made.", variant: "destructive" });
+          setPayingPlanId(null);
+        },
+      });
+    } catch {
+      toast({ title: "Error", description: "Could not initiate payment. Please try again.", variant: "destructive" });
+    } finally {
+      setPayingPlanId(null);
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      <Navbar />
+      <main className="flex-1 py-20 lg:py-28">
+        <div className="container">
+          <motion.div
+            initial="hidden"
+            animate="visible"
+            variants={fadeUp}
+            custom={0}
+            className="text-center max-w-2xl mx-auto mb-16"
+          >
+            <h1 className="text-3xl md:text-5xl font-extrabold font-heading">
+              Simple, <span className="text-gradient">Transparent Pricing</span>
+            </h1>
+            <p className="mt-4 text-muted-foreground text-lg">
+              Start free and upgrade as your business grows. No hidden fees, cancel anytime.
+            </p>
+          </motion.div>
+
+          {loading ? (
+            <div className="flex justify-center py-20">
+              <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            </div>
+          ) : (
+            <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+              {plans.map((plan, i) => {
+                const Icon = iconMap[plan.name] || Zap;
+                const isPaying = payingPlanId === plan.id;
+
+                return (
+                  <motion.div
+                    key={plan.id}
+                    initial="hidden"
+                    animate="visible"
+                    variants={fadeUp}
+                    custom={i + 1}
+                  >
+                    <Card
+                      className={`relative p-8 flex flex-col h-full transition-all duration-300 hover:shadow-elevated ${
+                        plan.popular
+                          ? "border-primary border-2 shadow-elevated scale-[1.02]"
+                          : "shadow-card"
+                      }`}
+                    >
+                      {plan.popular && (
+                        <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 gradient-primary text-primary-foreground text-xs font-bold px-5 py-1.5 rounded-full shadow-sm">
+                          Most Popular
+                        </span>
+                      )}
+
+                      <div className="flex items-center gap-3 mb-6">
+                        <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${plan.popular ? "gradient-primary" : "bg-accent"}`}>
+                          <Icon className={`h-5 w-5 ${plan.popular ? "text-primary-foreground" : "text-accent-foreground"}`} />
+                        </div>
+                        <h3 className="text-xl font-bold">{plan.name}</h3>
+                      </div>
+
+                      <div className="mb-6">
+                        {plan.price > 0 ? (
+                          <>
+                            <span className="text-4xl font-extrabold">₹{plan.price}</span>
+                            <span className="text-muted-foreground">{plan.period}</span>
+                          </>
+                        ) : plan.name === "Enterprise" ? (
+                          <span className="text-4xl font-extrabold">Custom</span>
+                        ) : (
+                          <>
+                            <span className="text-4xl font-extrabold">₹0</span>
+                            <span className="text-muted-foreground">/month</span>
+                          </>
+                        )}
+                      </div>
+
+                      <ul className="space-y-3 mb-8 flex-1">
+                        {plan.features.map((f) => (
+                          <li key={f} className="flex items-start gap-2.5 text-sm">
+                            <Check className="h-4 w-4 text-primary mt-0.5 shrink-0" />
+                            <span className="text-muted-foreground">{f}</span>
+                          </li>
+                        ))}
+                      </ul>
+
+                      <Button
+                        variant={plan.popular ? "hero" : "outline"}
+                        className="w-full"
+                        onClick={() => handleSubscribe(plan)}
+                        disabled={isPaying}
+                      >
+                        {isPaying ? (
+                          <>
+                            <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                            Processing...
+                          </>
+                        ) : plan.name === "Free" ? (
+                          "Start Free"
+                        ) : plan.name === "Enterprise" ? (
+                          "Contact Us"
+                        ) : (
+                          "Subscribe Now"
+                        )}
+                      </Button>
+                    </Card>
+                  </motion.div>
+                );
+              })}
+            </div>
+          )}
+
+          {/* FAQ-style trust section */}
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            variants={fadeUp}
+            custom={0}
+            className="mt-20 text-center max-w-2xl mx-auto"
+          >
+            <p className="text-sm text-muted-foreground">
+              🔒 Payments secured by Razorpay • Cancel anytime • No hidden charges
+            </p>
+          </motion.div>
+        </div>
+      </main>
+      <Footer />
+    </div>
+  );
+};
+
+export default PricingPage;

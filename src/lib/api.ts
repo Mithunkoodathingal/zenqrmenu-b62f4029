@@ -1,0 +1,56 @@
+// API configuration — update BASE_URL to your Django backend
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://www.zenqrmenu.com";
+
+export interface Plan {
+  id: number | string;
+  name: string;
+  price: number;
+  period: string;
+  features: string[];
+  popular?: boolean;
+}
+
+export interface RazorpayOrder {
+  order_id: string;
+  amount: number;
+  razorpay_key: string;
+  currency?: string;
+}
+
+export interface PaymentVerification {
+  razorpay_order_id: string;
+  razorpay_payment_id: string;
+  razorpay_signature: string;
+}
+
+// Fetch subscription plans
+export async function fetchPlans(): Promise<Plan[]> {
+  const res = await fetch(`${BASE_URL}/subscription/plans/`, {
+    credentials: "include",
+  });
+  if (!res.ok) throw new Error("Failed to fetch plans");
+  return res.json();
+}
+
+// Create subscription + Razorpay order
+export async function createSubscription(planId: string | number): Promise<RazorpayOrder> {
+  const res = await fetch(`${BASE_URL}/subscription/create/${planId}/`, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+  });
+  if (!res.ok) throw new Error("Failed to create subscription");
+  return res.json();
+}
+
+// Verify payment after Razorpay checkout
+export async function verifyPayment(data: PaymentVerification): Promise<{ success: boolean; message?: string }> {
+  const res = await fetch(`${BASE_URL}/subscription/payment-success/`, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) throw new Error("Payment verification failed");
+  return res.json();
+}
