@@ -58,6 +58,9 @@ export async function createSubscription(planId: string | number): Promise<Razor
     headers: { "Content-Type": "application/json", "Accept": "application/json" },
     body: JSON.stringify({ plan_id: planId }),
   });
+  if (res.status === 401 || res.status === 403) {
+    throw new Error("LOGIN_REQUIRED");
+  }
   const contentType = res.headers.get("content-type") || "";
   if (!contentType.includes("application/json")) {
     throw new Error("LOGIN_REQUIRED");
