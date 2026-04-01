@@ -35,10 +35,11 @@ export async function fetchPlans(): Promise<Plan[]> {
 
 // Create subscription + Razorpay order
 export async function createSubscription(planId: string | number): Promise<RazorpayOrder> {
-  const res = await fetch(`${BASE_URL}/subscription/create/${planId}/`, {
+  const res = await fetch(`${BASE_URL}/subscription/api/create/`, {
     method: "POST",
     credentials: "include",
     headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ plan_id: planId }),
   });
   if (!res.ok) throw new Error("Failed to create subscription");
   return res.json();
