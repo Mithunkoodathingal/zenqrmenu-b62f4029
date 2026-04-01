@@ -218,6 +218,12 @@ const PricingPage = () => {
                       </div>
 
                       <ul className="space-y-3 mb-8 flex-1">
+                        {plan.table_limit && (
+                          <li className="flex items-start gap-2.5 text-sm">
+                            <Check className="h-4 w-4 text-primary mt-0.5 shrink-0" />
+                            <span className="text-muted-foreground">Up to {plan.table_limit} tables</span>
+                          </li>
+                        )}
                         {plan.features.map((f) => (
                           <li key={f} className="flex items-start gap-2.5 text-sm">
                             <Check className="h-4 w-4 text-primary mt-0.5 shrink-0" />
