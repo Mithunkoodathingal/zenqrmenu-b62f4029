@@ -20,7 +20,7 @@ export function normalizePlan(plan: Plan): Plan & { features: string[] } {
   return {
     ...plan,
     features,
-    period: plan.period || (plan.duration_days ? `/${plan.duration_days} days` : "/month"),
+    period: plan.period || (plan.duration_days === 30 ? "/month" : plan.duration_days ? `/${plan.duration_days} days` : "/month"),
     popular: plan.popular ?? plan.name === "Standard",
   };
 }
