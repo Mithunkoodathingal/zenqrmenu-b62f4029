@@ -5,7 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
 import {
-  Plus, Trash2, Edit, ChevronDown, ChevronUp, Image as ImageIcon
+  Plus, Trash2, Edit, ChevronDown, ChevronUp, Image as ImageIcon, Pause, Play
 } from "lucide-react";
 
 export type MenuItem = {
