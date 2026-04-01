@@ -94,9 +94,7 @@ const DashboardPage = () => {
 
       {/* Main */}
       <main className="flex-1 lg:p-8 p-4 pt-28 lg:pt-8 overflow-auto">
-        {activeTab === "menu" && (
-          <MenuManager categories={categories} setCategories={setCategories} items={items} setItems={setItems} />
-        )}
+        {activeTab === "menu" && <MenuManager />}
 
         {activeTab === "orders" && <OrdersManager />}
 
