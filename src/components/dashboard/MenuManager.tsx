@@ -15,6 +15,7 @@ export type MenuItem = {
   price: string;
   category: string;
   image?: string;
+  paused?: boolean;
 };
 
 export type Category = {
