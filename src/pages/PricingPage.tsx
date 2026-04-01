@@ -82,6 +82,8 @@ const PricingPage = () => {
       .finally(() => setLoading(false));
   }, []);
 
+  const normalizedPlans = useMemo(() => plans.map(normalizePlan), [plans]);
+
   const handleSubscribe = async (plan: Plan) => {
     if (plan.name === "Free") {
       navigate("/register");
