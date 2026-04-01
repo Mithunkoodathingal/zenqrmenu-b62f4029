@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -7,11 +7,13 @@ import { Check, Loader2, Crown, Zap, Building2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { fetchPlans, createSubscription, verifyPayment, type Plan } from "@/lib/api";
+import { fetchPlans, createSubscription, verifyPayment, normalizePlan, type Plan } from "@/lib/api";
 import { loadRazorpayScript, openRazorpayCheckout } from "@/lib/razorpay";
 
 const iconMap: Record<string, React.ElementType> = {
   Free: Zap,
+  Basic: Crown,
+  Standard: Crown,
   Pro: Crown,
   Enterprise: Building2,
 };
@@ -82,12 +84,14 @@ const PricingPage = () => {
       .finally(() => setLoading(false));
   }, []);
 
+  const normalizedPlans = useMemo(() => plans.map(normalizePlan), [plans]);
+
   const handleSubscribe = async (plan: Plan) => {
     if (plan.name === "Free") {
       navigate("/register");
       return;
     }
-    if (plan.name === "Enterprise") {
+    if (plan.name === "Enterprise" && plan.price === 0) {
       window.location.href = "mailto:hello@zenqrmenu.com?subject=Enterprise%20Plan%20Inquiry";
       return;
     }
@@ -166,8 +170,8 @@ const PricingPage = () => {
               <Loader2 className="h-8 w-8 animate-spin text-primary" />
             </div>
           ) : (
-            <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-              {plans.map((plan, i) => {
+            <div className={`grid gap-8 max-w-5xl mx-auto ${normalizedPlans.length === 4 ? 'md:grid-cols-2 lg:grid-cols-4' : 'md:grid-cols-3'}`}>
+              {normalizedPlans.map((plan, i) => {
                 const Icon = iconMap[plan.name] || Zap;
                 const isPaying = payingPlanId === plan.id;
 
@@ -216,6 +220,12 @@ const PricingPage = () => {
                       </div>
 
                       <ul className="space-y-3 mb-8 flex-1">
+                        {plan.table_limit && (
+                          <li className="flex items-start gap-2.5 text-sm">
+                            <Check className="h-4 w-4 text-primary mt-0.5 shrink-0" />
+                            <span className="text-muted-foreground">Up to {plan.table_limit} tables</span>
+                          </li>
+                        )}
                         {plan.features.map((f) => (
                           <li key={f} className="flex items-start gap-2.5 text-sm">
                             <Check className="h-4 w-4 text-primary mt-0.5 shrink-0" />

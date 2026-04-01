@@ -5,9 +5,24 @@ export interface Plan {
   id: number | string;
   name: string;
   price: number;
-  period: string;
-  features: string[];
+  period?: string;
+  duration_days?: number;
+  table_limit?: number;
+  features: string[] | string;
   popular?: boolean;
+}
+
+// Normalize backend plan data
+export function normalizePlan(plan: Plan): Plan & { features: string[] } {
+  const features = typeof plan.features === "string"
+    ? plan.features.split(",").map((f) => f.trim()).filter(Boolean)
+    : plan.features;
+  return {
+    ...plan,
+    features,
+    period: plan.period || (plan.duration_days ? `/${plan.duration_days} days` : "/month"),
+    popular: plan.popular ?? plan.name === "Standard",
+  };
 }
 
 export interface RazorpayOrder {
