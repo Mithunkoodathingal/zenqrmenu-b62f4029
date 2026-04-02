@@ -1,16 +1,15 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
 import {
-  QrCode, Plus, Trash2, Utensils, Settings, BarChart3, LogOut,
-  Image as ImageIcon, ClipboardList, ExternalLink
+  QrCode, Utensils, Settings, BarChart3, LogOut,
+  ClipboardList,
 } from "lucide-react";
 import MenuManager from "@/components/dashboard/MenuManager";
 import OrdersManager from "@/components/dashboard/OrdersManager";
+import QRManager from "@/components/dashboard/QRManager";
+import RestaurantSettings from "@/components/dashboard/RestaurantSettings";
 
 const DashboardPage = () => {
   const [activeTab, setActiveTab] = useState<"menu" | "orders" | "qr" | "restaurant" | "analytics">("menu");
