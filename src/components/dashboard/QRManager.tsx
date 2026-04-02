@@ -14,8 +14,8 @@ type QRStyle = "minimal" | "dark" | "instagram" | "gold";
 const QR_STYLES: { key: QRStyle; label: string; desc: string }[] = [
   { key: "minimal", label: "Minimal", desc: "Clean & simple" },
   { key: "dark", label: "Dark", desc: "Sleek dark mode" },
-  { key: "instagram", label: "Instagram", desc: "Gradient vibes" },
-  { key: "gold", label: "Premium Gold", desc: "Luxury feel" },
+  { key: "instagram", label: "Cool", desc: "Gradient vibes" },
+  { key: "gold", label: "Vibrant", desc: "Luxury feel" },
 ];
 
 const getQRColors = (style: QRStyle) => {
