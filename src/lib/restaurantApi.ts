@@ -224,6 +224,17 @@ export async function fetchTables(): Promise<RestaurantTable[]> {
   return res.json();
 }
 
+export async function createTable(): Promise<RestaurantTable> {
+  const res = await fetch(`${BASE_URL}/menu/api/tables/`, {
+    method: "POST",
+    headers: { Accept: "application/json", "Content-Type": "application/json", ...authHeaders() },
+    credentials: "include",
+  });
+  if (res.status === 401) throw new Error("LOGIN_REQUIRED");
+  if (!res.ok) throw new Error("Failed to create table");
+  return res.json();
+}
+
 // ─── Public Menu (no auth) ───
 
 export async function fetchPublicMenu(tableId: string): Promise<PublicMenuData> {
