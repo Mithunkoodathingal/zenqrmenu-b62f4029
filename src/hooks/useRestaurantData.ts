@@ -5,6 +5,7 @@ import {
   fetchPublicMenu,
   fetchTables,
   createTable,
+  deleteTable,
   type RestaurantProfile,
 } from "@/lib/restaurantApi";
 
@@ -38,7 +39,17 @@ export function useTables() {
 export function useCreateTable() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: createTable,
+    mutationFn: (tableNumber: number) => createTable(tableNumber),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["tables"] });
+    },
+  });
+}
+
+export function useDeleteTable() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (tableId: number) => deleteTable(tableId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tables"] });
     },

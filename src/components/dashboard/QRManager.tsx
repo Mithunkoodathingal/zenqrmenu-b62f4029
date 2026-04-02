@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { QrCode, Plus, Trash2, ExternalLink, Download, Sparkles, Loader2 } from "lucide-react";
-import { useRestaurantProfile, useTables, useCreateTable } from "@/hooks/useRestaurantData";
+import { useRestaurantProfile, useTables, useCreateTable, useDeleteTable } from "@/hooks/useRestaurantData";
 import StyledQRCode, { downloadStyledQR, type QRStyle } from "./StyledQRCode";
 
 const PUBLISHED_URL = "https://zenqrmenu.lovable.app";
@@ -79,6 +79,7 @@ const QRManager = () => {
   const { data: profile } = useRestaurantProfile();
   const { data: fetchedTables, isLoading: tablesLoading, isError: tablesError } = useTables();
   const createTableMutation = useCreateTable();
+  const deleteTableMutation = useDeleteTable();
 
   const tables = fetchedTables ?? [];
 
@@ -114,7 +115,10 @@ const QRManager = () => {
             variant="hero"
             size="sm"
             disabled={createTableMutation.isPending}
-            onClick={() => createTableMutation.mutate()}
+            onClick={() => {
+              const maxNum = tables.reduce((max, t) => Math.max(max, Number(t.table_number) || 0), 0);
+              createTableMutation.mutate(maxNum + 1);
+            }}
           >
             {createTableMutation.isPending ? (
               <Loader2 className="h-4 w-4 mr-1 animate-spin" />
@@ -208,6 +212,19 @@ const QRManager = () => {
                   </Button>
                 </>
               )}
+              <Button
+                variant="outline"
+                size="sm"
+                className={getDeleteClass(qrStyle)}
+                disabled={deleteTableMutation.isPending}
+                onClick={() => {
+                  if (confirm(`Delete Table ${table.table_number}?`)) {
+                    deleteTableMutation.mutate(table.id);
+                  }
+                }}
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+              </Button>
             </div>
           </Card>
         ))}
