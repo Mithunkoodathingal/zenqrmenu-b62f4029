@@ -1,5 +1,4 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   fetchRestaurantProfile,
   updateRestaurantProfile,
@@ -40,7 +39,17 @@ export function useTables() {
 export function useCreateTable() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: createTable,
+    mutationFn: (tableNumber: number) => createTable(tableNumber),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["tables"] });
+    },
+  });
+}
+
+export function useDeleteTable() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (tableId: number) => deleteTable(tableId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tables"] });
     },
