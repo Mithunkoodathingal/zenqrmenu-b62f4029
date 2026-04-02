@@ -243,5 +243,6 @@ export async function fetchPublicMenu(tableId: string): Promise<PublicMenuData> 
   });
   if (!res.ok) throw new Error("Menu not found");
   const data = await res.json();
+  console.log("[fetchPublicMenu] raw API response:", JSON.stringify(data).substring(0, 2000));
   return normalizePublicMenuData(data);
 }
