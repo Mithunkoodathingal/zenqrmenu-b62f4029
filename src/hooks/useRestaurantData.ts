@@ -3,6 +3,7 @@ import {
   fetchRestaurantProfile,
   updateRestaurantProfile,
   fetchPublicMenu,
+  fetchTables,
   type RestaurantProfile,
 } from "@/lib/restaurantApi";
 

@@ -206,6 +206,24 @@ export async function updateRestaurantProfile(
   return res.json();
 }
 
+// ─── Tables (auth required) ───
+
+export interface RestaurantTable {
+  id: number;
+  table_number: string;
+  qr_code?: string;
+}
+
+export async function fetchTables(): Promise<RestaurantTable[]> {
+  const res = await fetch(`${BASE_URL}/menu/api/tables/`, {
+    headers: { Accept: "application/json", ...authHeaders() },
+    credentials: "include",
+  });
+  if (res.status === 401) throw new Error("LOGIN_REQUIRED");
+  if (!res.ok) throw new Error("Failed to fetch tables");
+  return res.json();
+}
+
 // ─── Public Menu (no auth) ───
 
 export async function fetchPublicMenu(tableId: string): Promise<PublicMenuData> {
