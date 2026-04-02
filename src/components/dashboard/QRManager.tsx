@@ -46,13 +46,13 @@ const getCardStyle = (style: QRStyle) => {
 const getQRWrapper = (style: QRStyle) => {
   switch (style) {
     case "minimal":
-      return "bg-background rounded-xl p-3";
+      return "bg-white rounded-2xl p-3 shadow-sm";
     case "dark":
-      return "bg-[#0f172a] rounded-xl p-3";
+      return "bg-[#0C0A1A] rounded-2xl p-3 ring-1 ring-[#38BDF8]/10";
     case "instagram":
       return "bg-white rounded-2xl p-3 shadow-inner";
     case "gold":
-      return "bg-[#1a1a1a] rounded-xl p-3 ring-1 ring-[#d4a017]/30";
+      return "bg-[#111111] rounded-2xl p-3 ring-1 ring-[#FFD700]/20";
   }
 };
 
