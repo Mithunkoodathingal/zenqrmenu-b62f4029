@@ -34,7 +34,7 @@ const RestaurantSettings = () => {
     setAddress(profile.address || "");
     setPhone(profile.phone || "");
     if (profile.logo) setLogoPreview(resolveImageUrl(profile.logo) || "");
-    if (profile.cover_photo) setCoverPreview(resolveImageUrl(profile.cover_photo) || "");
+    if (profile.cover_image) setCoverPreview(resolveImageUrl(profile.cover_image) || "");
     setInitialized(true);
   }
 
@@ -52,7 +52,7 @@ const RestaurantSettings = () => {
   const handleSave = () => {
     const data: Record<string, unknown> = { name, cuisine_type: cuisineType, address, phone };
     if (logoFile) data.logo = logoFile;
-    if (coverFile) data.cover_photo = coverFile;
+    if (coverFile) data.cover_image = coverFile;
 
     updateMutation.mutate(data, {
       onSuccess: () => {
