@@ -90,7 +90,7 @@ function normalizeItem(item: RawMenuItem) {
     price,
     description: item.description?.trim() || "",
     category: categoryId,
-    is_available: item.is_available ?? item.available ?? true,
+    is_available: item.is_available ?? item.available ?? false,
     image: item.image ?? item.image_url ?? null,
     is_veg: item.is_veg ?? item.veg,
   };
