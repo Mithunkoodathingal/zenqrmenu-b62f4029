@@ -51,6 +51,7 @@ type RawMenuItem = {
   category_id?: number | string | null;
   is_available?: boolean;
   available?: boolean;
+  is_paused?: boolean;
   image?: string | null;
   image_url?: string | null;
   is_veg?: boolean;
@@ -90,7 +91,10 @@ function normalizeItem(item: RawMenuItem) {
     price,
     description: item.description?.trim() || "",
     category: categoryId,
-    is_available: item.is_available ?? item.available ?? true,
+    is_available:
+      typeof item.is_paused === "boolean"
+        ? !item.is_paused
+        : item.is_available ?? item.available ?? true,
     image: item.image ?? item.image_url ?? null,
     is_veg: item.is_veg ?? item.veg,
   };
@@ -210,7 +214,7 @@ export async function fetchPublicMenu(restaurantId: string): Promise<PublicMenuD
   });
   if (!res.ok) throw new Error("Menu not found");
   const data = await res.json();
-  // Debug: log raw items to verify is_available from backend
-  console.log("[PublicMenu] raw items sample:", (data?.items ?? data?.menu_items ?? []).slice(0, 3).map((i: any) => ({ id: i.id, name: i.name, is_available: i.is_available, available: i.available })));
+  // Debug: log raw items to verify pause fields from backend
+  console.log("[PublicMenu] raw items sample:", (data?.items ?? data?.menu_items ?? []).slice(0, 3).map((i: any) => ({ id: i.id, name: i.name, is_available: i.is_available, available: i.available, is_paused: i.is_paused })));
   return normalizePublicMenuData(data);
 }

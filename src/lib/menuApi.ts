@@ -19,9 +19,40 @@ export interface ApiMenuItem {
   image?: string | null;
 }
 
-export type MenuItemInput = Omit<ApiMenuItem, "id" | "image"> & {
+type RawApiMenuItem = {
+  id: number;
+  name: string;
+  price: number;
+  description: string;
+  category: number | { id?: number };
+  is_available?: boolean;
+  available?: boolean;
+  is_paused?: boolean;
+  image?: string | null;
+};
+
+export type MenuItemInput = Omit<ApiMenuItem, "id" | "image" | "is_available"> & {
+  is_available?: boolean;
+  is_paused?: boolean;
   image?: string | File | null;
 };
+
+function normalizeAvailability(item: Pick<RawApiMenuItem, "is_available" | "available" | "is_paused">) {
+  if (typeof item.is_paused === "boolean") return !item.is_paused;
+  return item.is_available ?? item.available ?? true;
+}
+
+function normalizeMenuItem(item: RawApiMenuItem): ApiMenuItem {
+  return {
+    id: item.id,
+    name: item.name,
+    price: Number(item.price),
+    description: item.description ?? "",
+    category: typeof item.category === "object" ? Number(item.category?.id) : Number(item.category),
+    is_available: normalizeAvailability(item),
+    image: item.image ?? null,
+  };
+}
 
 export function resolveMenuImageUrl(image?: string | null): string | undefined {
   if (!image) return undefined;
@@ -51,18 +82,26 @@ async function getErrorMessage(res: Response, fallback: string): Promise<string>
 }
 
 function buildMenuItemBody(data: Partial<MenuItemInput>) {
+  const normalizedData: Partial<MenuItemInput> = { ...data };
+
+  if (typeof normalizedData.is_available === "boolean" && typeof normalizedData.is_paused !== "boolean") {
+    normalizedData.is_paused = !normalizedData.is_available;
+  }
+
+  delete normalizedData.is_available;
+
   const headers = { Accept: "application/json", ...authHeaders() };
-  const hasFile = data.image instanceof File;
+  const hasFile = normalizedData.image instanceof File;
 
   if (!hasFile) {
     return {
       headers: { "Content-Type": "application/json", ...headers },
-      body: JSON.stringify(data),
+      body: JSON.stringify(normalizedData),
     };
   }
 
   const formData = new FormData();
-  Object.entries(data).forEach(([key, value]) => {
+  Object.entries(normalizedData).forEach(([key, value]) => {
     if (value === undefined) return;
     if (value === null) {
       formData.append(key, "");
@@ -137,7 +176,8 @@ export async function fetchMenuItems(): Promise<ApiMenuItem[]> {
   });
   if (res.status === 401) throw new Error("LOGIN_REQUIRED");
   if (!res.ok) throw new Error(await getErrorMessage(res, "Failed to fetch menu items"));
-  return res.json();
+  const data = await res.json();
+  return Array.isArray(data) ? data.map((item) => normalizeMenuItem(item as RawApiMenuItem)) : [];
 }
 
 export async function createMenuItem(data: MenuItemInput): Promise<ApiMenuItem> {
@@ -150,7 +190,7 @@ export async function createMenuItem(data: MenuItemInput): Promise<ApiMenuItem> 
   });
   if (res.status === 401) throw new Error("LOGIN_REQUIRED");
   if (!res.ok) throw new Error(await getErrorMessage(res, "Failed to create menu item"));
-  return res.json();
+  return normalizeMenuItem((await res.json()) as RawApiMenuItem);
 }
 
 export async function updateMenuItem(id: number, data: Partial<MenuItemInput>): Promise<ApiMenuItem> {
@@ -163,7 +203,7 @@ export async function updateMenuItem(id: number, data: Partial<MenuItemInput>): 
   });
   if (res.status === 401) throw new Error("LOGIN_REQUIRED");
   if (!res.ok) throw new Error(await getErrorMessage(res, "Failed to update menu item"));
-  return res.json();
+  return normalizeMenuItem((await res.json()) as RawApiMenuItem);
 }
 
 export async function deleteMenuItem(id: number): Promise<void> {
