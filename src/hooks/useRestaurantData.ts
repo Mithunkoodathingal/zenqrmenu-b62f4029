@@ -30,5 +30,6 @@ export function usePublicMenu(restaurantId: string | null) {
     queryKey: ["publicMenu", restaurantId],
     queryFn: () => fetchPublicMenu(restaurantId!),
     enabled: !!restaurantId,
+    staleTime: 0,
   });
 }
