@@ -73,10 +73,10 @@ const getStylePreviewClass = (style: QRStyle, isActive: boolean) => {
 
 const getSubtextClass = (style: QRStyle) => {
   switch (style) {
-    case "minimal": return "text-muted-foreground";
+    case "minimal": return "text-[#EA580C]/60";
     case "dark": return "text-[#64748b]";
     case "instagram": return "text-white/70";
-    case "gold": return "text-[#d4a017]/60";
+    case "gold": return "text-[#FFD700]/50";
   }
 };
 
