@@ -65,7 +65,7 @@ const DashboardPage = () => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-
+  const handleLogout = async () => {
     try { await apiLogout(); } catch { /* ignore */ }
     clearToken();
     clearStoredUser();
