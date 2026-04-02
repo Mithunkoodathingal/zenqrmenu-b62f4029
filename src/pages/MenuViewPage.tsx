@@ -188,11 +188,11 @@ const MenuViewPage = () => {
             <div>
               <h1 className="text-lg font-bold font-heading">{restaurant.name}</h1>
               <p className="text-xs text-muted-foreground -mt-0.5 line-clamp-1">
-                {restaurant.address?.split(",")[0]?.trim() || table}
+                {restaurant.address?.split(",")[0]?.trim() || tableId}
               </p>
             </div>
             <Badge variant="outline" className="text-xs font-medium">
-              {table}
+              {tableId}
             </Badge>
           </div>
         </div>
