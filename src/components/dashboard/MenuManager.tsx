@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import { useCategories, useMenuItems, useMenuMutations } from "@/hooks/useMenuData";
 import { resolveMenuImageUrl, type ApiMenuItem, type MenuItemInput } from "@/lib/menuApi";
-import { readHiddenItemOverrides, writeHiddenItemOverrides } from "@/lib/hiddenItems";
+import { readHiddenItemOverrides, writeHiddenItemOverrides, type HiddenItemOverrides } from "@/lib/hiddenItems";
 import { useToast } from "@/hooks/use-toast";
 
 type MenuItemFormState = {
