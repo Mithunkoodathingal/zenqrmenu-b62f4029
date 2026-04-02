@@ -148,7 +148,7 @@ const MenuManager = () => {
           const isExpanded = expandedCats.has(cat.id);
           return (
             <Card key={cat.id} className="shadow-card overflow-hidden">
-              <button onClick={() => toggleCategory(cat.id)} className="w-full flex items-center justify-between p-4 hover:bg-muted/50 transition-colors">
+              <div className="w-full flex items-center justify-between p-4 hover:bg-muted/50 transition-colors cursor-pointer" onClick={() => toggleCategory(cat.id)}>
                 <div className="flex items-center gap-3">
                   <span className="font-semibold">{cat.name}</span>
                   <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded-full">{catItems.length} items</span>
@@ -162,7 +162,7 @@ const MenuManager = () => {
                   </Button>
                   {isExpanded ? <ChevronUp className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
                 </div>
-              </button>
+              </div>
               {isExpanded && (
                 <div className="border-t">
                   {catItems.length === 0 ? (
