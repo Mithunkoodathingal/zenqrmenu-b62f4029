@@ -34,7 +34,7 @@ const RestaurantSettings = () => {
     setAddress(profile.address || "");
     setPhone(profile.phone || "");
     if (profile.logo) setLogoPreview(resolveImageUrl(profile.logo) || "");
-    if (profile.cover_photo) setCoverPreview(resolveImageUrl(profile.cover_photo) || "");
+    if (profile.cover_image) setCoverPreview(resolveImageUrl(profile.cover_image) || "");
     setInitialized(true);
   }
 
