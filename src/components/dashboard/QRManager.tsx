@@ -33,13 +33,13 @@ const getQRColors = (style: QRStyle) => {
 const getCardStyle = (style: QRStyle) => {
   switch (style) {
     case "minimal":
-      return "bg-card border shadow-card";
+      return "bg-[#FFF7ED] border-primary/20 shadow-card text-[#9A3412]";
     case "dark":
-      return "bg-[#0f172a] border-[#1e293b] text-[#e2e8f0] shadow-lg";
+      return "bg-[#0C0A1A] border-[#1E1B3A] text-[#E0E7FF] shadow-[0_0_20px_rgba(56,189,248,0.08)]";
     case "instagram":
       return "bg-gradient-to-br from-[#f9ce34] via-[#ee2a7b] to-[#6228d7] border-none shadow-lg text-white";
     case "gold":
-      return "bg-[#1a1a1a] border-[#d4a017]/40 shadow-[0_0_30px_rgba(212,160,23,0.15)] text-[#f5e6c8]";
+      return "bg-[#111111] border-[#FFD700]/30 shadow-[0_0_40px_rgba(255,215,0,0.1)] text-[#FFF8DC]";
   }
 };
 
