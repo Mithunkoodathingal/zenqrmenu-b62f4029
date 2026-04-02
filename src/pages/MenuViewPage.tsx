@@ -3,10 +3,14 @@ import { useSearchParams } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { ShoppingCart, Plus, Minus, X, Send, Loader2, ChevronLeft, ChevronRight, ChevronDown, ChevronUp } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { usePublicMenu } from "@/hooks/useRestaurantData";
 import { resolveImageUrl } from "@/lib/restaurantApi";
+import { createOrder } from "@/lib/orderApi";
+import { toast } from "sonner";
 
 type CartItem = {
   id: number;
@@ -23,6 +27,9 @@ const MenuViewPage = () => {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [showCart, setShowCart] = useState(false);
   const [orderPlaced, setOrderPlaced] = useState(false);
+  const [isPlacing, setIsPlacing] = useState(false);
+  const [customerName, setCustomerName] = useState("");
+  const [customerPhone, setCustomerPhone] = useState("");
   const [expandedItems, setExpandedItems] = useState<Set<number>>(new Set());
   const catScrollRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
@@ -82,13 +89,37 @@ const MenuViewPage = () => {
   const totalItems = cart.reduce((s, c) => s + c.quantity, 0);
   const totalPrice = cart.reduce((s, c) => s + c.price * c.quantity, 0);
 
-  const placeOrder = () => {
-    setOrderPlaced(true);
-    setTimeout(() => {
-      setCart([]);
-      setShowCart(false);
-      setOrderPlaced(false);
-    }, 3000);
+  const placeOrder = async () => {
+    if (cart.length === 0) return;
+
+    const resId = menuData?.restaurant?.id;
+    if (!resId) {
+      toast.error("Restaurant not found");
+      return;
+    }
+
+    setIsPlacing(true);
+    try {
+      await createOrder({
+        restaurant_id: resId,
+        table_number: table,
+        customer_name: customerName.trim() || undefined,
+        customer_phone: customerPhone.trim() || undefined,
+        items: cart.map((c) => ({ menu_item_id: c.id, quantity: c.quantity })),
+      });
+      setOrderPlaced(true);
+      setTimeout(() => {
+        setCart([]);
+        setShowCart(false);
+        setOrderPlaced(false);
+        setCustomerName("");
+        setCustomerPhone("");
+      }, 3000);
+    } catch {
+      toast.error("Failed to place order. Please try again.");
+    } finally {
+      setIsPlacing(false);
+    }
   };
 
   if (!restaurantId) {
@@ -364,12 +395,49 @@ const MenuViewPage = () => {
                         </div>
                       ))}
                     </div>
+
+                    {/* Customer Details (optional) */}
+                    <div className="space-y-3 mb-4 p-3 bg-muted/50 rounded-lg">
+                      <p className="text-xs text-muted-foreground font-medium">Optional Details</p>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <Label htmlFor="customer-name" className="text-xs">Name</Label>
+                          <Input
+                            id="customer-name"
+                            placeholder="Your name"
+                            value={customerName}
+                            onChange={(e) => setCustomerName(e.target.value)}
+                            className="h-8 text-sm"
+                          />
+                        </div>
+                        <div>
+                          <Label htmlFor="customer-phone" className="text-xs">Phone</Label>
+                          <Input
+                            id="customer-phone"
+                            placeholder="Phone number"
+                            value={customerPhone}
+                            onChange={(e) => setCustomerPhone(e.target.value)}
+                            className="h-8 text-sm"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
                     <div className="flex items-center justify-between py-3 border-t font-bold">
                       <span>Total</span>
                       <span>₹{totalPrice}</span>
                     </div>
-                    <Button variant="hero" className="w-full py-6 text-base mt-2" onClick={placeOrder}>
-                      <Send className="h-5 w-5 mr-2" /> Place Order
+                    <Button
+                      variant="hero"
+                      className="w-full py-6 text-base mt-2"
+                      onClick={placeOrder}
+                      disabled={isPlacing}
+                    >
+                      {isPlacing ? (
+                        <><Loader2 className="h-5 w-5 mr-2 animate-spin" /> Placing Order...</>
+                      ) : (
+                        <><Send className="h-5 w-5 mr-2" /> Place Order</>
+                      )}
                     </Button>
                   </>
                 )}
