@@ -159,7 +159,7 @@ const QRManager = () => {
               <p className="text-xs text-muted-foreground mb-2">
                 Scan or click to see how your customers will experience the digital menu.
               </p>
-              <Link to={`/menu?restaurant=${restaurantId}&table=demo`} target="_blank">
+              <Link to={`/menu/demo`} target="_blank">
                 <Button size="sm" variant="hero">
                   <ExternalLink className="h-3.5 w-3.5 mr-1" /> Open Demo Menu
                 </Button>
