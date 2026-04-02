@@ -11,7 +11,6 @@ export interface OrderItemPayload {
 }
 
 export interface CreateOrderPayload {
-  restaurant: number;
   table: string;
   customer_name?: string;
   customer_phone?: string;

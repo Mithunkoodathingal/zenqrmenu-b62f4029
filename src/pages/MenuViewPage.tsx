@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams, useParams } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -20,9 +20,10 @@ type CartItem = {
 };
 
 const MenuViewPage = () => {
+  const { tableId: routeTableId } = useParams();
   const [searchParams] = useSearchParams();
-  const table = searchParams.get("table") || "1";
-  const restaurantId = searchParams.get("restaurant") || searchParams.get("r") || "";
+  const tableId = routeTableId || searchParams.get("table") || "";
+
   const [activeCategory, setActiveCategory] = useState<number | "all">("all");
   const [cart, setCart] = useState<CartItem[]>([]);
   const [showCart, setShowCart] = useState(false);
@@ -69,7 +70,7 @@ const MenuViewPage = () => {
     });
   };
 
-  const { data: menuData, isLoading, isError } = usePublicMenu(restaurantId || null);
+  const { data: menuData, isLoading, isError } = usePublicMenu(tableId || null);
 
   const addToCart = (item: { id: number; name: string; price: number }) => {
     setCart((prev) => {
@@ -92,17 +93,10 @@ const MenuViewPage = () => {
   const placeOrder = async () => {
     if (cart.length === 0) return;
 
-    const resId = menuData?.restaurant?.id;
-    if (!resId) {
-      toast.error("Restaurant not found");
-      return;
-    }
-
     setIsPlacing(true);
     try {
       await createOrder({
-        restaurant: resId,
-        table: table,
+        table: tableId,
         customer_name: customerName.trim() || undefined,
         customer_phone: customerPhone.trim() || undefined,
         items: cart.map((c) => ({ food_item_id: c.id, quantity: c.quantity })),
@@ -122,7 +116,7 @@ const MenuViewPage = () => {
     }
   };
 
-  if (!restaurantId) {
+  if (!tableId) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
         <Card className="p-8 text-center max-w-sm">
@@ -194,11 +188,11 @@ const MenuViewPage = () => {
             <div>
               <h1 className="text-lg font-bold font-heading">{restaurant.name}</h1>
               <p className="text-xs text-muted-foreground -mt-0.5 line-clamp-1">
-                {restaurant.address?.split(",")[0]?.trim() || table}
+                {restaurant.address?.split(",")[0]?.trim() || tableId}
               </p>
             </div>
             <Badge variant="outline" className="text-xs font-medium">
-              {table}
+              {tableId}
             </Badge>
           </div>
         </div>

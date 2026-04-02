@@ -208,8 +208,8 @@ export async function updateRestaurantProfile(
 
 // ─── Public Menu (no auth) ───
 
-export async function fetchPublicMenu(restaurantId: string): Promise<PublicMenuData> {
-  const res = await fetch(`${BASE_URL}/menu/api/public/${restaurantId}/`, {
+export async function fetchPublicMenu(tableId: string): Promise<PublicMenuData> {
+  const res = await fetch(`${BASE_URL}/menu/api/table/${tableId}/`, {
     headers: { Accept: "application/json" },
   });
   if (!res.ok) throw new Error("Menu not found");

@@ -25,11 +25,11 @@ export function useUpdateRestaurantProfile() {
   });
 }
 
-export function usePublicMenu(restaurantId: string | null) {
+export function usePublicMenu(tableId: string | null) {
   return useQuery({
-    queryKey: ["publicMenu", restaurantId],
-    queryFn: () => fetchPublicMenu(restaurantId!),
-    enabled: !!restaurantId,
+    queryKey: ["publicMenu", tableId],
+    queryFn: () => fetchPublicMenu(tableId!),
+    enabled: !!tableId,
     staleTime: 0,
   });
 }
