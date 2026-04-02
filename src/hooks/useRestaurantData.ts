@@ -16,7 +16,7 @@ export function useRestaurantProfile() {
 
 export function useUpdateRestaurantProfile() {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useMutation<RestaurantProfile, Error, Record<string, unknown>>({
     mutationFn: (data: Partial<RestaurantProfile> & { logo?: File | null; cover_photo?: File | null }) =>
       updateRestaurantProfile(data),
     onSuccess: () => {
