@@ -99,7 +99,7 @@ const QRManager = () => {
   const restaurantName = profile?.name || "Restaurant";
 
   const getMenuUrl = (table: number | string) =>
-    `${PUBLISHED_URL}/menu?restaurant=${restaurantId}&table=${table}`;
+    `${getBaseUrl()}/menu?restaurant=${restaurantId}&table=${table}`;
 
   const getTableLabel = (table: number | string) =>
     `${restaurantName}-${table}`;
