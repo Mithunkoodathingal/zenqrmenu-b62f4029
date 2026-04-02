@@ -20,39 +20,39 @@ const QR_STYLES: { key: QRStyle; label: string; desc: string }[] = [
 const getQRColors = (style: QRStyle) => {
   switch (style) {
     case "minimal":
-      return { fg: "#1a1a1a", bg: "#ffffff" };
+      return { fg: "#EA580C", bg: "#FFF7ED" };
     case "dark":
-      return { fg: "#e2e8f0", bg: "#0f172a" };
+      return { fg: "#38BDF8", bg: "#0C0A1A" };
     case "instagram":
       return { fg: "#833ab4", bg: "#ffffff" };
     case "gold":
-      return { fg: "#d4a017", bg: "#1a1a1a" };
+      return { fg: "#FFD700", bg: "#111111" };
   }
 };
 
 const getCardStyle = (style: QRStyle) => {
   switch (style) {
     case "minimal":
-      return "bg-card border shadow-card";
+      return "bg-[#FFF7ED] border-primary/20 shadow-card text-[#9A3412]";
     case "dark":
-      return "bg-[#0f172a] border-[#1e293b] text-[#e2e8f0] shadow-lg";
+      return "bg-[#0C0A1A] border-[#1E1B3A] text-[#E0E7FF] shadow-[0_0_20px_rgba(56,189,248,0.08)]";
     case "instagram":
       return "bg-gradient-to-br from-[#f9ce34] via-[#ee2a7b] to-[#6228d7] border-none shadow-lg text-white";
     case "gold":
-      return "bg-[#1a1a1a] border-[#d4a017]/40 shadow-[0_0_30px_rgba(212,160,23,0.15)] text-[#f5e6c8]";
+      return "bg-[#111111] border-[#FFD700]/30 shadow-[0_0_40px_rgba(255,215,0,0.1)] text-[#FFF8DC]";
   }
 };
 
 const getQRWrapper = (style: QRStyle) => {
   switch (style) {
     case "minimal":
-      return "bg-background rounded-xl p-3";
+      return "bg-white rounded-2xl p-3 shadow-sm";
     case "dark":
-      return "bg-[#0f172a] rounded-xl p-3";
+      return "bg-[#0C0A1A] rounded-2xl p-3 ring-1 ring-[#38BDF8]/10";
     case "instagram":
       return "bg-white rounded-2xl p-3 shadow-inner";
     case "gold":
-      return "bg-[#1a1a1a] rounded-xl p-3 ring-1 ring-[#d4a017]/30";
+      return "bg-[#111111] rounded-2xl p-3 ring-1 ring-[#FFD700]/20";
   }
 };
 
@@ -61,22 +61,22 @@ const getStylePreviewClass = (style: QRStyle, isActive: boolean) => {
   const active = isActive ? "ring-2 ring-primary ring-offset-2 scale-[1.03] " : "hover:scale-[1.02] ";
   switch (style) {
     case "minimal":
-      return base + active + (isActive ? "border-primary bg-card" : "border-border bg-card");
+      return base + active + (isActive ? "border-primary bg-[#FFF7ED]" : "border-primary/20 bg-[#FFF7ED]/60");
     case "dark":
-      return base + active + (isActive ? "border-primary bg-[#0f172a] text-[#e2e8f0]" : "border-[#1e293b] bg-[#0f172a] text-[#94a3b8]");
+      return base + active + (isActive ? "border-[#38BDF8] bg-[#0C0A1A] text-[#E0E7FF]" : "border-[#1E1B3A] bg-[#0C0A1A] text-[#94A3B8]");
     case "instagram":
       return base + active + (isActive ? "border-primary bg-gradient-to-br from-[#f9ce34] via-[#ee2a7b] to-[#6228d7] text-white" : "border-[#ee2a7b]/30 bg-gradient-to-br from-[#f9ce34]/20 via-[#ee2a7b]/20 to-[#6228d7]/20 text-foreground");
     case "gold":
-      return base + active + (isActive ? "border-[#d4a017] bg-[#1a1a1a] text-[#f5e6c8]" : "border-[#d4a017]/20 bg-[#1a1a1a]/80 text-[#d4a017]/60");
+      return base + active + (isActive ? "border-[#FFD700] bg-[#111111] text-[#FFF8DC]" : "border-[#FFD700]/20 bg-[#111111]/80 text-[#FFD700]/50");
   }
 };
 
 const getSubtextClass = (style: QRStyle) => {
   switch (style) {
-    case "minimal": return "text-muted-foreground";
+    case "minimal": return "text-[#EA580C]/60";
     case "dark": return "text-[#64748b]";
     case "instagram": return "text-white/70";
-    case "gold": return "text-[#d4a017]/60";
+    case "gold": return "text-[#FFD700]/50";
   }
 };
 
@@ -129,10 +129,19 @@ const QRManager = () => {
 
     // Gold border
     if (qrStyle === "gold") {
-      ctx.strokeStyle = "#d4a017";
+      ctx.strokeStyle = "#FFD700";
       ctx.lineWidth = 4;
       ctx.beginPath();
       ctx.roundRect(8, 8, total - 16, total - 16, 28);
+      ctx.stroke();
+    }
+
+    // Minimal accent border
+    if (qrStyle === "minimal") {
+      ctx.strokeStyle = "#EA580C";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(6, 6, total - 12, total - 12, 28);
       ctx.stroke();
     }
 
@@ -141,7 +150,7 @@ const QRManager = () => {
       ctx.drawImage(img, padding, padding, size, size);
       // Label
       ctx.font = "bold 28px 'Plus Jakarta Sans', system-ui, sans-serif";
-      ctx.fillStyle = qrStyle === "dark" ? "#e2e8f0" : qrStyle === "instagram" ? "#ffffff" : qrStyle === "gold" ? "#d4a017" : "#1a1a1a";
+      ctx.fillStyle = qrStyle === "dark" ? "#38BDF8" : qrStyle === "instagram" ? "#ffffff" : qrStyle === "gold" ? "#FFD700" : "#EA580C";
       ctx.textAlign = "center";
       ctx.fillText(`Table ${tableNum}`, total / 2, total - 12);
 
@@ -212,7 +221,7 @@ const QRManager = () => {
       {restaurantId && (
         <Card className="p-5 mb-6 shadow-card border-primary/20 bg-primary/5">
           <div className="flex items-center gap-4">
-            <div className={"h-20 w-20 rounded-xl flex items-center justify-center border shadow-sm p-2 " + (qrStyle === "dark" ? "bg-[#0f172a] border-[#1e293b]" : qrStyle === "gold" ? "bg-[#1a1a1a] border-[#d4a017]/30" : "bg-card")}>
+            <div className={"h-20 w-20 rounded-xl flex items-center justify-center border shadow-sm p-2 " + (qrStyle === "dark" ? "bg-[#0C0A1A] border-[#1E1B3A]" : qrStyle === "gold" ? "bg-[#111111] border-[#FFD700]/30" : qrStyle === "minimal" ? "bg-white border-primary/20" : "bg-card")}>
               <QRCodeSVG value={getMenuUrl("demo")} size={64} fgColor={colors.fg} bgColor={qrStyle === "instagram" ? "#ffffff" : colors.bg} />
             </div>
             <div className="flex-1">
