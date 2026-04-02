@@ -115,7 +115,10 @@ const QRManager = () => {
             variant="hero"
             size="sm"
             disabled={createTableMutation.isPending}
-            onClick={() => createTableMutation.mutate()}
+            onClick={() => {
+              const maxNum = tables.reduce((max, t) => Math.max(max, Number(t.table_number) || 0), 0);
+              createTableMutation.mutate(maxNum + 1);
+            }}
           >
             {createTableMutation.isPending ? (
               <Loader2 className="h-4 w-4 mr-1 animate-spin" />
