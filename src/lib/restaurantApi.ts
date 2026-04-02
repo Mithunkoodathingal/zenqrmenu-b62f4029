@@ -214,7 +214,5 @@ export async function fetchPublicMenu(restaurantId: string): Promise<PublicMenuD
   });
   if (!res.ok) throw new Error("Menu not found");
   const data = await res.json();
-  // Debug: log raw items to verify pause fields from backend
-  console.log("[PublicMenu] raw items sample:", (data?.items ?? data?.menu_items ?? []).slice(0, 3).map((i: any) => ({ id: i.id, name: i.name, is_available: i.is_available, available: i.available, is_paused: i.is_paused })));
   return normalizePublicMenuData(data);
 }
