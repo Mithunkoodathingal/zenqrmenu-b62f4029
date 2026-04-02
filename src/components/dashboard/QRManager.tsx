@@ -150,7 +150,7 @@ const QRManager = () => {
       ctx.drawImage(img, padding, padding, size, size);
       // Label
       ctx.font = "bold 28px 'Plus Jakarta Sans', system-ui, sans-serif";
-      ctx.fillStyle = qrStyle === "dark" ? "#e2e8f0" : qrStyle === "instagram" ? "#ffffff" : qrStyle === "gold" ? "#d4a017" : "#1a1a1a";
+      ctx.fillStyle = qrStyle === "dark" ? "#38BDF8" : qrStyle === "instagram" ? "#ffffff" : qrStyle === "gold" ? "#FFD700" : "#EA580C";
       ctx.textAlign = "center";
       ctx.fillText(`Table ${tableNum}`, total / 2, total - 12);
 
