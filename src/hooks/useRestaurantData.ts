@@ -26,6 +26,14 @@ export function useUpdateRestaurantProfile() {
   });
 }
 
+export function useTables() {
+  return useQuery({
+    queryKey: ["tables"],
+    queryFn: fetchTables,
+    retry: (count, error) => error.message !== "LOGIN_REQUIRED" && count < 2,
+  });
+}
+
 export function usePublicMenu(tableId: string | null) {
   return useQuery({
     queryKey: ["publicMenu", tableId],
