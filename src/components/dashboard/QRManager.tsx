@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { toast } from "sonner";
 import { Link } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -219,7 +220,9 @@ const QRManager = () => {
                 disabled={deleteTableMutation.isPending}
                 onClick={() => {
                   if (confirm(`Delete Table ${table.table_number}?`)) {
-                    deleteTableMutation.mutate(table.id);
+                    deleteTableMutation.mutate(table.id, {
+                      onError: () => toast.error("Delete not supported yet. Please remove tables from the backend."),
+                    });
                   }
                 }}
               >
