@@ -95,103 +95,9 @@ const DashboardPage = () => {
 
         {activeTab === "orders" && <OrdersManager />}
 
-        {/* QR Code Generation */}
-        {activeTab === "qr" && (
-          <div>
-            <div className="flex items-center justify-between mb-6">
-              <h1 className="text-2xl font-bold font-heading">Generate QR Codes</h1>
-              <div className="flex gap-2">
-                <Link to="/menu?table=demo" target="_blank">
-                  <Button variant="outline" size="sm">
-                    <ExternalLink className="h-4 w-4 mr-1" /> Preview Menu
-                  </Button>
-                </Link>
-                <Button variant="hero" size="sm" onClick={() => setTables([...tables, tables.length + 1])}>
-                  <Plus className="h-4 w-4 mr-1" /> Add Table
-                </Button>
-              </div>
-            </div>
+        {activeTab === "qr" && <QRManager />}
 
-            {/* Demo QR Banner */}
-            <Card className="p-5 mb-6 shadow-card border-primary/20 bg-primary/5">
-              <div className="flex items-center gap-4">
-                <div className="h-20 w-20 bg-card rounded-xl flex items-center justify-center border shadow-sm">
-                  <QrCode className="h-14 w-14 text-primary" />
-                </div>
-                <div className="flex-1">
-                  <h3 className="font-bold text-sm mb-1">Demo QR – Try Your Menu</h3>
-                  <p className="text-xs text-muted-foreground mb-2">
-                    Scan or click to see how your customers will experience the digital menu.
-                  </p>
-                  <Link to="/menu?table=demo" target="_blank">
-                    <Button size="sm" variant="hero">
-                      <ExternalLink className="h-3.5 w-3.5 mr-1" /> Open Demo Menu
-                    </Button>
-                  </Link>
-                </div>
-              </div>
-            </Card>
-
-            <p className="text-muted-foreground mb-6">
-              Each table gets a unique QR code linking to your digital menu. Print and place them on your tables.
-            </p>
-
-            <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-              {tables.map((table) => (
-                <Card key={table} className="p-6 shadow-card text-center">
-                  <div className="mx-auto h-32 w-32 bg-muted rounded-lg flex items-center justify-center mb-4">
-                    <QrCode className="h-20 w-20 text-primary" />
-                  </div>
-                  <h3 className="font-semibold mb-1">Table {table}</h3>
-                  <p className="text-xs text-muted-foreground mb-4">Scan to view menu</p>
-                  <div className="flex gap-2">
-                    <Link to={`/menu?table=${table}`} target="_blank" className="flex-1">
-                      <Button variant="outline" size="sm" className="w-full">Preview</Button>
-                    </Link>
-                    <Button variant="ghost" size="sm" className="text-destructive" onClick={() => setTables(tables.filter((t) => t !== table))}>
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </Button>
-                  </div>
-                </Card>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Restaurant Settings */}
-        {activeTab === "restaurant" && (
-          <div className="max-w-2xl">
-            <h1 className="text-2xl font-bold font-heading mb-6">Restaurant Settings</h1>
-            <Card className="p-6 shadow-card">
-              <div className="space-y-4">
-                <div>
-                  <Label>Restaurant Name</Label>
-                  <Input value={restaurantName} onChange={(e) => setRestaurantName(e.target.value)} className="mt-1" />
-                </div>
-                <div>
-                  <Label>Cuisine Type</Label>
-                  <Input placeholder="e.g. Indian, Chinese, Italian" className="mt-1" />
-                </div>
-                <div>
-                  <Label>Address</Label>
-                  <Textarea placeholder="Full restaurant address" className="mt-1" rows={2} />
-                </div>
-                <div>
-                  <Label>Phone Number</Label>
-                  <Input placeholder="+91 9876543210" className="mt-1" />
-                </div>
-                <div>
-                  <Label>Logo</Label>
-                  <div className="mt-1 border-2 border-dashed rounded-lg p-6 text-center cursor-pointer hover:border-primary transition-colors">
-                    <ImageIcon className="h-8 w-8 mx-auto text-muted-foreground mb-2" />
-                    <p className="text-sm text-muted-foreground">Click to upload logo</p>
-                  </div>
-                </div>
-                <Button variant="hero" className="w-full">Save Changes</Button>
-              </div>
-            </Card>
-          </div>
-        )}
+        {activeTab === "restaurant" && <RestaurantSettings />}
 
         {/* Analytics */}
         {activeTab === "analytics" && (
@@ -201,7 +107,7 @@ const DashboardPage = () => {
               {[
                 { label: "Total Scans", value: "1,247", change: "+12%" },
                 { label: "Menu Views", value: "3,891", change: "+8%" },
-                { label: "Active Tables", value: tables.length.toString(), change: "" },
+                { label: "Active Tables", value: "—", change: "" },
                 { label: "Menu Items", value: "—", change: "" },
               ].map((stat) => (
                 <Card key={stat.label} className="p-5 shadow-card">
