@@ -69,8 +69,8 @@ const DashboardPage = () => {
 
   return (
     <div className="min-h-screen flex">
-      {/* Sidebar */}
-      <aside className="w-64 border-r bg-card hidden lg:flex flex-col">
+      {/* Sidebar — fixed */}
+      <aside className="w-64 border-r bg-card hidden lg:flex flex-col fixed top-0 left-0 h-screen z-40">
         <div className="p-4 border-b">
           <Link to="/" className="flex items-center gap-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg gradient-primary">
@@ -79,7 +79,7 @@ const DashboardPage = () => {
             <span className="text-lg font-bold font-heading text-gradient">zen menu</span>
           </Link>
         </div>
-        <nav className="flex-1 p-3 space-y-1">
+        <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
           {sidebarItems.map((item) => (
             <button
               key={item.key}
@@ -98,7 +98,13 @@ const DashboardPage = () => {
             </button>
           ))}
         </nav>
-        <div className="p-3 border-t">
+        <div className="p-3 space-y-1 border-t">
+          <Link
+            to="/pricing"
+            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors justify-center"
+          >
+            Subscribe Now
+          </Link>
           <button
             onClick={handleLogout}
             className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted"
@@ -136,7 +142,7 @@ const DashboardPage = () => {
       </div>
 
       {/* Main */}
-      <main className="flex-1 lg:p-8 p-4 pt-28 lg:pt-8 overflow-auto">
+      <main className="flex-1 lg:ml-64 lg:p-8 p-4 pt-28 lg:pt-8 overflow-auto">
         {activeTab === "menu" && <MenuManager />}
 
         {activeTab === "orders" && <OrdersManager />}

@@ -55,10 +55,17 @@ const RestaurantSettings = () => {
     if (coverFile) data.cover_image = coverFile;
 
     updateMutation.mutate(data, {
-      onSuccess: () => {
+      onSuccess: (updatedProfile) => {
         toast({ title: "Settings saved!" });
         setLogoFile(null);
         setCoverFile(null);
+        // Update previews from server response so new images render immediately
+        if (updatedProfile.logo) {
+          setLogoPreview(resolveImageUrl(updatedProfile.logo) || "");
+        }
+        if (updatedProfile.cover_image) {
+          setCoverPreview(resolveImageUrl(updatedProfile.cover_image) || "");
+        }
       },
       onError: (err) => {
         toast({ title: "Error", description: err.message, variant: "destructive" });
