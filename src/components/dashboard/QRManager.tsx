@@ -61,13 +61,13 @@ const getStylePreviewClass = (style: QRStyle, isActive: boolean) => {
   const active = isActive ? "ring-2 ring-primary ring-offset-2 scale-[1.03] " : "hover:scale-[1.02] ";
   switch (style) {
     case "minimal":
-      return base + active + (isActive ? "border-primary bg-card" : "border-border bg-card");
+      return base + active + (isActive ? "border-primary bg-[#FFF7ED]" : "border-primary/20 bg-[#FFF7ED]/60");
     case "dark":
-      return base + active + (isActive ? "border-primary bg-[#0f172a] text-[#e2e8f0]" : "border-[#1e293b] bg-[#0f172a] text-[#94a3b8]");
+      return base + active + (isActive ? "border-[#38BDF8] bg-[#0C0A1A] text-[#E0E7FF]" : "border-[#1E1B3A] bg-[#0C0A1A] text-[#94A3B8]");
     case "instagram":
       return base + active + (isActive ? "border-primary bg-gradient-to-br from-[#f9ce34] via-[#ee2a7b] to-[#6228d7] text-white" : "border-[#ee2a7b]/30 bg-gradient-to-br from-[#f9ce34]/20 via-[#ee2a7b]/20 to-[#6228d7]/20 text-foreground");
     case "gold":
-      return base + active + (isActive ? "border-[#d4a017] bg-[#1a1a1a] text-[#f5e6c8]" : "border-[#d4a017]/20 bg-[#1a1a1a]/80 text-[#d4a017]/60");
+      return base + active + (isActive ? "border-[#FFD700] bg-[#111111] text-[#FFF8DC]" : "border-[#FFD700]/20 bg-[#111111]/80 text-[#FFD700]/50");
   }
 };
 
