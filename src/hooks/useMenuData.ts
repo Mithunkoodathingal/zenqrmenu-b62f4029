@@ -105,11 +105,17 @@ export function useMenuMutations() {
 
       return { previousItems };
     },
-    onSuccess: (updatedItem) => {
+    onSuccess: (updatedItem, { data }) => {
+      // Backend doesn't return is_paused in response, so is_available may be stale.
+      // Override with the value we sent if we toggled pause.
+      const corrected = { ...updatedItem };
+      if (typeof data.is_paused === "boolean") {
+        corrected.is_available = !data.is_paused;
+      }
       qc.setQueryData<ApiMenuItem[]>(["menuItems"], (current = []) =>
-        current.map((item) => (item.id === updatedItem.id ? updatedItem : item)),
+        current.map((item) => (item.id === corrected.id ? corrected : item)),
       );
-      onSuccess("Item updated", ["menuItems"]);
+      onSuccess("Item updated", []);
     },
     onError: (e, _variables, context) => {
       if (context?.previousItems) {
