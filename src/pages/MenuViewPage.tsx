@@ -36,14 +36,13 @@ const MenuViewPage = () => {
   }, []);
 
   useEffect(() => {
-    // Check scroll on mount and when data loads
-    const timer = setTimeout(checkScroll, 100);
+    const timer = setTimeout(checkScroll, 300);
     window.addEventListener("resize", checkScroll);
     return () => {
       clearTimeout(timer);
       window.removeEventListener("resize", checkScroll);
     };
-  }, [checkScroll, menuData]);
+  }, [checkScroll]);
 
   const scrollCats = (dir: "left" | "right") => {
     catScrollRef.current?.scrollBy({ left: dir === "left" ? -150 : 150, behavior: "smooth" });
