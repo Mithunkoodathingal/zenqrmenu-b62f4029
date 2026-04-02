@@ -10,8 +10,9 @@ export interface RestaurantProfile {
   cuisine_type?: string;
   address?: string;
   phone?: string;
+  about?: string;
   logo?: string | null;
-  cover_photo?: string | null;
+  cover_image?: string | null;
   slug?: string;
 }
 
