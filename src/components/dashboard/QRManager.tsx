@@ -207,6 +207,11 @@ const QRManager = () => {
                   </Button>
                 </>
               )}
+              {usingManual && (
+                <Button variant="ghost" size="sm" className={getDeleteClass(qrStyle)} onClick={() => setManualTables(manualTables.filter((t) => t.id !== table.id))}>
+                  <Trash2 className="h-3.5 w-3.5" />
+                </Button>
+              )}
             </div>
           </Card>
         ))}
