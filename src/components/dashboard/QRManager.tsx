@@ -129,10 +129,19 @@ const QRManager = () => {
 
     // Gold border
     if (qrStyle === "gold") {
-      ctx.strokeStyle = "#d4a017";
+      ctx.strokeStyle = "#FFD700";
       ctx.lineWidth = 4;
       ctx.beginPath();
       ctx.roundRect(8, 8, total - 16, total - 16, 28);
+      ctx.stroke();
+    }
+
+    // Minimal accent border
+    if (qrStyle === "minimal") {
+      ctx.strokeStyle = "#EA580C";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(6, 6, total - 12, total - 12, 28);
       ctx.stroke();
     }
 
