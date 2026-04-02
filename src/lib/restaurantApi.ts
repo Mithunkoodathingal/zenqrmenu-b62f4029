@@ -20,7 +20,7 @@ export interface PublicMenuData {
   restaurant: {
     name: string;
     logo?: string | null;
-    cover_photo?: string | null;
+    cover_image?: string | null;
   };
   categories: { id: number; name: string }[];
   items: {

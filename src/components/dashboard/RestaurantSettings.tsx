@@ -52,7 +52,7 @@ const RestaurantSettings = () => {
   const handleSave = () => {
     const data: Record<string, unknown> = { name, cuisine_type: cuisineType, address, phone };
     if (logoFile) data.logo = logoFile;
-    if (coverFile) data.cover_photo = coverFile;
+    if (coverFile) data.cover_image = coverFile;
 
     updateMutation.mutate(data, {
       onSuccess: () => {
