@@ -203,15 +203,10 @@ const QRManager = () => {
                   <Link to={`/menu/${table.id}`} target="_blank" className="flex-1">
                     <Button variant="outline" size="sm" className="w-full">Preview</Button>
                   </Link>
-                  <Button variant="outline" size="sm" onClick={() => handleDownload(table.id, table.table_number)}>
+                  <Button variant="outline" size="sm" onClick={() => handleDownload(table.id, String(table.table_number))}>
                     <Download className="h-3.5 w-3.5" />
                   </Button>
                 </>
-              )}
-              {usingManual && (
-                <Button variant="ghost" size="sm" className={getDeleteClass(qrStyle)} onClick={() => setManualTables(manualTables.filter((t) => t.id !== table.id))}>
-                  <Trash2 className="h-3.5 w-3.5" />
-                </Button>
               )}
             </div>
           </Card>
