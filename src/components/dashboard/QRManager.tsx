@@ -212,6 +212,19 @@ const QRManager = () => {
                   </Button>
                 </>
               )}
+              <Button
+                variant="outline"
+                size="sm"
+                className={getDeleteClass(qrStyle)}
+                disabled={deleteTableMutation.isPending}
+                onClick={() => {
+                  if (confirm(`Delete Table ${table.table_number}?`)) {
+                    deleteTableMutation.mutate(table.id);
+                  }
+                }}
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+              </Button>
             </div>
           </Card>
         ))}
