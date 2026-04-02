@@ -14,7 +14,30 @@ import { getStoredUser, clearStoredUser, clearToken } from "@/lib/auth";
 import { apiGetUser, apiLogout } from "@/lib/api";
 
 const DashboardPage = () => {
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<"menu" | "orders" | "qr" | "restaurant" | "analytics">("menu");
+
+  // Redirect to login if no stored session
+  useEffect(() => {
+    const storedUser = getStoredUser();
+    if (!storedUser) {
+      // No local session — verify with backend
+      apiGetUser().then((res) => {
+        if (!res.authenticated) {
+          navigate("/login", { replace: true });
+        }
+      }).catch(() => {
+        navigate("/login", { replace: true });
+      });
+    }
+  }, [navigate]);
+
+  const handleLogout = async () => {
+    try { await apiLogout(); } catch { /* ignore */ }
+    clearToken();
+    clearStoredUser();
+    navigate("/login", { replace: true });
+  };
 
   const sidebarItems = [
     { key: "menu" as const, icon: Utensils, label: "Manage Menu" },
