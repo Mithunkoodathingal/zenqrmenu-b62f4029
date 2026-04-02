@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -34,6 +34,19 @@ const MenuViewPage = () => {
     setCanScrollLeft(el.scrollLeft > 2);
     setCanScrollRight(el.scrollLeft < el.scrollWidth - el.clientWidth - 2);
   }, []);
+
+  useEffect(() => {
+    const timers = [
+      setTimeout(checkScroll, 100),
+      setTimeout(checkScroll, 500),
+      setTimeout(checkScroll, 1500),
+    ];
+    window.addEventListener("resize", checkScroll);
+    return () => {
+      timers.forEach(clearTimeout);
+      window.removeEventListener("resize", checkScroll);
+    };
+  }, [checkScroll]);
 
   const scrollCats = (dir: "left" | "right") => {
     catScrollRef.current?.scrollBy({ left: dir === "left" ? -150 : 150, behavior: "smooth" });
