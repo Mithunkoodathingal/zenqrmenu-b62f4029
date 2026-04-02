@@ -137,7 +137,7 @@ const DashboardPage = () => {
             onClick={() => setShowAccountMenu(!showAccountMenu)}
             className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
           >
-            <div className="h-7 w-7 rounded-full bg-muted flex items-center justify-center text-xs font-bold text-foreground">
+            <div className="h-7 w-7 rounded-full bg-muted flex items-center justify-center text-xs font-bold text-foreground ring-2 ring-primary">
               Z
             </div>
             <span className="flex-1 text-left">Account</span>
