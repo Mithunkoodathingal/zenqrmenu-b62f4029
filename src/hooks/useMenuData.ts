@@ -36,6 +36,7 @@ export function useMenuMutations() {
 
   const onSuccess = (msg: string, keys: string[]) => {
     keys.forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
+    qc.invalidateQueries({ queryKey: ["publicMenu"] });
     toast({ title: msg });
   };
   const onError = (msg: string) => {
