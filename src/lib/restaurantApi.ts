@@ -18,7 +18,9 @@ export interface RestaurantProfile {
 
 export interface PublicMenuData {
   restaurant: {
+    id?: number;
     name: string;
+    address?: string;
     logo?: string | null;
     cover_image?: string | null;
   };
@@ -33,6 +35,121 @@ export interface PublicMenuData {
     image?: string | null;
     is_veg?: boolean;
   }[];
+}
+
+type RawCategory = {
+  id?: number | string;
+  name?: string;
+};
+
+type RawMenuItem = {
+  id?: number | string;
+  name?: string;
+  price?: number | string;
+  description?: string;
+  category?: number | string | RawCategory | null;
+  category_id?: number | string | null;
+  is_available?: boolean;
+  available?: boolean;
+  image?: string | null;
+  image_url?: string | null;
+  is_veg?: boolean;
+  veg?: boolean;
+};
+
+function toNumber(value: unknown): number | undefined {
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  if (typeof value === "string" && value.trim()) {
+    const parsed = Number(value);
+    if (Number.isFinite(parsed)) return parsed;
+  }
+  return undefined;
+}
+
+function normalizeCategory(category: RawCategory | null | undefined) {
+  const id = toNumber(category?.id);
+  const name = category?.name?.trim();
+  if (!id || !name) return null;
+  return { id, name };
+}
+
+function normalizeItem(item: RawMenuItem) {
+  const id = toNumber(item.id);
+  const name = item.name?.trim();
+  const price = toNumber(item.price) ?? 0;
+
+  const categoryId =
+    toNumber(item.category_id) ??
+    toNumber(typeof item.category === "object" && item.category ? item.category.id : item.category);
+
+  if (!id || !name || !categoryId) return null;
+
+  return {
+    id,
+    name,
+    price,
+    description: item.description?.trim() || "",
+    category: categoryId,
+    is_available: item.is_available ?? item.available ?? true,
+    image: item.image ?? item.image_url ?? null,
+    is_veg: item.is_veg ?? item.veg,
+  };
+}
+
+function normalizePublicMenuData(data: any): PublicMenuData {
+  const restaurantSource = data?.restaurant ?? data?.profile ?? data?.restaurant_profile ?? data ?? {};
+  const rawItems =
+    data?.items ??
+    data?.menu_items ??
+    data?.menuItems ??
+    data?.products ??
+    data?.results?.items ??
+    [];
+
+  const items = Array.isArray(rawItems)
+    ? rawItems
+        .map((item) => normalizeItem(item as RawMenuItem))
+        .filter((item): item is NonNullable<typeof item> => item !== null)
+    : [];
+
+  const rawCategories =
+    data?.categories ??
+    data?.category_list ??
+    data?.results?.categories ??
+    [];
+
+  const categoriesFromResponse = Array.isArray(rawCategories)
+    ? rawCategories
+        .map((category) => normalizeCategory(category as RawCategory))
+        .filter((category): category is NonNullable<typeof category> => category !== null)
+    : [];
+
+  const inferredCategories = items.reduce<PublicMenuData["categories"]>((acc, item) => {
+    const rawCategory = Array.isArray(rawItems)
+      ? (rawItems.find((entry: RawMenuItem) => toNumber(entry.id) === item.id)?.category as RawCategory | undefined)
+      : undefined;
+
+    const normalized =
+      typeof rawCategory === "object" && rawCategory ? normalizeCategory(rawCategory) : null;
+
+    if (normalized && !acc.some((category) => category.id === normalized.id)) {
+      acc.push(normalized);
+    }
+
+    return acc;
+  }, []);
+
+  return {
+    restaurant: {
+      id: toNumber(restaurantSource.id),
+      name: restaurantSource.name?.trim() || "Restaurant",
+      address: restaurantSource.address?.trim() || "",
+      logo: restaurantSource.logo ?? null,
+      cover_image: restaurantSource.cover_image ?? restaurantSource.cover_photo ?? null,
+    },
+    categories: categoriesFromResponse.length > 0 ? categoriesFromResponse : inferredCategories,
+    items,
+  };
 }
 
 export function resolveImageUrl(image?: string | null): string | undefined {
@@ -92,5 +209,6 @@ export async function fetchPublicMenu(restaurantId: string): Promise<PublicMenuD
     headers: { Accept: "application/json" },
   });
   if (!res.ok) throw new Error("Menu not found");
-  return res.json();
+  const data = await res.json();
+  return normalizePublicMenuData(data);
 }
