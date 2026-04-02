@@ -134,9 +134,14 @@ const MenuManager = () => {
   };
 
   const handleTogglePause = (item: ApiMenuItem) => {
+    const nextHidden = item.is_available;
+
     editItem.mutate({
       id: item.id,
-      data: { is_paused: item.is_available },
+      data: {
+        is_paused: nextHidden,
+        is_available: !nextHidden,
+      },
     });
   };
 
