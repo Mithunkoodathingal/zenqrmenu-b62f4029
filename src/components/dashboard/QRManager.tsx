@@ -295,7 +295,7 @@ const QRManager = () => {
                     bgColor={qrStyle === "instagram" ? "#ffffff" : colors.bg}
                   />
                   <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="rounded-lg overflow-hidden shadow-sm border-2 border-white bg-white p-0.5">
+                    <div className={"rounded-lg overflow-hidden p-1.5 " + (qrStyle === "dark" ? "bg-[#0C0A1A]" : qrStyle === "gold" ? "bg-[#111111]" : qrStyle === "instagram" ? "bg-white" : "bg-[#FFF7ED]")}>
                       <img src={zenLogo} alt="Logo" className="h-6 w-6 rounded-md object-contain" />
                     </div>
                   </div>
