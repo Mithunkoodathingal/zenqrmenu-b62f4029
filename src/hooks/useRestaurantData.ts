@@ -4,6 +4,7 @@ import {
   updateRestaurantProfile,
   fetchPublicMenu,
   fetchTables,
+  createTable,
   type RestaurantProfile,
 } from "@/lib/restaurantApi";
 
