@@ -13,8 +13,6 @@ import RestaurantSettings from "@/components/dashboard/RestaurantSettings";
 
 const DashboardPage = () => {
   const [activeTab, setActiveTab] = useState<"menu" | "orders" | "qr" | "restaurant" | "analytics">("menu");
-  const [tables, setTables] = useState([1, 2, 3, 4, 5, 6]);
-  const [restaurantName, setRestaurantName] = useState("My Restaurant");
 
   const sidebarItems = [
     { key: "menu" as const, icon: Utensils, label: "Manage Menu" },
