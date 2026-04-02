@@ -1,15 +1,12 @@
-import { useState, useRef } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { QrCode, Plus, Trash2, ExternalLink, Download, Sparkles } from "lucide-react";
-import { QRCodeSVG } from "qrcode.react";
 import { useRestaurantProfile } from "@/hooks/useRestaurantData";
-import zenLogo from "@/assets/zen-logo.png";
+import StyledQRCode, { downloadStyledQR, getQRColors, type QRStyle } from "./StyledQRCode";
 
 const PUBLISHED_URL = "https://zenqrmenu.lovable.app";
-
-type QRStyle = "minimal" | "dark" | "instagram" | "gold";
 
 const QR_STYLES: { key: QRStyle; label: string; desc: string }[] = [
   { key: "minimal", label: "Minimal", desc: "Clean & simple" },
@@ -17,19 +14,6 @@ const QR_STYLES: { key: QRStyle; label: string; desc: string }[] = [
   { key: "instagram", label: "Cool", desc: "Gradient vibes" },
   { key: "gold", label: "Vibrant", desc: "Luxury feel" },
 ];
-
-const getQRColors = (style: QRStyle) => {
-  switch (style) {
-    case "minimal":
-      return { fg: "#EA580C", bg: "#FFF7ED" };
-    case "dark":
-      return { fg: "#38BDF8", bg: "#0C0A1A" };
-    case "instagram":
-      return { fg: "#833ab4", bg: "#ffffff" };
-    case "gold":
-      return { fg: "#FFD700", bg: "#111111" };
-  }
-};
 
 const getCardStyle = (style: QRStyle) => {
   switch (style) {
@@ -104,101 +88,13 @@ const QRManager = () => {
   const getTableLabel = (table: number | string) =>
     `${restaurantName}-${table}`;
 
-  const downloadQR = (tableNum: number) => {
-    const colors = getQRColors(qrStyle);
-    const svg = document.getElementById(`qr-table-${tableNum}`);
-    if (!svg) return;
-    const svgData = new XMLSerializer().serializeToString(svg);
-    const canvas = document.createElement("canvas");
-    const size = 512;
-    const padding = 48;
-    const total = size + padding * 2;
-    canvas.width = total;
-    canvas.height = total + 40;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    // Background
-    if (qrStyle === "instagram") {
-      const grad = ctx.createLinearGradient(0, 0, total, total + 40);
-      grad.addColorStop(0, "#f9ce34");
-      grad.addColorStop(0.5, "#ee2a7b");
-      grad.addColorStop(1, "#6228d7");
-      ctx.fillStyle = grad;
-    } else {
-      ctx.fillStyle = colors.bg;
-    }
-    ctx.beginPath();
-    ctx.roundRect(0, 0, total, total + 40, 32);
-    ctx.fill();
-
-    // Gold border
-    if (qrStyle === "gold") {
-      ctx.strokeStyle = "#FFD700";
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.roundRect(8, 8, total - 16, total + 40 - 16, 28);
-      ctx.stroke();
-    }
-
-    // Minimal accent border
-    if (qrStyle === "minimal") {
-      ctx.strokeStyle = "#EA580C";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.roundRect(6, 6, total - 12, total + 40 - 12, 28);
-      ctx.stroke();
-    }
-
-    const qrImg = new Image();
-    const logoImg = new Image();
-    let loaded = 0;
-
-    const onBothLoaded = () => {
-      loaded++;
-      if (loaded < 2) return;
-
-      // Draw QR
-      ctx.drawImage(qrImg, padding, padding, size, size);
-
-      // Draw logo in center on matching background
-      const logoSize = 72;
-      const logoPad = 10;
-      const lx = total / 2 - logoSize / 2;
-      const ly = padding + size / 2 - logoSize / 2;
-      const radius = 14;
-      // Background matching QR bg
-      ctx.fillStyle = qrStyle === "instagram" ? "#ffffff" : colors.bg;
-      ctx.beginPath();
-      ctx.roundRect(lx - logoPad, ly - logoPad, logoSize + logoPad * 2, logoSize + logoPad * 2, radius + 4);
-      ctx.fill();
-      // Clip logo to rounded rect
-      ctx.save();
-      ctx.beginPath();
-      ctx.roundRect(lx, ly, logoSize, logoSize, radius);
-      ctx.clip();
-      ctx.drawImage(logoImg, lx, ly, logoSize, logoSize);
-      ctx.restore();
-
-      // Label
-      ctx.font = "bold 24px 'Plus Jakarta Sans', system-ui, sans-serif";
-      ctx.fillStyle = qrStyle === "dark" ? "#38BDF8" : qrStyle === "instagram" ? "#ffffff" : qrStyle === "gold" ? "#FFD700" : "#EA580C";
-      ctx.textAlign = "center";
-      ctx.fillText(getTableLabel(tableNum), total / 2, total + 20);
-
-      const link = document.createElement("a");
-      link.download = `${restaurantName}-table-${tableNum}-${qrStyle}-qr.png`;
-      link.href = canvas.toDataURL("image/png");
-      link.click();
-    };
-
-    qrImg.onload = onBothLoaded;
-    logoImg.onload = onBothLoaded;
-    qrImg.src = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(svgData)));
-    logoImg.src = zenLogo;
+  const handleDownload = (tableNum: number) => {
+    downloadStyledQR(
+      getMenuUrl(tableNum),
+      qrStyle,
+      `${restaurantName}-table-${tableNum}-${qrStyle}-qr`
+    );
   };
-
-  const colors = getQRColors(qrStyle);
 
   return (
     <div>
@@ -238,13 +134,11 @@ const QRManager = () => {
               onClick={() => setQrStyle(s.key)}
               className={getStylePreviewClass(s.key, qrStyle === s.key)}
             >
-              <div className={getQRWrapper(s.key) + " mb-1"}>
-                <QRCodeSVG
+              <div className={getQRWrapper(s.key) + " mb-1 overflow-hidden"}>
+                <StyledQRCode
                   value="https://zenqrmenu.lovable.app"
-                  size={40}
-                  fgColor={getQRColors(s.key).fg}
-                  bgColor={s.key === "instagram" ? "#ffffff" : getQRColors(s.key).bg}
-                  level="L"
+                  size={48}
+                  style={s.key}
                 />
               </div>
               <span className="text-xs font-semibold">{s.label}</span>
@@ -257,8 +151,8 @@ const QRManager = () => {
       {restaurantId && (
         <Card className="p-5 mb-6 shadow-card border-primary/20 bg-primary/5">
           <div className="flex items-center gap-4">
-            <div className={"h-20 w-20 rounded-xl flex items-center justify-center border shadow-sm p-2 " + (qrStyle === "dark" ? "bg-[#0C0A1A] border-[#1E1B3A]" : qrStyle === "gold" ? "bg-[#111111] border-[#FFD700]/30" : qrStyle === "minimal" ? "bg-white border-primary/20" : "bg-card")}>
-              <QRCodeSVG value={getMenuUrl("demo")} size={64} fgColor={colors.fg} bgColor={qrStyle === "instagram" ? "#ffffff" : colors.bg} />
+            <div className={"h-20 w-20 rounded-xl flex items-center justify-center border shadow-sm p-2 overflow-hidden " + (qrStyle === "dark" ? "bg-[#0C0A1A] border-[#1E1B3A]" : qrStyle === "gold" ? "bg-[#111111] border-[#FFD700]/30" : qrStyle === "minimal" ? "bg-white border-primary/20" : "bg-card")}>
+              <StyledQRCode value={getMenuUrl("demo")} size={64} style={qrStyle} />
             </div>
             <div className="flex-1">
               <h3 className="font-bold text-sm mb-1">Demo QR – Try Your Menu</h3>
@@ -282,24 +176,13 @@ const QRManager = () => {
       <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
         {tables.map((table) => (
           <Card key={table} className={"p-6 text-center transition-all " + getCardStyle(qrStyle)}>
-            <div className={"mx-auto h-36 w-36 flex items-center justify-center mb-4 " + getQRWrapper(qrStyle)}>
+            <div className={"mx-auto h-36 w-36 flex items-center justify-center mb-4 overflow-hidden " + getQRWrapper(qrStyle)}>
               {restaurantId ? (
-                <div className="relative">
-                  <QRCodeSVG
-                    id={`qr-table-${table}`}
-                    value={getMenuUrl(table)}
-                    size={120}
-                    level="H"
-                    includeMargin
-                    fgColor={colors.fg}
-                    bgColor={qrStyle === "instagram" ? "#ffffff" : colors.bg}
-                  />
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <div className={"rounded-lg overflow-hidden p-1.5 " + (qrStyle === "dark" ? "bg-[#0C0A1A]" : qrStyle === "gold" ? "bg-[#111111]" : qrStyle === "instagram" ? "bg-white" : "bg-[#FFF7ED]")}>
-                      <img src={zenLogo} alt="Logo" className="h-6 w-6 rounded-md object-contain" />
-                    </div>
-                  </div>
-                </div>
+                <StyledQRCode
+                  value={getMenuUrl(table)}
+                  size={120}
+                  style={qrStyle}
+                />
               ) : (
                 <QrCode className="h-20 w-20 text-muted-foreground" />
               )}
@@ -312,7 +195,7 @@ const QRManager = () => {
                   <Link to={`/menu?restaurant=${restaurantId}&table=${table}`} target="_blank" className="flex-1">
                     <Button variant="outline" size="sm" className="w-full">Preview</Button>
                   </Link>
-                  <Button variant="outline" size="sm" onClick={() => downloadQR(table)}>
+                  <Button variant="outline" size="sm" onClick={() => handleDownload(table)}>
                     <Download className="h-3.5 w-3.5" />
                   </Button>
                 </>
