@@ -77,7 +77,12 @@ const getDeleteClass = (style: QRStyle) => {
 const QRManager = () => {
   const [qrStyle, setQrStyle] = useState<QRStyle>("minimal");
   const { data: profile } = useRestaurantProfile();
-  const { data: tables, isLoading: tablesLoading } = useTables();
+  const { data: fetchedTables, isLoading: tablesLoading, isError: tablesError } = useTables();
+
+  // Fallback manual tables if API fails
+  const [manualTables, setManualTables] = useState<{ id: number; table_number: string }[]>([]);
+  const tables = fetchedTables && fetchedTables.length > 0 ? fetchedTables : manualTables;
+  const usingManual = !fetchedTables || fetchedTables.length === 0;
 
   const restaurantId = profile?.slug || profile?.id?.toString() || "";
   const restaurantName = profile?.name || "Restaurant";
