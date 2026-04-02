@@ -54,7 +54,18 @@ const DashboardPage = () => {
     };
   }, [navigate]);
 
-  const handleLogout = async () => {
+  // Close account menu on outside click
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (accountMenuRef.current && !accountMenuRef.current.contains(e.target as Node)) {
+        setShowAccountMenu(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+
     try { await apiLogout(); } catch { /* ignore */ }
     clearToken();
     clearStoredUser();
