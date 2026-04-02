@@ -1,41 +1,159 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Link } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { QrCode, Plus, Trash2, ExternalLink, Download } from "lucide-react";
+import { QrCode, Plus, Trash2, ExternalLink, Download, Sparkles } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { useRestaurantProfile } from "@/hooks/useRestaurantData";
 
 const PUBLISHED_URL = "https://zenqrmenu.lovable.app";
 
+type QRStyle = "minimal" | "dark" | "instagram" | "gold";
+
+const QR_STYLES: { key: QRStyle; label: string; desc: string }[] = [
+  { key: "minimal", label: "Minimal", desc: "Clean & simple" },
+  { key: "dark", label: "Dark", desc: "Sleek dark mode" },
+  { key: "instagram", label: "Instagram", desc: "Gradient vibes" },
+  { key: "gold", label: "Premium Gold", desc: "Luxury feel" },
+];
+
+const getQRColors = (style: QRStyle) => {
+  switch (style) {
+    case "minimal":
+      return { fg: "#1a1a1a", bg: "#ffffff" };
+    case "dark":
+      return { fg: "#e2e8f0", bg: "#0f172a" };
+    case "instagram":
+      return { fg: "#833ab4", bg: "#ffffff" };
+    case "gold":
+      return { fg: "#d4a017", bg: "#1a1a1a" };
+  }
+};
+
+const getCardStyle = (style: QRStyle) => {
+  switch (style) {
+    case "minimal":
+      return "bg-card border shadow-card";
+    case "dark":
+      return "bg-[#0f172a] border-[#1e293b] text-[#e2e8f0] shadow-lg";
+    case "instagram":
+      return "bg-gradient-to-br from-[#f9ce34] via-[#ee2a7b] to-[#6228d7] border-none shadow-lg text-white";
+    case "gold":
+      return "bg-[#1a1a1a] border-[#d4a017]/40 shadow-[0_0_30px_rgba(212,160,23,0.15)] text-[#f5e6c8]";
+  }
+};
+
+const getQRWrapper = (style: QRStyle) => {
+  switch (style) {
+    case "minimal":
+      return "bg-background rounded-xl p-3";
+    case "dark":
+      return "bg-[#0f172a] rounded-xl p-3";
+    case "instagram":
+      return "bg-white rounded-2xl p-3 shadow-inner";
+    case "gold":
+      return "bg-[#1a1a1a] rounded-xl p-3 ring-1 ring-[#d4a017]/30";
+  }
+};
+
+const getStylePreviewClass = (style: QRStyle, isActive: boolean) => {
+  const base = "relative flex flex-col items-center gap-1.5 px-4 py-3 rounded-xl cursor-pointer border-2 transition-all duration-200 ";
+  const active = isActive ? "ring-2 ring-primary ring-offset-2 scale-[1.03] " : "hover:scale-[1.02] ";
+  switch (style) {
+    case "minimal":
+      return base + active + (isActive ? "border-primary bg-card" : "border-border bg-card");
+    case "dark":
+      return base + active + (isActive ? "border-primary bg-[#0f172a] text-[#e2e8f0]" : "border-[#1e293b] bg-[#0f172a] text-[#94a3b8]");
+    case "instagram":
+      return base + active + (isActive ? "border-primary bg-gradient-to-br from-[#f9ce34] via-[#ee2a7b] to-[#6228d7] text-white" : "border-[#ee2a7b]/30 bg-gradient-to-br from-[#f9ce34]/20 via-[#ee2a7b]/20 to-[#6228d7]/20 text-foreground");
+    case "gold":
+      return base + active + (isActive ? "border-[#d4a017] bg-[#1a1a1a] text-[#f5e6c8]" : "border-[#d4a017]/20 bg-[#1a1a1a]/80 text-[#d4a017]/60");
+  }
+};
+
+const getSubtextClass = (style: QRStyle) => {
+  switch (style) {
+    case "minimal": return "text-muted-foreground";
+    case "dark": return "text-[#64748b]";
+    case "instagram": return "text-white/70";
+    case "gold": return "text-[#d4a017]/60";
+  }
+};
+
+const getDeleteClass = (style: QRStyle) => {
+  switch (style) {
+    case "dark": return "text-red-400 hover:text-red-300";
+    case "instagram": return "text-white/80 hover:text-white";
+    case "gold": return "text-red-400 hover:text-red-300";
+    default: return "text-destructive";
+  }
+};
+
 const QRManager = () => {
   const [tables, setTables] = useState([1, 2, 3, 4, 5, 6]);
+  const [qrStyle, setQrStyle] = useState<QRStyle>("minimal");
   const { data: profile } = useRestaurantProfile();
 
-  // Use restaurant id/slug for the public menu URL
   const restaurantId = profile?.slug || profile?.id?.toString() || "";
 
   const getMenuUrl = (table: number | string) =>
     `${PUBLISHED_URL}/menu?restaurant=${restaurantId}&table=${table}`;
 
   const downloadQR = (tableNum: number) => {
+    const colors = getQRColors(qrStyle);
     const svg = document.getElementById(`qr-table-${tableNum}`);
     if (!svg) return;
     const svgData = new XMLSerializer().serializeToString(svg);
     const canvas = document.createElement("canvas");
-    canvas.width = 512;
-    canvas.height = 512;
+    const size = 512;
+    const padding = 48;
+    const total = size + padding * 2;
+    canvas.width = total;
+    canvas.height = total;
     const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    // Background
+    if (qrStyle === "instagram") {
+      const grad = ctx.createLinearGradient(0, 0, total, total);
+      grad.addColorStop(0, "#f9ce34");
+      grad.addColorStop(0.5, "#ee2a7b");
+      grad.addColorStop(1, "#6228d7");
+      ctx.fillStyle = grad;
+    } else {
+      ctx.fillStyle = colors.bg;
+    }
+    ctx.beginPath();
+    ctx.roundRect(0, 0, total, total, 32);
+    ctx.fill();
+
+    // Gold border
+    if (qrStyle === "gold") {
+      ctx.strokeStyle = "#d4a017";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(8, 8, total - 16, total - 16, 28);
+      ctx.stroke();
+    }
+
     const img = new Image();
     img.onload = () => {
-      ctx?.drawImage(img, 0, 0, 512, 512);
+      ctx.drawImage(img, padding, padding, size, size);
+      // Label
+      ctx.font = "bold 28px 'Plus Jakarta Sans', system-ui, sans-serif";
+      ctx.fillStyle = qrStyle === "dark" ? "#e2e8f0" : qrStyle === "instagram" ? "#ffffff" : qrStyle === "gold" ? "#d4a017" : "#1a1a1a";
+      ctx.textAlign = "center";
+      ctx.fillText(`Table ${tableNum}`, total / 2, total - 12);
+
       const link = document.createElement("a");
-      link.download = `table-${tableNum}-qr.png`;
+      link.download = `table-${tableNum}-${qrStyle}-qr.png`;
       link.href = canvas.toDataURL("image/png");
       link.click();
     };
-    img.src = "data:image/svg+xml;base64," + btoa(svgData);
+    img.src = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(svgData)));
   };
+
+  const colors = getQRColors(qrStyle);
 
   return (
     <div>
@@ -63,11 +181,39 @@ const QRManager = () => {
         </Card>
       )}
 
+      {/* Style Picker */}
+      <div className="mb-6">
+        <h2 className="text-sm font-semibold mb-3 flex items-center gap-1.5">
+          <Sparkles className="h-4 w-4 text-primary" /> Choose QR Style
+        </h2>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {QR_STYLES.map((s) => (
+            <button
+              key={s.key}
+              onClick={() => setQrStyle(s.key)}
+              className={getStylePreviewClass(s.key, qrStyle === s.key)}
+            >
+              <div className={getQRWrapper(s.key) + " mb-1"}>
+                <QRCodeSVG
+                  value="https://zenqrmenu.lovable.app"
+                  size={40}
+                  fgColor={getQRColors(s.key).fg}
+                  bgColor={s.key === "instagram" ? "#ffffff" : getQRColors(s.key).bg}
+                  level="L"
+                />
+              </div>
+              <span className="text-xs font-semibold">{s.label}</span>
+              <span className="text-[10px] opacity-60">{s.desc}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
       {restaurantId && (
         <Card className="p-5 mb-6 shadow-card border-primary/20 bg-primary/5">
           <div className="flex items-center gap-4">
-            <div className="h-20 w-20 bg-card rounded-xl flex items-center justify-center border shadow-sm p-2">
-              <QRCodeSVG value={getMenuUrl("demo")} size={64} />
+            <div className={"h-20 w-20 rounded-xl flex items-center justify-center border shadow-sm p-2 " + (qrStyle === "dark" ? "bg-[#0f172a] border-[#1e293b]" : qrStyle === "gold" ? "bg-[#1a1a1a] border-[#d4a017]/30" : "bg-card")}>
+              <QRCodeSVG value={getMenuUrl("demo")} size={64} fgColor={colors.fg} bgColor={qrStyle === "instagram" ? "#ffffff" : colors.bg} />
             </div>
             <div className="flex-1">
               <h3 className="font-bold text-sm mb-1">Demo QR – Try Your Menu</h3>
@@ -90,22 +236,24 @@ const QRManager = () => {
 
       <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
         {tables.map((table) => (
-          <Card key={table} className="p-6 shadow-card text-center">
-            <div className="mx-auto h-32 w-32 flex items-center justify-center mb-4">
+          <Card key={table} className={"p-6 text-center transition-all " + getCardStyle(qrStyle)}>
+            <div className={"mx-auto h-36 w-36 flex items-center justify-center mb-4 " + getQRWrapper(qrStyle)}>
               {restaurantId ? (
                 <QRCodeSVG
                   id={`qr-table-${table}`}
                   value={getMenuUrl(table)}
-                  size={128}
+                  size={120}
                   level="M"
                   includeMargin
+                  fgColor={colors.fg}
+                  bgColor={qrStyle === "instagram" ? "#ffffff" : colors.bg}
                 />
               ) : (
                 <QrCode className="h-20 w-20 text-muted-foreground" />
               )}
             </div>
             <h3 className="font-semibold mb-1">Table {table}</h3>
-            <p className="text-xs text-muted-foreground mb-4">Scan to view menu</p>
+            <p className={"text-xs mb-4 " + getSubtextClass(qrStyle)}>Scan to view menu</p>
             <div className="flex gap-2">
               {restaurantId && (
                 <>
@@ -117,7 +265,7 @@ const QRManager = () => {
                   </Button>
                 </>
               )}
-              <Button variant="ghost" size="sm" className="text-destructive" onClick={() => setTables(tables.filter((t) => t !== table))}>
+              <Button variant="ghost" size="sm" className={getDeleteClass(qrStyle)} onClick={() => setTables(tables.filter((t) => t !== table))}>
                 <Trash2 className="h-3.5 w-3.5" />
               </Button>
             </div>
