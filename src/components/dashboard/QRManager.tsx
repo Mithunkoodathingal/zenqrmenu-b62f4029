@@ -221,7 +221,7 @@ const QRManager = () => {
       {restaurantId && (
         <Card className="p-5 mb-6 shadow-card border-primary/20 bg-primary/5">
           <div className="flex items-center gap-4">
-            <div className={"h-20 w-20 rounded-xl flex items-center justify-center border shadow-sm p-2 " + (qrStyle === "dark" ? "bg-[#0f172a] border-[#1e293b]" : qrStyle === "gold" ? "bg-[#1a1a1a] border-[#d4a017]/30" : "bg-card")}>
+            <div className={"h-20 w-20 rounded-xl flex items-center justify-center border shadow-sm p-2 " + (qrStyle === "dark" ? "bg-[#0C0A1A] border-[#1E1B3A]" : qrStyle === "gold" ? "bg-[#111111] border-[#FFD700]/30" : qrStyle === "minimal" ? "bg-white border-primary/20" : "bg-card")}>
               <QRCodeSVG value={getMenuUrl("demo")} size={64} fgColor={colors.fg} bgColor={qrStyle === "instagram" ? "#ffffff" : colors.bg} />
             </div>
             <div className="flex-1">
