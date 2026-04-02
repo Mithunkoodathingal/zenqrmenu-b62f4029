@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useState, useRef, useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ShoppingCart, Plus, Minus, X, Send, Loader2 } from "lucide-react";
+import { ShoppingCart, Plus, Minus, X, Send, Loader2, ChevronLeft, ChevronRight, ChevronDown, ChevronUp } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { usePublicMenu } from "@/hooks/useRestaurantData";
 import { resolveImageUrl } from "@/lib/restaurantApi";
@@ -23,6 +23,31 @@ const MenuViewPage = () => {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [showCart, setShowCart] = useState(false);
   const [orderPlaced, setOrderPlaced] = useState(false);
+  const [expandedItems, setExpandedItems] = useState<Set<number>>(new Set());
+  const catScrollRef = useRef<HTMLDivElement>(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+
+  const checkScroll = useCallback(() => {
+    const el = catScrollRef.current;
+    if (!el) return;
+    setCanScrollLeft(el.scrollLeft > 2);
+    setCanScrollRight(el.scrollLeft < el.scrollWidth - el.clientWidth - 2);
+  }, []);
+
+  const scrollCats = (dir: "left" | "right") => {
+    catScrollRef.current?.scrollBy({ left: dir === "left" ? -150 : 150, behavior: "smooth" });
+    setTimeout(checkScroll, 350);
+  };
+
+  const toggleDesc = (id: number) => {
+    setExpandedItems((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
 
   const { data: menuData, isLoading, isError } = usePublicMenu(restaurantId || null);
 
@@ -134,9 +159,24 @@ const MenuViewPage = () => {
           </div>
         </div>
 
-        {/* Category Tabs */}
-        <div className="max-w-lg mx-auto px-4 pb-2">
-          <div className="flex gap-2 overflow-x-auto scrollbar-hide">
+        {/* Category Tabs with Arrow Navigation */}
+        <div className="max-w-lg mx-auto px-1 pb-2 relative flex items-center">
+          {canScrollLeft && (
+            <button
+              onClick={() => scrollCats("left")}
+              className="shrink-0 p-1.5 rounded-full bg-card border border-border shadow-sm text-primary hover:bg-primary hover:text-primary-foreground transition-colors z-10"
+              aria-label="Scroll categories left"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+          )}
+          <div
+            ref={catScrollRef}
+            onScroll={checkScroll}
+            onLoad={checkScroll}
+            className="flex gap-2 overflow-x-auto scrollbar-hide px-2 flex-1"
+            style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+          >
             <button
               onClick={() => setActiveCategory("all")}
               className={`px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
@@ -161,6 +201,15 @@ const MenuViewPage = () => {
               </button>
             ))}
           </div>
+          {canScrollRight && (
+            <button
+              onClick={() => scrollCats("right")}
+              className="shrink-0 p-1.5 rounded-full bg-card border border-border shadow-sm text-primary hover:bg-primary hover:text-primary-foreground transition-colors z-10"
+              aria-label="Scroll categories right"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          )}
         </div>
       </header>
 
@@ -191,7 +240,22 @@ const MenuViewPage = () => {
                         )}
                         <h3 className="font-semibold text-sm">{item.name}</h3>
                       </div>
-                      <p className="text-xs text-muted-foreground mb-2 leading-relaxed line-clamp-2">{item.description}</p>
+                      {item.description && (
+                        <div className="flex items-start gap-1 mb-2">
+                          <p className={`text-xs text-muted-foreground leading-relaxed ${expandedItems.has(item.id) ? "" : "line-clamp-1"}`}>
+                            {item.description}
+                          </p>
+                          {item.description.length > 50 && (
+                            <button
+                              onClick={() => toggleDesc(item.id)}
+                              className="shrink-0 mt-0.5 text-primary hover:text-primary/80 transition-colors"
+                              aria-label={expandedItems.has(item.id) ? "Show less" : "Read more"}
+                            >
+                              {expandedItems.has(item.id) ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+                            </button>
+                          )}
+                        </div>
+                      )}
                       <span className="font-bold text-sm">₹{item.price}</span>
                     </div>
                     <div className="flex flex-col items-center gap-2">
