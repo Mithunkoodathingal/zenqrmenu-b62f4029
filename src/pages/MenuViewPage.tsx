@@ -70,7 +70,7 @@ const MenuViewPage = () => {
     });
   };
 
-  const { data: menuData, isLoading, isError } = usePublicMenu(restaurantId || null);
+  const { data: menuData, isLoading, isError } = usePublicMenu(tableId || null);
 
   const addToCart = (item: { id: number; name: string; price: number }) => {
     setCart((prev) => {
