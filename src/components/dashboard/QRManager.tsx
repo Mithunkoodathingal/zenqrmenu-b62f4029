@@ -161,15 +161,24 @@ const QRManager = () => {
       // Draw QR
       ctx.drawImage(qrImg, padding, padding, size, size);
 
-      // Draw logo in center
+      // Draw logo in center with rounded corners
       const logoSize = 72;
+      const logoPad = 8;
       const lx = total / 2 - logoSize / 2;
       const ly = padding + size / 2 - logoSize / 2;
+      const radius = 14;
+      // White rounded background
       ctx.fillStyle = "#ffffff";
       ctx.beginPath();
-      ctx.arc(total / 2, padding + size / 2, logoSize / 2 + 6, 0, Math.PI * 2);
+      ctx.roundRect(lx - logoPad, ly - logoPad, logoSize + logoPad * 2, logoSize + logoPad * 2, radius + 4);
       ctx.fill();
+      // Clip logo to rounded rect
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(lx, ly, logoSize, logoSize, radius);
+      ctx.clip();
       ctx.drawImage(logoImg, lx, ly, logoSize, logoSize);
+      ctx.restore();
 
       // Label
       ctx.font = "bold 24px 'Plus Jakarta Sans', system-ui, sans-serif";
@@ -275,23 +284,22 @@ const QRManager = () => {
           <Card key={table} className={"p-6 text-center transition-all " + getCardStyle(qrStyle)}>
             <div className={"mx-auto h-36 w-36 flex items-center justify-center mb-4 " + getQRWrapper(qrStyle)}>
               {restaurantId ? (
-                <QRCodeSVG
-                  id={`qr-table-${table}`}
-                  value={getMenuUrl(table)}
-                  size={120}
-                  level="H"
-                  includeMargin
-                  fgColor={colors.fg}
-                  bgColor={qrStyle === "instagram" ? "#ffffff" : colors.bg}
-                  imageSettings={{
-                    src: zenLogo,
-                    x: undefined,
-                    y: undefined,
-                    height: 28,
-                    width: 28,
-                    excavate: true,
-                  }}
-                />
+                <div className="relative">
+                  <QRCodeSVG
+                    id={`qr-table-${table}`}
+                    value={getMenuUrl(table)}
+                    size={120}
+                    level="H"
+                    includeMargin
+                    fgColor={colors.fg}
+                    bgColor={qrStyle === "instagram" ? "#ffffff" : colors.bg}
+                  />
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <div className="rounded-lg overflow-hidden shadow-sm border-2 border-white bg-white p-0.5">
+                      <img src={zenLogo} alt="Logo" className="h-6 w-6 rounded-md object-contain" />
+                    </div>
+                  </div>
+                </div>
               ) : (
                 <QrCode className="h-20 w-20 text-muted-foreground" />
               )}
