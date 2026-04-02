@@ -2,9 +2,9 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { QrCode, Plus, Trash2, ExternalLink, Download, Sparkles } from "lucide-react";
-import { useRestaurantProfile } from "@/hooks/useRestaurantData";
-import StyledQRCode, { downloadStyledQR, getQRColors, type QRStyle } from "./StyledQRCode";
+import { QrCode, Trash2, ExternalLink, Download, Sparkles, Loader2 } from "lucide-react";
+import { useRestaurantProfile, useTables } from "@/hooks/useRestaurantData";
+import StyledQRCode, { downloadStyledQR, type QRStyle } from "./StyledQRCode";
 
 const PUBLISHED_URL = "https://zenqrmenu.lovable.app";
 
@@ -75,24 +75,21 @@ const getDeleteClass = (style: QRStyle) => {
 };
 
 const QRManager = () => {
-  const [tables, setTables] = useState([1, 2, 3, 4, 5, 6]);
   const [qrStyle, setQrStyle] = useState<QRStyle>("minimal");
   const { data: profile } = useRestaurantProfile();
+  const { data: tables, isLoading: tablesLoading } = useTables();
 
   const restaurantId = profile?.slug || profile?.id?.toString() || "";
   const restaurantName = profile?.name || "Restaurant";
 
-  const getMenuUrl = (table: number | string) =>
-    `${PUBLISHED_URL}/menu/${table}`;
+  const getMenuUrl = (tableId: number) =>
+    `${PUBLISHED_URL}/menu/${tableId}`;
 
-  const getTableLabel = (table: number | string) =>
-    `${restaurantName}-${table}`;
-
-  const handleDownload = (tableNum: number) => {
+  const handleDownload = (tableId: number, tableNumber: string) => {
     downloadStyledQR(
-      getMenuUrl(tableNum),
+      getMenuUrl(tableId),
       qrStyle,
-      `${restaurantName}-table-${tableNum}-${qrStyle}-qr`
+      `${restaurantName}-table-${tableNumber}-${qrStyle}-qr`
     );
   };
 
@@ -100,18 +97,13 @@ const QRManager = () => {
     <div>
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold font-heading">Generate QR Codes</h1>
-        <div className="flex gap-2">
-          {restaurantId && (
-            <Link to={`/menu/demo`} target="_blank">
-              <Button variant="outline" size="sm">
-                <ExternalLink className="h-4 w-4 mr-1" /> Preview Menu
-              </Button>
-            </Link>
-          )}
-          <Button variant="hero" size="sm" onClick={() => setTables([...tables, tables.length + 1])}>
-            <Plus className="h-4 w-4 mr-1" /> Add Table
-          </Button>
-        </div>
+        {restaurantId && (
+          <Link to={`/menu/demo`} target="_blank">
+            <Button variant="outline" size="sm">
+              <ExternalLink className="h-4 w-4 mr-1" /> Preview Menu
+            </Button>
+          </Link>
+        )}
       </div>
 
       {!restaurantId && (
@@ -148,38 +140,32 @@ const QRManager = () => {
         </div>
       </div>
 
-      {restaurantId && (
-        <Card className="p-5 mb-6 shadow-card border-primary/20 bg-primary/5">
-          <div className="flex items-center gap-4">
-            <div className={"h-20 w-20 rounded-xl flex items-center justify-center border shadow-sm p-2 overflow-hidden " + (qrStyle === "dark" ? "bg-[#0C0A1A] border-[#1E1B3A]" : qrStyle === "gold" ? "bg-[#111111] border-[#FFD700]/30" : qrStyle === "minimal" ? "bg-white border-primary/20" : "bg-card")}>
-              <StyledQRCode value={getMenuUrl("demo")} size={64} style={qrStyle} />
-            </div>
-            <div className="flex-1">
-              <h3 className="font-bold text-sm mb-1">Demo QR – Try Your Menu</h3>
-              <p className="text-xs text-muted-foreground mb-2">
-                Scan or click to see how your customers will experience the digital menu.
-              </p>
-              <Link to={`/menu/demo`} target="_blank">
-                <Button size="sm" variant="hero">
-                  <ExternalLink className="h-3.5 w-3.5 mr-1" /> Open Demo Menu
-                </Button>
-              </Link>
-            </div>
-          </div>
-        </Card>
-      )}
-
       <p className="text-muted-foreground mb-6">
         Each table gets a unique QR code linking to your digital menu. Print and place them on your tables.
       </p>
 
+      {tablesLoading && (
+        <div className="flex items-center justify-center py-12">
+          <Loader2 className="h-6 w-6 animate-spin text-primary" />
+          <span className="ml-2 text-muted-foreground">Loading tables...</span>
+        </div>
+      )}
+
+      {!tablesLoading && tables && tables.length === 0 && (
+        <Card className="p-5 mb-6 border-muted">
+          <p className="text-sm text-muted-foreground">
+            No tables found. Please add tables from your backend dashboard.
+          </p>
+        </Card>
+      )}
+
       <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-        {tables.map((table) => (
-          <Card key={table} className={"p-6 text-center transition-all " + getCardStyle(qrStyle)}>
+        {tables?.map((table) => (
+          <Card key={table.id} className={"p-6 text-center transition-all " + getCardStyle(qrStyle)}>
             <div className={"mx-auto h-36 w-36 flex items-center justify-center mb-4 overflow-hidden " + getQRWrapper(qrStyle)}>
               {restaurantId ? (
                 <StyledQRCode
-                  value={getMenuUrl(table)}
+                  value={getMenuUrl(table.id)}
                   size={120}
                   style={qrStyle}
                 />
@@ -187,22 +173,19 @@ const QRManager = () => {
                 <QrCode className="h-20 w-20 text-muted-foreground" />
               )}
             </div>
-            <h3 className="font-semibold mb-1">{getTableLabel(table)}</h3>
+            <h3 className="font-semibold mb-1">Table {table.table_number}</h3>
             <p className={"text-xs mb-4 " + getSubtextClass(qrStyle)}>Scan to view menu</p>
             <div className="flex gap-2">
               {restaurantId && (
                 <>
-                  <Link to={`/menu/${table}`} target="_blank" className="flex-1">
+                  <Link to={`/menu/${table.id}`} target="_blank" className="flex-1">
                     <Button variant="outline" size="sm" className="w-full">Preview</Button>
                   </Link>
-                  <Button variant="outline" size="sm" onClick={() => handleDownload(table)}>
+                  <Button variant="outline" size="sm" onClick={() => handleDownload(table.id, table.table_number)}>
                     <Download className="h-3.5 w-3.5" />
                   </Button>
                 </>
               )}
-              <Button variant="ghost" size="sm" className={getDeleteClass(qrStyle)} onClick={() => setTables(tables.filter((t) => t !== table))}>
-                <Trash2 className="h-3.5 w-3.5" />
-              </Button>
             </div>
           </Card>
         ))}
