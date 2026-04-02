@@ -20,9 +20,10 @@ type CartItem = {
 };
 
 const MenuViewPage = () => {
+  const { tableId: routeTableId } = useParams();
   const [searchParams] = useSearchParams();
-  const table = searchParams.get("table") || "1";
-  const restaurantId = searchParams.get("restaurant") || searchParams.get("r") || "";
+  const tableId = routeTableId || searchParams.get("table") || "";
+
   const [activeCategory, setActiveCategory] = useState<number | "all">("all");
   const [cart, setCart] = useState<CartItem[]>([]);
   const [showCart, setShowCart] = useState(false);
