@@ -15,6 +15,8 @@ import { apiGetUser, apiLogout } from "@/lib/api";
 const DashboardPage = () => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<"menu" | "orders" | "qr" | "restaurant" | "analytics">("menu");
+  const [showAccountMenu, setShowAccountMenu] = useState(false);
+  const accountMenuRef = useRef<HTMLDivElement>(null);
 
   // Restore auth from local storage or backend session on refresh
   useEffect(() => {
