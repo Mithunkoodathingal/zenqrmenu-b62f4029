@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { QrCode, Plus, Trash2, ExternalLink, Download, Sparkles, Loader2 } from "lucide-react";
-import { useRestaurantProfile, useTables, useCreateTable } from "@/hooks/useRestaurantData";
+import { useRestaurantProfile, useTables, useCreateTable, useDeleteTable } from "@/hooks/useRestaurantData";
 import StyledQRCode, { downloadStyledQR, type QRStyle } from "./StyledQRCode";
 
 const PUBLISHED_URL = "https://zenqrmenu.lovable.app";
