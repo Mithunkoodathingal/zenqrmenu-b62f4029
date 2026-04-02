@@ -53,10 +53,10 @@ export async function fetchRestaurantProfile(): Promise<RestaurantProfile> {
 }
 
 export async function updateRestaurantProfile(
-  data: Partial<RestaurantProfile> & { logo?: File | null; cover_photo?: File | null }
+  data: Record<string, unknown>
 ): Promise<RestaurantProfile> {
   const headers: Record<string, string> = { Accept: "application/json", ...authHeaders() };
-  const hasFile = data.logo instanceof File || data.cover_photo instanceof File;
+  const hasFile = Object.values(data).some((v) => v instanceof File);
 
   let body: BodyInit;
   if (hasFile) {
