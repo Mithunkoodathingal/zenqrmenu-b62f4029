@@ -22,6 +22,16 @@ Menu CRUD endpoints (JWT Bearer token):
 - GET/POST        /menu/api/items/
 - PATCH/DELETE    /menu/api/items/:id/
 
+Public menu endpoint (no auth):
+- GET /menu/api/table/{table_id}/  — returns menu for the table's restaurant
+
+Order endpoints:
+- POST /menu/api/orders/ — public, payload: { table, customer_name?, customer_phone?, items: [{ food_item_id, quantity, selected_addons_ids? }] }
+- GET  /menu/api/orders/ — auth required, ?restaurant_id= filter
+- PATCH /menu/api/orders/:id/ — auth required, update status
+
+Note: restaurant_id is derived from table on the backend. No need to send restaurant in order payload.
+
 Token stored in localStorage via src/lib/auth.ts. Menu API layer in src/lib/menuApi.ts. React Query hooks in src/hooks/useMenuData.ts.
 
 **Important**: Login API must return a JWT token. Frontend stores it via setToken() and sends as Authorization: Bearer header for menu APIs.
