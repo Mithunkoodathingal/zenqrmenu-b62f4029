@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { QrCode, Trash2, ExternalLink, Download, Sparkles, Loader2 } from "lucide-react";
+import { QrCode, Plus, Trash2, ExternalLink, Download, Sparkles, Loader2 } from "lucide-react";
 import { useRestaurantProfile, useTables } from "@/hooks/useRestaurantData";
 import StyledQRCode, { downloadStyledQR, type QRStyle } from "./StyledQRCode";
 
@@ -77,7 +77,12 @@ const getDeleteClass = (style: QRStyle) => {
 const QRManager = () => {
   const [qrStyle, setQrStyle] = useState<QRStyle>("minimal");
   const { data: profile } = useRestaurantProfile();
-  const { data: tables, isLoading: tablesLoading } = useTables();
+  const { data: fetchedTables, isLoading: tablesLoading, isError: tablesError } = useTables();
+
+  // Fallback manual tables if API fails
+  const [manualTables, setManualTables] = useState<{ id: number; table_number: string }[]>([]);
+  const tables = fetchedTables && fetchedTables.length > 0 ? fetchedTables : manualTables;
+  const usingManual = !fetchedTables || fetchedTables.length === 0;
 
   const restaurantId = profile?.slug || profile?.id?.toString() || "";
   const restaurantName = profile?.name || "Restaurant";
@@ -97,13 +102,27 @@ const QRManager = () => {
     <div>
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold font-heading">Generate QR Codes</h1>
-        {restaurantId && (
-          <Link to={`/menu/demo`} target="_blank">
-            <Button variant="outline" size="sm">
-              <ExternalLink className="h-4 w-4 mr-1" /> Preview Menu
+        <div className="flex gap-2">
+          {restaurantId && (
+            <Link to={`/menu/demo`} target="_blank">
+              <Button variant="outline" size="sm">
+                <ExternalLink className="h-4 w-4 mr-1" /> Preview Menu
+              </Button>
+            </Link>
+          )}
+          {usingManual && (
+            <Button
+              variant="hero"
+              size="sm"
+              onClick={() => {
+                const nextId = manualTables.length > 0 ? Math.max(...manualTables.map(t => t.id)) + 1 : 1;
+                setManualTables([...manualTables, { id: nextId, table_number: String(nextId) }]);
+              }}
+            >
+              <Plus className="h-4 w-4 mr-1" /> Add Table
             </Button>
-          </Link>
-        )}
+          )}
+        </div>
       </div>
 
       {!restaurantId && (
@@ -144,17 +163,19 @@ const QRManager = () => {
         Each table gets a unique QR code linking to your digital menu. Print and place them on your tables.
       </p>
 
-      {tablesLoading && (
+      {tablesLoading && !tablesError && (
         <div className="flex items-center justify-center py-12">
           <Loader2 className="h-6 w-6 animate-spin text-primary" />
           <span className="ml-2 text-muted-foreground">Loading tables...</span>
         </div>
       )}
 
-      {!tablesLoading && tables && tables.length === 0 && (
+      {(tablesError || (!tablesLoading && tables.length === 0)) && (
         <Card className="p-5 mb-6 border-muted">
           <p className="text-sm text-muted-foreground">
-            No tables found. Please add tables from your backend dashboard.
+            {tablesError
+              ? "Could not load tables from backend. Use the Add Table button to create QR codes manually."
+              : "No tables found. Click Add Table to create QR codes."}
           </p>
         </Card>
       )}
@@ -185,6 +206,11 @@ const QRManager = () => {
                     <Download className="h-3.5 w-3.5" />
                   </Button>
                 </>
+              )}
+              {usingManual && (
+                <Button variant="ghost" size="sm" className={getDeleteClass(qrStyle)} onClick={() => setManualTables(manualTables.filter((t) => t.id !== table.id))}>
+                  <Trash2 className="h-3.5 w-3.5" />
+                </Button>
               )}
             </div>
           </Card>
