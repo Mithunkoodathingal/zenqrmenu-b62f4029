@@ -20,6 +20,7 @@ export function useUpdateRestaurantProfile() {
     mutationFn: (data: Record<string, unknown>) => updateRestaurantProfile(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["restaurantProfile"] });
+      queryClient.invalidateQueries({ queryKey: ["publicMenu"] });
     },
   });
 }
@@ -29,5 +30,6 @@ export function usePublicMenu(restaurantId: string | null) {
     queryKey: ["publicMenu", restaurantId],
     queryFn: () => fetchPublicMenu(restaurantId!),
     enabled: !!restaurantId,
+    staleTime: 0,
   });
 }
