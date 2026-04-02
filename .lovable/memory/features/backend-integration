@@ -22,6 +22,9 @@ Menu CRUD endpoints (JWT Bearer token):
 - GET/POST        /menu/api/items/
 - PATCH/DELETE    /menu/api/items/:id/
 
+Tables endpoint (JWT Bearer token):
+- GET /menu/api/tables/ — returns list of { id, table_number, qr_code }
+
 Public menu endpoint (no auth):
 - GET /menu/api/table/{table_id}/  — returns menu for the table's restaurant
 

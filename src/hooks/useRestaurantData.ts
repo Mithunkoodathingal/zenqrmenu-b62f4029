@@ -3,6 +3,7 @@ import {
   fetchRestaurantProfile,
   updateRestaurantProfile,
   fetchPublicMenu,
+  fetchTables,
   type RestaurantProfile,
 } from "@/lib/restaurantApi";
 
@@ -22,6 +23,14 @@ export function useUpdateRestaurantProfile() {
       queryClient.invalidateQueries({ queryKey: ["restaurantProfile"] });
       queryClient.invalidateQueries({ queryKey: ["publicMenu"] });
     },
+  });
+}
+
+export function useTables() {
+  return useQuery({
+    queryKey: ["tables"],
+    queryFn: fetchTables,
+    retry: (count, error) => error.message !== "LOGIN_REQUIRED" && count < 2,
   });
 }
 
