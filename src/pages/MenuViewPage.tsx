@@ -116,7 +116,7 @@ const MenuViewPage = () => {
     }
   };
 
-  if (!restaurantId) {
+  if (!tableId) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
         <Card className="p-8 text-center max-w-sm">
