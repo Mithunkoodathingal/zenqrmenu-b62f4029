@@ -210,7 +210,7 @@ export async function updateRestaurantProfile(
 
 export interface RestaurantTable {
   id: number;
-  table_number: string;
+  table_number: number | string;
   qr_code?: string;
 }
 
