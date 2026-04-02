@@ -161,15 +161,24 @@ const QRManager = () => {
       // Draw QR
       ctx.drawImage(qrImg, padding, padding, size, size);
 
-      // Draw logo in center
+      // Draw logo in center with rounded corners
       const logoSize = 72;
+      const logoPad = 8;
       const lx = total / 2 - logoSize / 2;
       const ly = padding + size / 2 - logoSize / 2;
+      const radius = 14;
+      // White rounded background
       ctx.fillStyle = "#ffffff";
       ctx.beginPath();
-      ctx.arc(total / 2, padding + size / 2, logoSize / 2 + 6, 0, Math.PI * 2);
+      ctx.roundRect(lx - logoPad, ly - logoPad, logoSize + logoPad * 2, logoSize + logoPad * 2, radius + 4);
       ctx.fill();
+      // Clip logo to rounded rect
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(lx, ly, logoSize, logoSize, radius);
+      ctx.clip();
       ctx.drawImage(logoImg, lx, ly, logoSize, logoSize);
+      ctx.restore();
 
       // Label
       ctx.font = "bold 24px 'Plus Jakarta Sans', system-ui, sans-serif";
