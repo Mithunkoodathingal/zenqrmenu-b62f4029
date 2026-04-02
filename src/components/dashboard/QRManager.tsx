@@ -102,7 +102,7 @@ const QRManager = () => {
         <h1 className="text-2xl font-bold font-heading">Generate QR Codes</h1>
         <div className="flex gap-2">
           {restaurantId && (
-            <Link to={`/menu?restaurant=${restaurantId}&table=demo`} target="_blank">
+            <Link to={`/menu/demo`} target="_blank">
               <Button variant="outline" size="sm">
                 <ExternalLink className="h-4 w-4 mr-1" /> Preview Menu
               </Button>
