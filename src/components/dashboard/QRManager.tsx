@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { QrCode, Plus, Trash2, ExternalLink, Download, Sparkles } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { useRestaurantProfile } from "@/hooks/useRestaurantData";
+import zenLogo from "@/assets/zen-logo.png";
 
 const PUBLISHED_URL = "https://zenqrmenu.lovable.app";
 
@@ -95,9 +96,13 @@ const QRManager = () => {
   const { data: profile } = useRestaurantProfile();
 
   const restaurantId = profile?.slug || profile?.id?.toString() || "";
+  const restaurantName = profile?.name || "Restaurant";
 
   const getMenuUrl = (table: number | string) =>
     `${PUBLISHED_URL}/menu?restaurant=${restaurantId}&table=${table}`;
+
+  const getTableLabel = (table: number | string) =>
+    `${restaurantName}-${table}`;
 
   const downloadQR = (tableNum: number) => {
     const colors = getQRColors(qrStyle);
@@ -109,13 +114,13 @@ const QRManager = () => {
     const padding = 48;
     const total = size + padding * 2;
     canvas.width = total;
-    canvas.height = total;
+    canvas.height = total + 40;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
     // Background
     if (qrStyle === "instagram") {
-      const grad = ctx.createLinearGradient(0, 0, total, total);
+      const grad = ctx.createLinearGradient(0, 0, total, total + 40);
       grad.addColorStop(0, "#f9ce34");
       grad.addColorStop(0.5, "#ee2a7b");
       grad.addColorStop(1, "#6228d7");
@@ -124,7 +129,7 @@ const QRManager = () => {
       ctx.fillStyle = colors.bg;
     }
     ctx.beginPath();
-    ctx.roundRect(0, 0, total, total, 32);
+    ctx.roundRect(0, 0, total, total + 40, 32);
     ctx.fill();
 
     // Gold border
@@ -132,7 +137,7 @@ const QRManager = () => {
       ctx.strokeStyle = "#FFD700";
       ctx.lineWidth = 4;
       ctx.beginPath();
-      ctx.roundRect(8, 8, total - 16, total - 16, 28);
+      ctx.roundRect(8, 8, total - 16, total + 40 - 16, 28);
       ctx.stroke();
     }
 
@@ -141,25 +146,47 @@ const QRManager = () => {
       ctx.strokeStyle = "#EA580C";
       ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.roundRect(6, 6, total - 12, total - 12, 28);
+      ctx.roundRect(6, 6, total - 12, total + 40 - 12, 28);
       ctx.stroke();
     }
 
-    const img = new Image();
-    img.onload = () => {
-      ctx.drawImage(img, padding, padding, size, size);
+    const qrImg = new Image();
+    const logoImg = new Image();
+    let loaded = 0;
+
+    const onBothLoaded = () => {
+      loaded++;
+      if (loaded < 2) return;
+
+      // Draw QR
+      ctx.drawImage(qrImg, padding, padding, size, size);
+
+      // Draw logo in center
+      const logoSize = 72;
+      const lx = total / 2 - logoSize / 2;
+      const ly = padding + size / 2 - logoSize / 2;
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(total / 2, padding + size / 2, logoSize / 2 + 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.drawImage(logoImg, lx, ly, logoSize, logoSize);
+
       // Label
-      ctx.font = "bold 28px 'Plus Jakarta Sans', system-ui, sans-serif";
+      ctx.font = "bold 24px 'Plus Jakarta Sans', system-ui, sans-serif";
       ctx.fillStyle = qrStyle === "dark" ? "#38BDF8" : qrStyle === "instagram" ? "#ffffff" : qrStyle === "gold" ? "#FFD700" : "#EA580C";
       ctx.textAlign = "center";
-      ctx.fillText(`Table ${tableNum}`, total / 2, total - 12);
+      ctx.fillText(getTableLabel(tableNum), total / 2, total + 20);
 
       const link = document.createElement("a");
-      link.download = `table-${tableNum}-${qrStyle}-qr.png`;
+      link.download = `${restaurantName}-table-${tableNum}-${qrStyle}-qr.png`;
       link.href = canvas.toDataURL("image/png");
       link.click();
     };
-    img.src = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(svgData)));
+
+    qrImg.onload = onBothLoaded;
+    logoImg.onload = onBothLoaded;
+    qrImg.src = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(svgData)));
+    logoImg.src = zenLogo;
   };
 
   const colors = getQRColors(qrStyle);
@@ -252,16 +279,24 @@ const QRManager = () => {
                   id={`qr-table-${table}`}
                   value={getMenuUrl(table)}
                   size={120}
-                  level="M"
+                  level="H"
                   includeMargin
                   fgColor={colors.fg}
                   bgColor={qrStyle === "instagram" ? "#ffffff" : colors.bg}
+                  imageSettings={{
+                    src: zenLogo,
+                    x: undefined,
+                    y: undefined,
+                    height: 28,
+                    width: 28,
+                    excavate: true,
+                  }}
                 />
               ) : (
                 <QrCode className="h-20 w-20 text-muted-foreground" />
               )}
             </div>
-            <h3 className="font-semibold mb-1">Table {table}</h3>
+            <h3 className="font-semibold mb-1">{getTableLabel(table)}</h3>
             <p className={"text-xs mb-4 " + getSubtextClass(qrStyle)}>Scan to view menu</p>
             <div className="flex gap-2">
               {restaurantId && (
