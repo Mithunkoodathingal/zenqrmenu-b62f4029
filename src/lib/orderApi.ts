@@ -5,13 +5,14 @@ const BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://www.zenqrmenu.com
 // ─── Types ───
 
 export interface OrderItemPayload {
-  menu_item_id: number;
+  food_item_id: number;
   quantity: number;
+  selected_addons_ids?: number[];
 }
 
 export interface CreateOrderPayload {
-  restaurant_id: number;
-  table_number: string;
+  restaurant: number;
+  table: string;
   customer_name?: string;
   customer_phone?: string;
   items: OrderItemPayload[];
