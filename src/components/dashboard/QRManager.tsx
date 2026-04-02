@@ -7,7 +7,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { useRestaurantProfile } from "@/hooks/useRestaurantData";
 import zenLogo from "@/assets/zen-logo.png";
 
-const getBaseUrl = () => window.location.origin;
+const PUBLISHED_URL = "https://zenqrmenu.lovable.app";
 
 type QRStyle = "minimal" | "dark" | "instagram" | "gold";
 
@@ -99,7 +99,7 @@ const QRManager = () => {
   const restaurantName = profile?.name || "Restaurant";
 
   const getMenuUrl = (table: number | string) =>
-    `${getBaseUrl()}/menu?restaurant=${restaurantId}&table=${table}`;
+    `${PUBLISHED_URL}/menu?restaurant=${restaurantId}&table=${table}`;
 
   const getTableLabel = (table: number | string) =>
     `${restaurantName}-${table}`;
