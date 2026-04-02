@@ -279,16 +279,24 @@ const QRManager = () => {
                   id={`qr-table-${table}`}
                   value={getMenuUrl(table)}
                   size={120}
-                  level="M"
+                  level="H"
                   includeMargin
                   fgColor={colors.fg}
                   bgColor={qrStyle === "instagram" ? "#ffffff" : colors.bg}
+                  imageSettings={{
+                    src: zenLogo,
+                    x: undefined,
+                    y: undefined,
+                    height: 28,
+                    width: 28,
+                    excavate: true,
+                  }}
                 />
               ) : (
                 <QrCode className="h-20 w-20 text-muted-foreground" />
               )}
             </div>
-            <h3 className="font-semibold mb-1">Table {table}</h3>
+            <h3 className="font-semibold mb-1">{getTableLabel(table)}</h3>
             <p className={"text-xs mb-4 " + getSubtextClass(qrStyle)}>Scan to view menu</p>
             <div className="flex gap-2">
               {restaurantId && (
