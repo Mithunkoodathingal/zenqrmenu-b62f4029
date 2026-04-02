@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { QrCode, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiLogin } from "@/lib/api";
-import { setToken } from "@/lib/auth";
+import { setToken, setStoredUser } from "@/lib/auth";
 
 const LoginPage = () => {
   const [username, setUsername] = useState("");
@@ -23,7 +23,10 @@ const LoginPage = () => {
       if (res.success) {
         // Store JWT token if returned by backend
         if ((res as any).token) setToken((res as any).token);
-        toast({ title: "Welcome back!", description: `Logged in as ${res.user?.username || username}` });
+        // Persist user info for session restore
+        const user = res.user || { username, email: "" };
+        setStoredUser(user);
+        toast({ title: "Welcome back!", description: `Logged in as ${user.username}` });
         navigate("/dashboard");
       } else {
         toast({ title: "Login Failed", description: res.message || "Invalid credentials.", variant: "destructive" });

@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -10,9 +10,34 @@ import MenuManager from "@/components/dashboard/MenuManager";
 import OrdersManager from "@/components/dashboard/OrdersManager";
 import QRManager from "@/components/dashboard/QRManager";
 import RestaurantSettings from "@/components/dashboard/RestaurantSettings";
+import { getStoredUser, clearStoredUser, clearToken } from "@/lib/auth";
+import { apiGetUser, apiLogout } from "@/lib/api";
 
 const DashboardPage = () => {
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<"menu" | "orders" | "qr" | "restaurant" | "analytics">("menu");
+
+  // Redirect to login if no stored session
+  useEffect(() => {
+    const storedUser = getStoredUser();
+    if (!storedUser) {
+      // No local session — verify with backend
+      apiGetUser().then((res) => {
+        if (!res.authenticated) {
+          navigate("/login", { replace: true });
+        }
+      }).catch(() => {
+        navigate("/login", { replace: true });
+      });
+    }
+  }, [navigate]);
+
+  const handleLogout = async () => {
+    try { await apiLogout(); } catch { /* ignore */ }
+    clearToken();
+    clearStoredUser();
+    navigate("/login", { replace: true });
+  };
 
   const sidebarItems = [
     { key: "menu" as const, icon: Utensils, label: "Manage Menu" },
@@ -54,12 +79,13 @@ const DashboardPage = () => {
           ))}
         </nav>
         <div className="p-3 border-t">
-          <Link to="/">
-            <button className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted">
-              <LogOut className="h-4 w-4" />
-              Log Out
-            </button>
-          </Link>
+          <button
+            onClick={handleLogout}
+            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted"
+          >
+            <LogOut className="h-4 w-4" />
+            Log Out
+          </button>
         </div>
       </aside>
 
