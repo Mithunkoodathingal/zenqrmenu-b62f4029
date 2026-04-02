@@ -52,7 +52,7 @@ export async function createOrder(payload: CreateOrderPayload): Promise<Order> {
 
 export async function fetchOrders(restaurantId?: number): Promise<Order[]> {
   const params = restaurantId ? `?restaurant_id=${restaurantId}` : "";
-  const res = await fetch(`${BASE_URL}/api/orders/${params}`, {
+  const res = await fetch(`${BASE_URL}/menu/api/orders/${params}`, {
     headers: { Accept: "application/json", ...authHeaders() },
     credentials: "include",
   });
