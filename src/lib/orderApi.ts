@@ -39,7 +39,7 @@ export interface Order {
 // ─── Public: Place order (no auth) ───
 
 export async function createOrder(payload: CreateOrderPayload): Promise<Order> {
-  const res = await fetch(`${BASE_URL}/api/orders/`, {
+  const res = await fetch(`${BASE_URL}/menu/api/orders/`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "application/json" },
     body: JSON.stringify(payload),
