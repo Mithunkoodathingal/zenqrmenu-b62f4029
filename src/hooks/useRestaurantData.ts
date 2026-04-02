@@ -35,6 +35,16 @@ export function useTables() {
   });
 }
 
+export function useCreateTable() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: createTable,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["tables"] });
+    },
+  });
+}
+
 export function usePublicMenu(tableId: string | null) {
   return useQuery({
     queryKey: ["publicMenu", tableId],
