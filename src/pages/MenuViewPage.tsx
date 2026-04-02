@@ -93,17 +93,10 @@ const MenuViewPage = () => {
   const placeOrder = async () => {
     if (cart.length === 0) return;
 
-    const resId = menuData?.restaurant?.id;
-    if (!resId) {
-      toast.error("Restaurant not found");
-      return;
-    }
-
     setIsPlacing(true);
     try {
       await createOrder({
-        restaurant: resId,
-        table: table,
+        table: tableId,
         customer_name: customerName.trim() || undefined,
         customer_phone: customerPhone.trim() || undefined,
         items: cart.map((c) => ({ food_item_id: c.id, quantity: c.quantity })),
