@@ -40,6 +40,26 @@ export interface PaymentVerification {
   razorpay_signature: string;
 }
 
+export interface AuthUser {
+  username: string;
+  email: string;
+}
+
+export interface LoginResponse {
+  success: boolean;
+  message?: string;
+  user?: AuthUser;
+  token?: string;
+  access_token?: string;
+  access?: string;
+  jwt?: string;
+}
+
+export interface CurrentUserResponse {
+  authenticated: boolean;
+  user?: AuthUser;
+}
+
 // Fetch subscription plans
 export async function fetchPlans(): Promise<Plan[]> {
   const res = await fetch(`${BASE_URL}/subscription/api/plans/`, {
@@ -101,13 +121,17 @@ export async function apiRegister(data: {
 export async function apiLogin(data: {
   username: string;
   password: string;
-}): Promise<{ success: boolean; message?: string; user?: { username: string; email: string } }> {
+}): Promise<LoginResponse> {
   const res = await fetch(`${BASE_URL}/api/login/`, {
     method: "POST",
     credentials: "include",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
   });
+  const contentType = res.headers.get("content-type") || "";
+  if (!contentType.includes("application/json")) {
+    throw new Error("Invalid login response");
+  }
   return res.json();
 }
 
@@ -119,10 +143,20 @@ export async function apiLogout(): Promise<{ success: boolean }> {
   return res.json();
 }
 
-export async function apiGetUser(): Promise<{ authenticated: boolean; user?: { username: string; email: string } }> {
+export async function apiGetUser(): Promise<CurrentUserResponse> {
   const res = await fetch(`${BASE_URL}/api/user/`, {
     credentials: "include",
     headers: { "Accept": "application/json" },
   });
+
+  if (!res.ok) {
+    return { authenticated: false };
+  }
+
+  const contentType = res.headers.get("content-type") || "";
+  if (!contentType.includes("application/json")) {
+    return { authenticated: false };
+  }
+
   return res.json();
 }

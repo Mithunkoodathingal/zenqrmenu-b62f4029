@@ -73,8 +73,50 @@ export function useMenuMutations() {
 
   const editItem = useMutation({
     mutationFn: ({ id, data }: { id: number; data: Partial<MenuItemInput> }) => updateMenuItem(id, data),
-    onSuccess: () => onSuccess("Item updated", ["menuItems"]),
-    onError: (e) => onError(e.message),
+    onMutate: async ({ id, data }) => {
+      await qc.cancelQueries({ queryKey: ["menuItems"] });
+
+      const previousItems = qc.getQueryData<ApiMenuItem[]>(["menuItems"]);
+
+      if (previousItems) {
+        qc.setQueryData<ApiMenuItem[]>(
+          ["menuItems"],
+          previousItems.map((item) => {
+            if (item.id !== id) return item;
+
+            const nextItem: ApiMenuItem = { ...item };
+
+            if (typeof data.name === "string") nextItem.name = data.name;
+            if (typeof data.price === "number") nextItem.price = data.price;
+            if (typeof data.description === "string") nextItem.description = data.description;
+            if (typeof data.category === "number") nextItem.category = data.category;
+            if (typeof data.image === "string" || data.image === null) nextItem.image = data.image;
+
+            if (typeof data.is_paused === "boolean") {
+              nextItem.is_available = !data.is_paused;
+            } else if (typeof data.is_available === "boolean") {
+              nextItem.is_available = data.is_available;
+            }
+
+            return nextItem;
+          }),
+        );
+      }
+
+      return { previousItems };
+    },
+    onSuccess: (updatedItem) => {
+      qc.setQueryData<ApiMenuItem[]>(["menuItems"], (current = []) =>
+        current.map((item) => (item.id === updatedItem.id ? updatedItem : item)),
+      );
+      onSuccess("Item updated", ["menuItems"]);
+    },
+    onError: (e, _variables, context) => {
+      if (context?.previousItems) {
+        qc.setQueryData(["menuItems"], context.previousItems);
+      }
+      onError(e.message);
+    },
   });
 
   const removeItem = useMutation({

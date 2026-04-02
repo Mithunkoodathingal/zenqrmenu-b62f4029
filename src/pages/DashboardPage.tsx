@@ -10,26 +10,47 @@ import MenuManager from "@/components/dashboard/MenuManager";
 import OrdersManager from "@/components/dashboard/OrdersManager";
 import QRManager from "@/components/dashboard/QRManager";
 import RestaurantSettings from "@/components/dashboard/RestaurantSettings";
-import { getStoredUser, clearStoredUser, clearToken } from "@/lib/auth";
+import { getStoredUser, getToken, setStoredUser, clearStoredUser, clearToken } from "@/lib/auth";
 import { apiGetUser, apiLogout } from "@/lib/api";
 
 const DashboardPage = () => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<"menu" | "orders" | "qr" | "restaurant" | "analytics">("menu");
 
-  // Redirect to login if no stored session
+  // Restore auth from local storage or backend session on refresh
   useEffect(() => {
-    const storedUser = getStoredUser();
-    if (!storedUser) {
-      // No local session — verify with backend
-      apiGetUser().then((res) => {
-        if (!res.authenticated) {
+    let cancelled = false;
+
+    const restoreSession = async () => {
+      const storedUser = getStoredUser();
+      const token = getToken();
+
+      if (storedUser && token) return;
+
+      try {
+        const res = await apiGetUser();
+        if (cancelled) return;
+
+        if (res.authenticated) {
+          if (res.user) setStoredUser(res.user);
+          return;
+        }
+
+        if (!storedUser && !token) {
           navigate("/login", { replace: true });
         }
-      }).catch(() => {
-        navigate("/login", { replace: true });
-      });
-    }
+      } catch {
+        if (!cancelled && !storedUser && !token) {
+          navigate("/login", { replace: true });
+        }
+      }
+    };
+
+    restoreSession();
+
+    return () => {
+      cancelled = true;
+    };
   }, [navigate]);
 
   const handleLogout = async () => {
