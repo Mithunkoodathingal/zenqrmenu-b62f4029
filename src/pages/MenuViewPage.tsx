@@ -158,9 +158,24 @@ const MenuViewPage = () => {
           </div>
         </div>
 
-        {/* Category Tabs */}
-        <div className="max-w-lg mx-auto px-4 pb-2">
-          <div className="flex gap-2 overflow-x-auto scrollbar-hide">
+        {/* Category Tabs with Arrow Navigation */}
+        <div className="max-w-lg mx-auto px-1 pb-2 relative flex items-center">
+          {canScrollLeft && (
+            <button
+              onClick={() => scrollCats("left")}
+              className="shrink-0 p-1.5 rounded-full bg-card border border-border shadow-sm text-primary hover:bg-primary hover:text-primary-foreground transition-colors z-10"
+              aria-label="Scroll categories left"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+          )}
+          <div
+            ref={catScrollRef}
+            onScroll={checkScroll}
+            onLoad={checkScroll}
+            className="flex gap-2 overflow-x-auto scrollbar-hide px-2 flex-1"
+            style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+          >
             <button
               onClick={() => setActiveCategory("all")}
               className={`px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
@@ -185,6 +200,15 @@ const MenuViewPage = () => {
               </button>
             ))}
           </div>
+          {canScrollRight && (
+            <button
+              onClick={() => scrollCats("right")}
+              className="shrink-0 p-1.5 rounded-full bg-card border border-border shadow-sm text-primary hover:bg-primary hover:text-primary-foreground transition-colors z-10"
+              aria-label="Scroll categories right"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          )}
         </div>
       </header>
 
