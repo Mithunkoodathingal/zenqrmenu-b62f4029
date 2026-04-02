@@ -161,14 +161,14 @@ const QRManager = () => {
       // Draw QR
       ctx.drawImage(qrImg, padding, padding, size, size);
 
-      // Draw logo in center with rounded corners
+      // Draw logo in center on matching background
       const logoSize = 72;
-      const logoPad = 8;
+      const logoPad = 10;
       const lx = total / 2 - logoSize / 2;
       const ly = padding + size / 2 - logoSize / 2;
       const radius = 14;
-      // White rounded background
-      ctx.fillStyle = "#ffffff";
+      // Background matching QR bg
+      ctx.fillStyle = qrStyle === "instagram" ? "#ffffff" : colors.bg;
       ctx.beginPath();
       ctx.roundRect(lx - logoPad, ly - logoPad, logoSize + logoPad * 2, logoSize + logoPad * 2, radius + 4);
       ctx.fill();
@@ -295,7 +295,7 @@ const QRManager = () => {
                     bgColor={qrStyle === "instagram" ? "#ffffff" : colors.bg}
                   />
                   <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="rounded-lg overflow-hidden shadow-sm border-2 border-white bg-white p-0.5">
+                    <div className={"rounded-lg overflow-hidden p-1.5 " + (qrStyle === "dark" ? "bg-[#0C0A1A]" : qrStyle === "gold" ? "bg-[#111111]" : qrStyle === "instagram" ? "bg-white" : "bg-[#FFF7ED]")}>
                       <img src={zenLogo} alt="Logo" className="h-6 w-6 rounded-md object-contain" />
                     </div>
                   </div>
