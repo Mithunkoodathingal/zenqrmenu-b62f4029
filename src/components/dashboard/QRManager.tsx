@@ -163,17 +163,19 @@ const QRManager = () => {
         Each table gets a unique QR code linking to your digital menu. Print and place them on your tables.
       </p>
 
-      {tablesLoading && (
+      {tablesLoading && !tablesError && (
         <div className="flex items-center justify-center py-12">
           <Loader2 className="h-6 w-6 animate-spin text-primary" />
           <span className="ml-2 text-muted-foreground">Loading tables...</span>
         </div>
       )}
 
-      {!tablesLoading && tables && tables.length === 0 && (
+      {(tablesError || (!tablesLoading && tables.length === 0)) && (
         <Card className="p-5 mb-6 border-muted">
           <p className="text-sm text-muted-foreground">
-            No tables found. Please add tables from your backend dashboard.
+            {tablesError
+              ? "Could not load tables from backend. Use the Add Table button to create QR codes manually."
+              : "No tables found. Click Add Table to create QR codes."}
           </p>
         </Card>
       )}
