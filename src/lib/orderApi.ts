@@ -5,13 +5,14 @@ const BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://www.zenqrmenu.com
 // ─── Types ───
 
 export interface OrderItemPayload {
-  menu_item_id: number;
+  food_item_id: number;
   quantity: number;
+  selected_addons_ids?: number[];
 }
 
 export interface CreateOrderPayload {
-  restaurant_id: number;
-  table_number: string;
+  restaurant: number;
+  table: string;
   customer_name?: string;
   customer_phone?: string;
   items: OrderItemPayload[];
@@ -38,7 +39,7 @@ export interface Order {
 // ─── Public: Place order (no auth) ───
 
 export async function createOrder(payload: CreateOrderPayload): Promise<Order> {
-  const res = await fetch(`${BASE_URL}/api/orders/`, {
+  const res = await fetch(`${BASE_URL}/menu/api/orders/`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "application/json" },
     body: JSON.stringify(payload),
@@ -51,7 +52,7 @@ export async function createOrder(payload: CreateOrderPayload): Promise<Order> {
 
 export async function fetchOrders(restaurantId?: number): Promise<Order[]> {
   const params = restaurantId ? `?restaurant_id=${restaurantId}` : "";
-  const res = await fetch(`${BASE_URL}/api/orders/${params}`, {
+  const res = await fetch(`${BASE_URL}/menu/api/orders/${params}`, {
     headers: { Accept: "application/json", ...authHeaders() },
     credentials: "include",
   });
@@ -66,7 +67,7 @@ export async function updateOrderStatus(
   orderId: number,
   status: Order["status"]
 ): Promise<Order> {
-  const res = await fetch(`${BASE_URL}/api/orders/${orderId}/`, {
+  const res = await fetch(`${BASE_URL}/menu/api/orders/${orderId}/`, {
     method: "PATCH",
     headers: {
       "Content-Type": "application/json",

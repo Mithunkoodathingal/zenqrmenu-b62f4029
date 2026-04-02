@@ -101,11 +101,11 @@ const MenuViewPage = () => {
     setIsPlacing(true);
     try {
       await createOrder({
-        restaurant_id: resId,
-        table_number: table,
+        restaurant: resId,
+        table: table,
         customer_name: customerName.trim() || undefined,
         customer_phone: customerPhone.trim() || undefined,
-        items: cart.map((c) => ({ menu_item_id: c.id, quantity: c.quantity })),
+        items: cart.map((c) => ({ food_item_id: c.id, quantity: c.quantity })),
       });
       setOrderPlaced(true);
       setTimeout(() => {
