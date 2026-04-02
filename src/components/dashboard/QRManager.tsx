@@ -79,6 +79,7 @@ const QRManager = () => {
   const { data: profile } = useRestaurantProfile();
   const { data: fetchedTables, isLoading: tablesLoading, isError: tablesError } = useTables();
   const createTableMutation = useCreateTable();
+  const deleteTableMutation = useDeleteTable();
 
   const tables = fetchedTables ?? [];
 
