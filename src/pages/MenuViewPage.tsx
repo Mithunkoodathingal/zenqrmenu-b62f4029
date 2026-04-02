@@ -239,7 +239,22 @@ const MenuViewPage = () => {
                         )}
                         <h3 className="font-semibold text-sm">{item.name}</h3>
                       </div>
-                      <p className="text-xs text-muted-foreground mb-2 leading-relaxed line-clamp-2">{item.description}</p>
+                      {item.description && (
+                        <div className="flex items-start gap-1 mb-2">
+                          <p className={`text-xs text-muted-foreground leading-relaxed ${expandedItems.has(item.id) ? "" : "line-clamp-1"}`}>
+                            {item.description}
+                          </p>
+                          {item.description.length > 50 && (
+                            <button
+                              onClick={() => toggleDesc(item.id)}
+                              className="shrink-0 mt-0.5 text-primary hover:text-primary/80 transition-colors"
+                              aria-label={expandedItems.has(item.id) ? "Show less" : "Read more"}
+                            >
+                              {expandedItems.has(item.id) ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+                            </button>
+                          )}
+                        </div>
+                      )}
                       <span className="font-bold text-sm">₹{item.price}</span>
                     </div>
                     <div className="flex flex-col items-center gap-2">
