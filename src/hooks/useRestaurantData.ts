@@ -1,10 +1,12 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   fetchRestaurantProfile,
   updateRestaurantProfile,
   fetchPublicMenu,
   fetchTables,
   createTable,
+  deleteTable,
   type RestaurantProfile,
 } from "@/lib/restaurantApi";
 
