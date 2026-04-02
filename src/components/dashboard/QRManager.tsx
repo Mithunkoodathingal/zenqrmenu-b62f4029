@@ -20,13 +20,13 @@ const QR_STYLES: { key: QRStyle; label: string; desc: string }[] = [
 const getQRColors = (style: QRStyle) => {
   switch (style) {
     case "minimal":
-      return { fg: "#1a1a1a", bg: "#ffffff" };
+      return { fg: "#EA580C", bg: "#FFF7ED" };
     case "dark":
-      return { fg: "#e2e8f0", bg: "#0f172a" };
+      return { fg: "#38BDF8", bg: "#0C0A1A" };
     case "instagram":
       return { fg: "#833ab4", bg: "#ffffff" };
     case "gold":
-      return { fg: "#d4a017", bg: "#1a1a1a" };
+      return { fg: "#FFD700", bg: "#111111" };
   }
 };
 
