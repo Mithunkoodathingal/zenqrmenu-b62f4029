@@ -15,6 +15,33 @@ type CartItem = {
   quantity: number;
 };
 
+type HiddenItemOverrides = Record<number, boolean>;
+
+const HIDDEN_ITEMS_STORAGE_KEY = "zenqr-hidden-item-overrides";
+
+const readHiddenItemOverrides = (): HiddenItemOverrides => {
+  if (typeof window === "undefined") return {};
+
+  try {
+    const raw = window.localStorage.getItem(HIDDEN_ITEMS_STORAGE_KEY);
+    if (!raw) return {};
+
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+
+    const overrides: HiddenItemOverrides = {};
+    Object.entries(parsed as Record<string, unknown>).forEach(([key, value]) => {
+      if (typeof value === "boolean") {
+        overrides[Number(key)] = value;
+      }
+    });
+
+    return overrides;
+  } catch {
+    return {};
+  }
+};
+
 const MenuViewPage = () => {
   const [searchParams] = useSearchParams();
   const table = searchParams.get("table") || "1";
@@ -27,6 +54,7 @@ const MenuViewPage = () => {
   const catScrollRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
+  const [hiddenOverrides, setHiddenOverrides] = useState<HiddenItemOverrides>(() => readHiddenItemOverrides());
 
   const checkScroll = useCallback(() => {
     const el = catScrollRef.current;
@@ -47,6 +75,12 @@ const MenuViewPage = () => {
       window.removeEventListener("resize", checkScroll);
     };
   }, [checkScroll]);
+
+  useEffect(() => {
+    const handleStorage = () => setHiddenOverrides(readHiddenItemOverrides());
+    window.addEventListener("storage", handleStorage);
+    return () => window.removeEventListener("storage", handleStorage);
+  }, []);
 
   const scrollCats = (dir: "left" | "right") => {
     catScrollRef.current?.scrollBy({ left: dir === "left" ? -150 : 150, behavior: "smooth" });
@@ -122,8 +156,8 @@ const MenuViewPage = () => {
   }
 
   const { restaurant, categories, items } = menuData;
-  const availableItems = items.filter((i) => i.is_available);
-  const filteredItems = activeCategory === "all" ? availableItems : availableItems.filter((i) => i.category === activeCategory);
+  const availableItems = items.filter((item) => !(hiddenOverrides[item.id] ?? !item.is_available));
+  const filteredItems = activeCategory === "all" ? availableItems : availableItems.filter((item) => item.category === activeCategory);
 
   return (
     <div className="min-h-screen bg-background">
