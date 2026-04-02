@@ -11,8 +11,8 @@ import {
   ChevronDown,
   ChevronUp,
   Image as ImageIcon,
-  Pause,
-  Play,
+  Eye,
+  EyeOff,
   Loader2,
   Check,
   X,
@@ -30,6 +30,10 @@ type MenuItemFormState = {
   imageUrl: string;
 };
 
+type HiddenItemOverrides = Record<number, boolean>;
+
+const HIDDEN_ITEMS_STORAGE_KEY = "zenqr-hidden-item-overrides";
+
 const createEmptyItemForm = (defaultCategory?: number): MenuItemFormState => ({
   name: "",
   price: "",
@@ -38,6 +42,29 @@ const createEmptyItemForm = (defaultCategory?: number): MenuItemFormState => ({
   imageFile: null,
   imageUrl: "",
 });
+
+const readHiddenItemOverrides = (): HiddenItemOverrides => {
+  if (typeof window === "undefined") return {};
+
+  try {
+    const raw = window.localStorage.getItem(HIDDEN_ITEMS_STORAGE_KEY);
+    if (!raw) return {};
+
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+
+    const overrides: HiddenItemOverrides = {};
+    Object.entries(parsed as Record<string, unknown>).forEach(([key, value]) => {
+      if (typeof value === "boolean") {
+        overrides[Number(key)] = value;
+      }
+    });
+
+    return overrides;
+  } catch {
+    return {};
+  }
+};
 
 const MenuManager = () => {
   const { data: categories = [], isLoading: catsLoading } = useCategories();
@@ -54,6 +81,7 @@ const MenuManager = () => {
   const [editingItem, setEditingItem] = useState<number | null>(null);
   const [editForm, setEditForm] = useState<MenuItemFormState>(createEmptyItemForm());
   const [expandedDesc, setExpandedDesc] = useState<Set<number>>(new Set());
+  const [hiddenOverrides, setHiddenOverrides] = useState<HiddenItemOverrides>(() => readHiddenItemOverrides());
 
   useEffect(() => {
     if (!hasInitializedExpanded && categories.length > 0) {
@@ -68,6 +96,12 @@ const MenuManager = () => {
     }
   }, [categories]);
 
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem(HIDDEN_ITEMS_STORAGE_KEY, JSON.stringify(hiddenOverrides));
+    }
+  }, [hiddenOverrides]);
+
   const toggleCategory = (id: number) => {
     setExpandedCats((prev) => {
       const next = new Set(prev);
@@ -80,6 +114,8 @@ const MenuManager = () => {
   const resetNewItem = () => {
     setNewItem(createEmptyItemForm(categories[0]?.id));
   };
+
+  const isItemHidden = (item: ApiMenuItem) => hiddenOverrides[item.id] ?? !item.is_available;
 
   const handleAddCategory = () => {
     const trimmedName = newCategoryName.trim();
@@ -132,7 +168,19 @@ const MenuManager = () => {
   };
 
   const handleTogglePause = (item: ApiMenuItem) => {
-    editItem.mutate({ id: item.id, data: { is_paused: item.is_available } });
+    const currentHidden = isItemHidden(item);
+    const nextHidden = !currentHidden;
+
+    setHiddenOverrides((prev) => ({ ...prev, [item.id]: nextHidden }));
+
+    editItem.mutate(
+      { id: item.id, data: { is_paused: nextHidden } },
+      {
+        onError: () => {
+          setHiddenOverrides((prev) => ({ ...prev, [item.id]: currentHidden }));
+        },
+      },
+    );
   };
 
   const startEdit = (item: ApiMenuItem) => {
@@ -298,6 +346,7 @@ const MenuManager = () => {
                       const descExpanded = expandedDesc.has(item.id);
                       const descTruncated = item.description && item.description.length > 60;
                       const imageSrc = resolveMenuImageUrl(item.image);
+                      const isHidden = isItemHidden(item);
 
                       if (isEditing) {
                         return (
@@ -349,7 +398,7 @@ const MenuManager = () => {
                       }
 
                       return (
-                        <div key={item.id} className={`flex items-center justify-between border-b p-4 transition-colors hover:bg-muted/30 last:border-b-0 ${!item.is_available ? "opacity-50" : ""}`}>
+                        <div key={item.id} className={`flex items-center justify-between border-b p-4 transition-colors hover:bg-muted/30 last:border-b-0 ${isHidden ? "opacity-50" : ""}`}>
                           <div className="flex min-w-0 flex-1 items-center gap-3">
                             {imageSrc ? (
                               <img src={imageSrc} alt={`${item.name} thumbnail`} className="h-10 w-10 shrink-0 rounded-lg border object-cover" loading="lazy" />
@@ -361,7 +410,7 @@ const MenuManager = () => {
                             <div className="min-w-0">
                               <div className="flex items-center gap-2">
                                 <p className="text-sm font-medium">{item.name}</p>
-                                {!item.is_available && <span className="rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">Paused</span>}
+                                {isHidden && <span className="rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">Hidden</span>}
                               </div>
                               <p className="text-xs text-muted-foreground">
                                 {descTruncated && !descExpanded ? (
@@ -381,11 +430,11 @@ const MenuManager = () => {
                             <Button
                               variant="ghost"
                               size="icon"
-                              className={`h-8 w-8 ${!item.is_available ? "text-primary" : "text-muted-foreground"}`}
+                              className={`h-8 w-8 ${isHidden ? "text-primary" : "text-muted-foreground"}`}
                               onClick={() => handleTogglePause(item)}
-                              title={item.is_available ? "Pause item" : "Resume item"}
+                              title={isHidden ? "Show item" : "Hide item"}
                             >
-                              {item.is_available ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+                              {isHidden ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
                             </Button>
                             <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => startEdit(item)}>
                               <Edit className="h-3.5 w-3.5" />
