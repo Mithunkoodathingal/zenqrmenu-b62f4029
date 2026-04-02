@@ -11,6 +11,7 @@ import {
   deleteMenuItem,
   type ApiCategory,
   type ApiMenuItem,
+  type MenuItemInput,
 } from "@/lib/menuApi";
 
 export function useCategories() {
@@ -38,7 +39,11 @@ export function useMenuMutations() {
     toast({ title: msg });
   };
   const onError = (msg: string) => {
-    toast({ title: "Error", description: msg, variant: "destructive" });
+    toast({
+      title: "Error",
+      description: msg === "LOGIN_REQUIRED" ? "Please log in again and retry." : msg,
+      variant: "destructive",
+    });
   };
 
   const addCategory = useMutation({
@@ -60,13 +65,13 @@ export function useMenuMutations() {
   });
 
   const addItem = useMutation({
-    mutationFn: (data: Omit<ApiMenuItem, "id">) => createMenuItem(data),
+    mutationFn: (data: MenuItemInput) => createMenuItem(data),
     onSuccess: () => onSuccess("Item added", ["menuItems"]),
     onError: (e) => onError(e.message),
   });
 
   const editItem = useMutation({
-    mutationFn: ({ id, data }: { id: number; data: Partial<ApiMenuItem> }) => updateMenuItem(id, data),
+    mutationFn: ({ id, data }: { id: number; data: Partial<MenuItemInput> }) => updateMenuItem(id, data),
     onSuccess: () => onSuccess("Item updated", ["menuItems"]),
     onError: (e) => onError(e.message),
   });
