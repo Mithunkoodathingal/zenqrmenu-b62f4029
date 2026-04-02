@@ -67,7 +67,7 @@ export async function updateOrderStatus(
   orderId: number,
   status: Order["status"]
 ): Promise<Order> {
-  const res = await fetch(`${BASE_URL}/api/orders/${orderId}/`, {
+  const res = await fetch(`${BASE_URL}/menu/api/orders/${orderId}/`, {
     method: "PATCH",
     headers: {
       "Content-Type": "application/json",
