@@ -36,10 +36,14 @@ const MenuViewPage = () => {
   }, []);
 
   useEffect(() => {
-    const timer = setTimeout(checkScroll, 300);
+    const timers = [
+      setTimeout(checkScroll, 100),
+      setTimeout(checkScroll, 500),
+      setTimeout(checkScroll, 1500),
+    ];
     window.addEventListener("resize", checkScroll);
     return () => {
-      clearTimeout(timer);
+      timers.forEach(clearTimeout);
       window.removeEventListener("resize", checkScroll);
     };
   }, [checkScroll]);
