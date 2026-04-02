@@ -102,13 +102,27 @@ const QRManager = () => {
     <div>
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold font-heading">Generate QR Codes</h1>
-        {restaurantId && (
-          <Link to={`/menu/demo`} target="_blank">
-            <Button variant="outline" size="sm">
-              <ExternalLink className="h-4 w-4 mr-1" /> Preview Menu
+        <div className="flex gap-2">
+          {restaurantId && (
+            <Link to={`/menu/demo`} target="_blank">
+              <Button variant="outline" size="sm">
+                <ExternalLink className="h-4 w-4 mr-1" /> Preview Menu
+              </Button>
+            </Link>
+          )}
+          {usingManual && (
+            <Button
+              variant="hero"
+              size="sm"
+              onClick={() => {
+                const nextId = manualTables.length > 0 ? Math.max(...manualTables.map(t => t.id)) + 1 : 1;
+                setManualTables([...manualTables, { id: nextId, table_number: String(nextId) }]);
+              }}
+            >
+              <Plus className="h-4 w-4 mr-1" /> Add Table
             </Button>
-          </Link>
-        )}
+          )}
+        </div>
       </div>
 
       {!restaurantId && (
