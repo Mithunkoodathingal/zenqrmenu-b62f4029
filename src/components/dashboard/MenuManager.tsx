@@ -118,7 +118,7 @@ const MenuManager = () => {
       price: Number(newItem.price),
       description: newItem.description.trim(),
       category: Number(newItem.category),
-      is_available: true,
+      is_paused: false,
       ...(newItem.imageFile ? { image: newItem.imageFile } : {}),
     };
 
@@ -132,7 +132,7 @@ const MenuManager = () => {
   };
 
   const handleTogglePause = (item: ApiMenuItem) => {
-    editItem.mutate({ id: item.id, data: { is_available: !item.is_available } });
+    editItem.mutate({ id: item.id, data: { is_paused: item.is_available } });
   };
 
   const startEdit = (item: ApiMenuItem) => {
