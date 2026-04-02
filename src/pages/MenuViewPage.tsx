@@ -92,7 +92,7 @@ const MenuViewPage = () => {
       {/* Cover Photo with overlapping logo */}
       <div className="relative">
         {restaurant.cover_image ? (
-          <div className="w-full h-40 sm:h-52 overflow-hidden">
+          <div className="w-full h-44 sm:h-56 overflow-hidden">
             <img
               src={resolveImageUrl(restaurant.cover_image)}
               alt={`${restaurant.name} cover`}
@@ -100,18 +100,18 @@ const MenuViewPage = () => {
             />
           </div>
         ) : (
-          <div className="w-full h-40 sm:h-52 bg-muted" />
+          <div className="w-full h-44 sm:h-56 bg-muted" />
         )}
-        {/* Logo overlapping bottom-left of cover */}
-        <div className="absolute -bottom-8 left-4">
+        <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-background/70 via-background/25 to-transparent" />
+        <div className="absolute bottom-4 left-4 sm:bottom-5 sm:left-5">
           {restaurant.logo ? (
             <img
               src={resolveImageUrl(restaurant.logo)}
               alt={restaurant.name}
-              className="h-16 w-16 rounded-xl object-cover border-4 border-background shadow-lg"
+              className="h-20 w-20 sm:h-24 sm:w-24 rounded-2xl object-cover border-4 border-background bg-card p-1 shadow-lg"
             />
           ) : (
-            <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-primary text-primary-foreground font-bold text-2xl border-4 border-background shadow-lg">
+            <div className="flex h-20 w-20 sm:h-24 sm:w-24 items-center justify-center rounded-2xl bg-primary text-primary-foreground font-bold text-2xl sm:text-3xl border-4 border-background shadow-lg">
               {restaurant.name.charAt(0)}
             </div>
           )}
@@ -119,15 +119,17 @@ const MenuViewPage = () => {
       </div>
 
       {/* Header */}
-      <header className="sticky top-0 z-50 bg-card border-b shadow-sm mt-10">
-        <div className="max-w-lg mx-auto px-4 py-3">
+      <header className="sticky top-0 z-50 bg-card border-b shadow-sm">
+        <div className="max-w-lg mx-auto px-4 pt-14 pb-3 sm:pt-16">
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-lg font-bold font-heading">{restaurant.name}</h1>
-              <p className="text-xs text-muted-foreground -mt-0.5">Table {table}</p>
+              <p className="text-xs text-muted-foreground -mt-0.5 line-clamp-1">
+                {restaurant.address?.split(",")[0]?.trim() || table}
+              </p>
             </div>
             <Badge variant="outline" className="text-xs font-medium">
-              Table {table}
+              {table}
             </Badge>
           </div>
         </div>
