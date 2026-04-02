@@ -78,11 +78,9 @@ const QRManager = () => {
   const [qrStyle, setQrStyle] = useState<QRStyle>("minimal");
   const { data: profile } = useRestaurantProfile();
   const { data: fetchedTables, isLoading: tablesLoading, isError: tablesError } = useTables();
+  const createTableMutation = useCreateTable();
 
-  // Fallback manual tables if API fails
-  const [manualTables, setManualTables] = useState<{ id: number; table_number: string }[]>([]);
-  const tables = fetchedTables && fetchedTables.length > 0 ? fetchedTables : manualTables;
-  const usingManual = !fetchedTables || fetchedTables.length === 0;
+  const tables = fetchedTables ?? [];
 
   const restaurantId = profile?.slug || profile?.id?.toString() || "";
   const restaurantName = profile?.name || "Restaurant";
@@ -98,30 +96,33 @@ const QRManager = () => {
     );
   };
 
+  const firstTableId = tables.length > 0 ? tables[0].id : null;
+
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold font-heading">Generate QR Codes</h1>
         <div className="flex gap-2">
-          {restaurantId && (
-            <Link to={`/menu/demo`} target="_blank">
+          {restaurantId && firstTableId && (
+            <Link to={`/menu/${firstTableId}`} target="_blank">
               <Button variant="outline" size="sm">
                 <ExternalLink className="h-4 w-4 mr-1" /> Preview Menu
               </Button>
             </Link>
           )}
-          {usingManual && (
-            <Button
-              variant="hero"
-              size="sm"
-              onClick={() => {
-                const nextId = manualTables.length > 0 ? Math.max(...manualTables.map(t => t.id)) + 1 : 1;
-                setManualTables([...manualTables, { id: nextId, table_number: String(nextId) }]);
-              }}
-            >
-              <Plus className="h-4 w-4 mr-1" /> Add Table
-            </Button>
-          )}
+          <Button
+            variant="hero"
+            size="sm"
+            disabled={createTableMutation.isPending}
+            onClick={() => createTableMutation.mutate()}
+          >
+            {createTableMutation.isPending ? (
+              <Loader2 className="h-4 w-4 mr-1 animate-spin" />
+            ) : (
+              <Plus className="h-4 w-4 mr-1" />
+            )}
+            Add Table
+          </Button>
         </div>
       </div>
 
