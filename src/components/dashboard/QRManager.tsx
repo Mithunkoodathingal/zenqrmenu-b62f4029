@@ -83,7 +83,7 @@ const QRManager = () => {
   const restaurantName = profile?.name || "Restaurant";
 
   const getMenuUrl = (table: number | string) =>
-    `${PUBLISHED_URL}/menu?restaurant=${restaurantId}&table=${table}`;
+    `${PUBLISHED_URL}/menu/${table}`;
 
   const getTableLabel = (table: number | string) =>
     `${restaurantName}-${table}`;
@@ -102,7 +102,7 @@ const QRManager = () => {
         <h1 className="text-2xl font-bold font-heading">Generate QR Codes</h1>
         <div className="flex gap-2">
           {restaurantId && (
-            <Link to={`/menu?restaurant=${restaurantId}&table=demo`} target="_blank">
+            <Link to={`/menu/demo`} target="_blank">
               <Button variant="outline" size="sm">
                 <ExternalLink className="h-4 w-4 mr-1" /> Preview Menu
               </Button>
@@ -159,7 +159,7 @@ const QRManager = () => {
               <p className="text-xs text-muted-foreground mb-2">
                 Scan or click to see how your customers will experience the digital menu.
               </p>
-              <Link to={`/menu?restaurant=${restaurantId}&table=demo`} target="_blank">
+              <Link to={`/menu/demo`} target="_blank">
                 <Button size="sm" variant="hero">
                   <ExternalLink className="h-3.5 w-3.5 mr-1" /> Open Demo Menu
                 </Button>
@@ -192,7 +192,7 @@ const QRManager = () => {
             <div className="flex gap-2">
               {restaurantId && (
                 <>
-                  <Link to={`/menu?restaurant=${restaurantId}&table=${table}`} target="_blank" className="flex-1">
+                  <Link to={`/menu/${table}`} target="_blank" className="flex-1">
                     <Button variant="outline" size="sm" className="w-full">Preview</Button>
                   </Link>
                   <Button variant="outline" size="sm" onClick={() => handleDownload(table)}>
