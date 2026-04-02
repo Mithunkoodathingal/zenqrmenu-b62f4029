@@ -192,7 +192,7 @@ const QRManager = () => {
             <div className="flex gap-2">
               {restaurantId && (
                 <>
-                  <Link to={`/menu?restaurant=${restaurantId}&table=${table}`} target="_blank" className="flex-1">
+                  <Link to={`/menu/${table}`} target="_blank" className="flex-1">
                     <Button variant="outline" size="sm" className="w-full">Preview</Button>
                   </Link>
                   <Button variant="outline" size="sm" onClick={() => handleDownload(table)}>
