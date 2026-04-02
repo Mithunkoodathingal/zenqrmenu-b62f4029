@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { QrCode, Plus, Trash2, ExternalLink, Download, Sparkles } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { useRestaurantProfile } from "@/hooks/useRestaurantData";
+import zenLogo from "@/assets/zen-logo.png";
 
 const PUBLISHED_URL = "https://zenqrmenu.lovable.app";
 
