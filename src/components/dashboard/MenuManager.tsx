@@ -19,7 +19,6 @@ import {
 } from "lucide-react";
 import { useCategories, useMenuItems, useMenuMutations } from "@/hooks/useMenuData";
 import { resolveMenuImageUrl, type ApiMenuItem, type MenuItemInput } from "@/lib/menuApi";
-import { readHiddenItemOverrides, writeHiddenItemOverrides, type HiddenItemOverrides } from "@/lib/hiddenItems";
 import { useToast } from "@/hooks/use-toast";
 
 type MenuItemFormState = {
@@ -55,7 +54,6 @@ const MenuManager = () => {
   const [editingItem, setEditingItem] = useState<number | null>(null);
   const [editForm, setEditForm] = useState<MenuItemFormState>(createEmptyItemForm());
   const [expandedDesc, setExpandedDesc] = useState<Set<number>>(new Set());
-  const [hiddenOverrides, setHiddenOverrides] = useState<HiddenItemOverrides>(() => readHiddenItemOverrides());
 
   useEffect(() => {
     if (!hasInitializedExpanded && categories.length > 0) {
@@ -70,10 +68,6 @@ const MenuManager = () => {
     }
   }, [categories]);
 
-  useEffect(() => {
-    writeHiddenItemOverrides(hiddenOverrides);
-  }, [hiddenOverrides]);
-
   const toggleCategory = (id: number) => {
     setExpandedCats((prev) => {
       const next = new Set(prev);
@@ -87,7 +81,7 @@ const MenuManager = () => {
     setNewItem(createEmptyItemForm(categories[0]?.id));
   };
 
-  const isItemHidden = (item: ApiMenuItem) => hiddenOverrides[item.id] ?? false;
+  const isItemHidden = (item: ApiMenuItem) => !item.is_available;
 
   const handleAddCategory = () => {
     const trimmedName = newCategoryName.trim();
@@ -140,14 +134,14 @@ const MenuManager = () => {
   };
 
   const handleTogglePause = (item: ApiMenuItem) => {
-    setHiddenOverrides((prev) => {
-      const nextHidden = !(prev[item.id] ?? false);
-      const next = { ...prev };
+    const nextHidden = item.is_available;
 
-      if (nextHidden) next[item.id] = true;
-      else delete next[item.id];
-
-      return next;
+    editItem.mutate({
+      id: item.id,
+      data: {
+        is_paused: nextHidden,
+        is_available: !nextHidden,
+      },
     });
   };
 
@@ -400,6 +394,7 @@ const MenuManager = () => {
                               size="icon"
                               className={`h-8 w-8 ${isHidden ? "text-muted-foreground" : "text-primary"}`}
                               onClick={() => handleTogglePause(item)}
+                              disabled={editItem.isPending}
                               title={isHidden ? "Item hidden — click to show" : "Item visible — click to hide"}
                             >
                               {isHidden ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}

@@ -84,11 +84,13 @@ async function getErrorMessage(res: Response, fallback: string): Promise<string>
 function buildMenuItemBody(data: Partial<MenuItemInput>) {
   const normalizedData: Partial<MenuItemInput> = { ...data };
 
+  if (typeof normalizedData.is_paused === "boolean" && typeof normalizedData.is_available !== "boolean") {
+    normalizedData.is_available = !normalizedData.is_paused;
+  }
+
   if (typeof normalizedData.is_available === "boolean" && typeof normalizedData.is_paused !== "boolean") {
     normalizedData.is_paused = !normalizedData.is_available;
   }
-
-  delete normalizedData.is_available;
 
   const headers = { Accept: "application/json", ...authHeaders() };
   const hasFile = normalizedData.image instanceof File;

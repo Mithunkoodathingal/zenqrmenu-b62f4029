@@ -111,11 +111,13 @@ export function useMenuMutations() {
       const corrected = { ...updatedItem };
       if (typeof data.is_paused === "boolean") {
         corrected.is_available = !data.is_paused;
+      } else if (typeof data.is_available === "boolean") {
+        corrected.is_available = data.is_available;
       }
       qc.setQueryData<ApiMenuItem[]>(["menuItems"], (current = []) =>
         current.map((item) => (item.id === corrected.id ? corrected : item)),
       );
-      onSuccess("Item updated", []);
+      onSuccess("Item updated", ["menuItems"]);
     },
     onError: (e, _variables, context) => {
       if (context?.previousItems) {

@@ -7,7 +7,6 @@ import { ShoppingCart, Plus, Minus, X, Send, Loader2, ChevronLeft, ChevronRight,
 import { motion, AnimatePresence } from "framer-motion";
 import { usePublicMenu } from "@/hooks/useRestaurantData";
 import { resolveImageUrl } from "@/lib/restaurantApi";
-import { HIDDEN_ITEMS_CHANGED_EVENT, readHiddenItemOverrides } from "@/lib/hiddenItems";
 
 type CartItem = {
   id: number;
@@ -28,7 +27,6 @@ const MenuViewPage = () => {
   const catScrollRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
-  const [hiddenOverrides, setHiddenOverrides] = useState(() => readHiddenItemOverrides());
 
   const checkScroll = useCallback(() => {
     const el = catScrollRef.current;
@@ -49,16 +47,6 @@ const MenuViewPage = () => {
       window.removeEventListener("resize", checkScroll);
     };
   }, [checkScroll]);
-
-  useEffect(() => {
-    const handleStorage = () => setHiddenOverrides(readHiddenItemOverrides());
-    window.addEventListener("storage", handleStorage);
-    window.addEventListener(HIDDEN_ITEMS_CHANGED_EVENT, handleStorage);
-    return () => {
-      window.removeEventListener("storage", handleStorage);
-      window.removeEventListener(HIDDEN_ITEMS_CHANGED_EVENT, handleStorage);
-    };
-  }, []);
 
   const scrollCats = (dir: "left" | "right") => {
     catScrollRef.current?.scrollBy({ left: dir === "left" ? -150 : 150, behavior: "smooth" });
@@ -134,7 +122,7 @@ const MenuViewPage = () => {
   }
 
   const { restaurant, categories, items } = menuData;
-  const availableItems = items.filter((item) => !(hiddenOverrides[item.id] ?? false));
+  const availableItems = items.filter((item) => item.is_available);
   const filteredItems = activeCategory === "all" ? availableItems : availableItems.filter((item) => item.category === activeCategory);
 
   return (
