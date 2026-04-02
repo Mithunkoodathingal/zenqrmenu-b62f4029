@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { QrCode, Trash2, ExternalLink, Download, Sparkles, Loader2 } from "lucide-react";
+import { QrCode, Plus, Trash2, ExternalLink, Download, Sparkles, Loader2 } from "lucide-react";
 import { useRestaurantProfile, useTables } from "@/hooks/useRestaurantData";
 import StyledQRCode, { downloadStyledQR, type QRStyle } from "./StyledQRCode";
 
