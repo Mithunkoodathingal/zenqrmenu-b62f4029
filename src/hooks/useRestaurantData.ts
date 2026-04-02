@@ -4,6 +4,7 @@ import {
   updateRestaurantProfile,
   fetchPublicMenu,
   fetchTables,
+  createTable,
   type RestaurantProfile,
 } from "@/lib/restaurantApi";
 
@@ -31,6 +32,16 @@ export function useTables() {
     queryKey: ["tables"],
     queryFn: fetchTables,
     retry: (count, error) => error.message !== "LOGIN_REQUIRED" && count < 2,
+  });
+}
+
+export function useCreateTable() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: createTable,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["tables"] });
+    },
   });
 }
 
