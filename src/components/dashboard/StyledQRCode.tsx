@@ -20,18 +20,19 @@ export const getQRColors = (style: QRStyle) => {
 const getQROptions = (style: QRStyle, value: string, size: number): Options => {
   const colors = getQRColors(style);
   const base: Options = {
+    type: "canvas",
     width: size,
     height: size,
     data: value,
-    margin: 8,
-    qrOptions: { errorCorrectionLevel: "H" },
+    margin: size > 100 ? 8 : 4,
+    qrOptions: { errorCorrectionLevel: size > 100 ? "H" : "L" },
     imageOptions: {
       crossOrigin: "anonymous",
-      margin: 4,
-      imageSize: 0.35,
+      margin: size > 100 ? 4 : 2,
+      imageSize: 0.3,
       hideBackgroundDots: true,
     },
-    image: zenLogo,
+    image: size > 60 ? zenLogo : undefined,
     dotsOptions: {
       color: colors.fg,
       type: "rounded",
@@ -88,18 +89,9 @@ const getQROptions = (style: QRStyle, value: string, size: number): Options => {
   }
 
   if (style === "dark") {
-    base.dotsOptions = {
-      type: "classy-rounded",
-      color: "#38BDF8",
-    };
-    base.cornersSquareOptions = {
-      type: "extra-rounded",
-      color: "#818CF8",
-    };
-    base.cornersDotOptions = {
-      type: "dot",
-      color: "#38BDF8",
-    };
+    base.dotsOptions = { type: "classy-rounded", color: "#38BDF8" };
+    base.cornersSquareOptions = { type: "extra-rounded", color: "#818CF8" };
+    base.cornersDotOptions = { type: "dot", color: "#38BDF8" };
   }
 
   if (style === "gold") {
@@ -114,14 +106,8 @@ const getQROptions = (style: QRStyle, value: string, size: number): Options => {
         ],
       },
     };
-    base.cornersSquareOptions = {
-      type: "extra-rounded",
-      color: "#FFD700",
-    };
-    base.cornersDotOptions = {
-      type: "dot",
-      color: "#FFA500",
-    };
+    base.cornersSquareOptions = { type: "extra-rounded", color: "#FFD700" };
+    base.cornersDotOptions = { type: "dot", color: "#FFA500" };
   }
 
   return base;
@@ -136,22 +122,22 @@ interface StyledQRCodeProps {
 
 const StyledQRCode = ({ value, size, style, className }: StyledQRCodeProps) => {
   const ref = useRef<HTMLDivElement>(null);
-  const qrRef = useRef<QRCodeStyling | null>(null);
 
   useEffect(() => {
+    if (!ref.current) return;
     const options = getQROptions(style, value, size);
-    if (!qrRef.current) {
-      qrRef.current = new QRCodeStyling(options);
+    const qr = new QRCodeStyling(options);
+    ref.current.innerHTML = "";
+    qr.append(ref.current);
+
+    return () => {
       if (ref.current) {
         ref.current.innerHTML = "";
-        qrRef.current.append(ref.current);
       }
-    } else {
-      qrRef.current.update(options);
-    }
+    };
   }, [value, size, style]);
 
-  return <div ref={ref} className={className} />;
+  return <div ref={ref} className={className} style={{ width: size, height: size, display: "flex", alignItems: "center", justifyContent: "center" }} />;
 };
 
 export const downloadStyledQR = async (
