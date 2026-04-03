@@ -14,7 +14,28 @@ import { apiGetUser, apiLogout } from "@/lib/api";
 import { fetchOrders } from "@/lib/orderApi";
 import { useSubscription } from "@/hooks/useSubscription";
 
-const DashboardPage = () => {
+const PlanBadge = () => {
+  const { data: subscription } = useSubscription();
+  const planName = subscription?.plan || "free";
+  const isActive = subscription?.is_active ?? false;
+  const displayName = planName.charAt(0).toUpperCase() + planName.slice(1);
+
+  return (
+    <div className="px-4 py-3">
+      <div className="flex items-center gap-2 mb-1">
+        <Crown className="h-4 w-4 text-primary" />
+        <span className="text-sm font-semibold text-foreground">{displayName} Plan</span>
+        {isActive && (
+          <span className="ml-auto text-[10px] font-medium bg-primary/10 text-primary px-1.5 py-0.5 rounded-full">Active</span>
+        )}
+      </div>
+      <p className="text-xs text-muted-foreground">
+        {planName === "free" ? "Upgrade for more features" : `Your ${displayName} subscription is active`}
+      </p>
+    </div>
+  );
+};
+
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<"menu" | "orders" | "qr" | "restaurant" | "analytics">("menu");
   const [showAccountMenu, setShowAccountMenu] = useState(false);
