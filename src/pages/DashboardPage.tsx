@@ -134,6 +134,9 @@ const DashboardPage = () => {
           {/* Pop-up menu */}
           {showAccountMenu && (
             <div className="absolute bottom-full left-3 right-3 mb-2 bg-popover border rounded-lg shadow-lg animate-fade-in overflow-hidden">
+              {/* Current Plan Display */}
+              <PlanBadge />
+              <div className="border-t" />
               <Link
                 to="/pricing"
                 onClick={() => setShowAccountMenu(false)}
