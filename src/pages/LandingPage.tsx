@@ -9,6 +9,7 @@ import qrScan from "@/assets/qr-scan.jpg";
 import dashboardManage from "@/assets/dashboard-manage.jpg";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import { fetchPlans, normalizePlan } from "@/lib/api";
 
 const features = [
   {
