@@ -20,6 +20,7 @@ import {
 import { useCategories, useMenuItems, useMenuMutations } from "@/hooks/useMenuData";
 import { resolveMenuImageUrl, type ApiMenuItem, type MenuItemInput } from "@/lib/menuApi";
 import { useToast } from "@/hooks/use-toast";
+import { useCanAddMenuItem, useSubscription } from "@/hooks/useSubscription";
 
 type MenuItemFormState = {
   name: string;
