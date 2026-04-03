@@ -1,10 +1,35 @@
+import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { QrCode, MailCheck } from "lucide-react";
+import { QrCode, MailCheck, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useToast } from "@/hooks/use-toast";
+import { apiResendVerification } from "@/lib/api";
 
 const VerifyEmailPage = () => {
   const location = useLocation();
   const email = (location.state as { email?: string })?.email || "";
+  const [resending, setResending] = useState(false);
+  const { toast } = useToast();
+
+  const handleResend = async () => {
+    if (!email) {
+      toast({ title: "Error", description: "No email address available. Please register again.", variant: "destructive" });
+      return;
+    }
+    setResending(true);
+    try {
+      const res = await apiResendVerification(email);
+      if (res.error) {
+        toast({ title: "Error", description: res.error, variant: "destructive" });
+      } else {
+        toast({ title: "Email Sent!", description: res.message || "Verification email has been resent." });
+      }
+    } catch {
+      toast({ title: "Error", description: "Could not connect to server.", variant: "destructive" });
+    } finally {
+      setResending(false);
+    }
+  };
 
   return (
     <div className="min-h-screen gradient-hero flex items-center justify-center p-4">
@@ -39,8 +64,16 @@ const VerifyEmailPage = () => {
             <Button variant="hero" className="w-full" asChild>
               <Link to="/login">Go to Login</Link>
             </Button>
+            <Button
+              variant="outline"
+              className="w-full"
+              onClick={handleResend}
+              disabled={resending || !email}
+            >
+              {resending ? <><Loader2 className="h-4 w-4 animate-spin mr-2" /> Resending...</> : "Resend Verification Email"}
+            </Button>
             <p className="text-xs text-muted-foreground">
-              Didn't receive the email? Check your spam folder or try registering again.
+              Didn't receive the email? Check your spam folder or click resend above.
             </p>
           </div>
         </div>

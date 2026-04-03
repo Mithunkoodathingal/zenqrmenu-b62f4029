@@ -110,6 +110,41 @@ export async function verifyPayment(data: PaymentVerification): Promise<{ succes
 
 // ─── Auth ───
 
+export async function apiResendVerification(email: string): Promise<{ success?: boolean; message?: string; error?: string }> {
+  const res = await fetch(`${BASE_URL}/api/resend-verification/`, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email }),
+  });
+  return res.json();
+}
+
+export async function apiPasswordReset(email: string): Promise<{ success?: boolean; message?: string; error?: string }> {
+  const res = await fetch(`${BASE_URL}/api/password/reset/`, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email }),
+  });
+  return res.json();
+}
+
+export async function apiPasswordResetConfirm(data: {
+  uid: string;
+  token: string;
+  new_password1: string;
+  new_password2: string;
+}): Promise<{ success?: boolean; message?: string; error?: string; errors?: Record<string, string[]> }> {
+  const res = await fetch(`${BASE_URL}/api/password/reset/confirm/`, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+  return res.json();
+}
+
 export async function apiRegister(data: {
   username: string;
   email: string;
