@@ -45,6 +45,12 @@ const OrdersManager = ({ onPendingCountChange }: OrdersManagerProps = {}) => {
     return () => clearInterval(interval);
   }, [loadOrders]);
 
+  // Notify parent of pending count changes
+  useEffect(() => {
+    const pendingCount = orders.filter((o) => o.status === "pending").length;
+    onPendingCountChange?.(pendingCount);
+  }, [orders, onPendingCountChange]);
+
   const handleStatusUpdate = async (orderId: number, newStatus: Order["status"]) => {
     setUpdatingId(orderId);
     try {
