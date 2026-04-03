@@ -16,12 +16,22 @@ const navItems = [
 const Navbar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
+  const isLoggedIn = !!getToken();
 
   const scrollToSection = (hash: string) => {
     setMobileOpen(false);
     if (location.pathname !== "/") return;
     const el = document.querySelector(hash);
     el?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const handleLogout = async () => {
+    setMobileOpen(false);
+    try { await apiLogout(); } catch { /* ignore */ }
+    clearToken();
+    clearStoredUser();
+    navigate("/login", { replace: true });
   };
 
   return (
@@ -59,12 +69,23 @@ const Navbar = () => {
         </div>
 
         <div className="hidden md:flex items-center gap-3">
-          <Link to="/login">
-            <Button variant="ghost" size="sm">Log In</Button>
-          </Link>
-          <Link to="/register">
-            <Button variant="hero" size="sm">Get Started Free</Button>
-          </Link>
+          {isLoggedIn ? (
+            <>
+              <Link to="/dashboard">
+                <Button variant="ghost" size="sm">Dashboard</Button>
+              </Link>
+              <Button variant="hero" size="sm" onClick={handleLogout}>Log Out</Button>
+            </>
+          ) : (
+            <>
+              <Link to="/login">
+                <Button variant="ghost" size="sm">Log In</Button>
+              </Link>
+              <Link to="/register">
+                <Button variant="hero" size="sm">Get Started Free</Button>
+              </Link>
+            </>
+          )}
         </div>
 
         {/* Mobile toggle */}
@@ -98,12 +119,23 @@ const Navbar = () => {
               </button>
             ))}
             <div className="flex gap-3 pt-2">
-              <Link to="/login" className="flex-1">
-                <Button variant="outline" className="w-full">Log In</Button>
-              </Link>
-              <Link to="/register" className="flex-1">
-                <Button variant="hero" className="w-full">Get Started</Button>
-              </Link>
+              {isLoggedIn ? (
+                <>
+                  <Link to="/dashboard" className="flex-1" onClick={() => setMobileOpen(false)}>
+                    <Button variant="outline" className="w-full">Dashboard</Button>
+                  </Link>
+                  <Button variant="hero" className="flex-1" onClick={handleLogout}>Log Out</Button>
+                </>
+              ) : (
+                <>
+                  <Link to="/login" className="flex-1">
+                    <Button variant="outline" className="w-full">Log In</Button>
+                  </Link>
+                  <Link to="/register" className="flex-1">
+                    <Button variant="hero" className="w-full">Get Started</Button>
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         </div>
