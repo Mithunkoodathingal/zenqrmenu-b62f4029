@@ -129,7 +129,16 @@ const QRManager = () => {
                 return;
               }
               const maxNum = tables.reduce((max, t) => Math.max(max, Number(t.table_number) || 0), 0);
-              createTableMutation.mutate(maxNum + 1);
+              createTableMutation.mutate(maxNum + 1, {
+                onError: (error: any) => {
+                  const msg = error?.message || error?.response?.data?.error || "";
+                  if (/limit|upgrade|subscription|plan/i.test(msg)) {
+                    setShowLimitDialog(true);
+                  } else {
+                    toast.error(msg || "Failed to add table");
+                  }
+                },
+              });
             }}
           >
             {createTableMutation.isPending ? (
