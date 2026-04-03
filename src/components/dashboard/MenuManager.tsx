@@ -45,6 +45,8 @@ const MenuManager = () => {
   const { data: items = [], isLoading: itemsLoading } = useMenuItems();
   const { addCategory, removeCategory, addItem, editItem, removeItem } = useMenuMutations();
   const { toast } = useToast();
+  const { data: subscription } = useSubscription();
+  const { allowed: canAddItem, limit: itemLimit, reason: itemGateReason } = useCanAddMenuItem(items.length);
 
   const [expandedCats, setExpandedCats] = useState<Set<number>>(new Set());
   const [hasInitializedExpanded, setHasInitializedExpanded] = useState(false);
