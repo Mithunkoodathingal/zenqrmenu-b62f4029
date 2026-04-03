@@ -139,7 +139,7 @@ const DashboardPage = () => {
                 className="flex items-center gap-3 px-4 py-3 text-sm font-medium hover:bg-muted transition-colors"
               >
                 <Sparkles className="h-4 w-4 text-primary" />
-                <span>Subscribe Now</span>
+                <span>Upgrade Plan</span>
               </Link>
               <div className="border-t" />
               <button

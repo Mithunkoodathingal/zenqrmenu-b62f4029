@@ -20,7 +20,7 @@ import {
 import { useCategories, useMenuItems, useMenuMutations } from "@/hooks/useMenuData";
 import { resolveMenuImageUrl, type ApiMenuItem, type MenuItemInput } from "@/lib/menuApi";
 import { useToast } from "@/hooks/use-toast";
-import { useCanAddMenuItem, useSubscription } from "@/hooks/useSubscription";
+import { isUnlimitedLimit, useCanAddMenuItem, useSubscription } from "@/hooks/useSubscription";
 
 type MenuItemFormState = {
   name: string;
@@ -47,6 +47,7 @@ const MenuManager = () => {
   const { toast } = useToast();
   const { data: subscription } = useSubscription();
   const { allowed: canAddItem, limit: itemLimit, reason: itemGateReason } = useCanAddMenuItem(items.length);
+  const showItemUsage = !!subscription?.is_active && !isUnlimitedLimit(itemLimit);
 
   const [expandedCats, setExpandedCats] = useState<Set<number>>(new Set());
   const [hasInitializedExpanded, setHasInitializedExpanded] = useState(false);
@@ -211,8 +212,7 @@ const MenuManager = () => {
             <Plus className="mr-1 h-4 w-4" /> Category
           </Button>
           <Button variant="hero" size="sm" onClick={handleOpenAddItem}>
-            <Plus className="mr-1 h-4 w-4" /> Item {subscription?.is_active ? `(${items.length}/${itemLimit})` : ""}
-            <Plus className="mr-1 h-4 w-4" /> Item {subscription?.is_active ? `(${items.length}/${itemLimit})` : ""}
+            <Plus className="mr-1 h-4 w-4" /> Item {showItemUsage ? `(${items.length}/${itemLimit})` : ""}
           </Button>
         </div>
       </div>

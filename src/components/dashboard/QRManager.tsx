@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { QrCode, Plus, Trash2, ExternalLink, Download, Sparkles, Loader2 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { useRestaurantProfile, useTables, useCreateTable, useDeleteTable } from "@/hooks/useRestaurantData";
-import { useCanAddTable, useSubscription } from "@/hooks/useSubscription";
+import { isUnlimitedLimit, useCanAddTable, useSubscription } from "@/hooks/useSubscription";
 import StyledQRCode, { downloadStyledQR, type QRStyle } from "./StyledQRCode";
 
 const PUBLISHED_URL = "https://zenqrmenu.lovable.app";
@@ -89,6 +89,7 @@ const QRManager = () => {
   const tables = fetchedTables ?? [];
   const { data: subscription } = useSubscription();
   const { allowed: canAdd, limit: tableLimit, reason: tableGateReason } = useCanAddTable(tables.length);
+  const showTableUsage = !!subscription?.is_active && !isUnlimitedLimit(tableLimit);
 
   const restaurantId = profile?.slug || profile?.id?.toString() || "";
   const restaurantName = profile?.name || "Restaurant";
@@ -136,7 +137,7 @@ const QRManager = () => {
             ) : (
               <Plus className="h-4 w-4 mr-1" />
             )}
-            Add Table {subscription?.is_active ? `(${tables.length}/${tableLimit})` : ""}
+            Add Table {showTableUsage ? `(${tables.length}/${tableLimit})` : ""}
           </Button>
         </div>
       </div>
