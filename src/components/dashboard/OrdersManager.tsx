@@ -71,7 +71,10 @@ const OrdersManager = () => {
 
   const formatTime = (dateStr: string) => {
     try {
-      return formatDistanceToNow(new Date(dateStr), { addSuffix: true });
+      const date = new Date(dateStr);
+      const relative = formatDistanceToNow(date, { addSuffix: true });
+      const absolute = date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      return `${absolute} (${relative})`;
     } catch {
       return dateStr;
     }
