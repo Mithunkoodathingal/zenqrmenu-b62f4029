@@ -1,6 +1,8 @@
 // API configuration — update BASE_URL to your Django backend
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://www.zenqrmenu.com";
 
+import { authHeaders } from "./auth";
+
 export interface Plan {
   id: number | string;
   name: string;
@@ -64,10 +66,12 @@ export interface CurrentUserResponse {
 export async function fetchPlans(): Promise<Plan[]> {
   const res = await fetch(`${BASE_URL}/subscription/api/plans/`, {
     credentials: "include",
-    headers: { "Accept": "application/json" },
+    headers: { "Accept": "application/json", ...authHeaders() },
   });
   if (!res.ok) throw new Error("Failed to fetch plans");
-  return res.json();
+  const data = await res.json();
+  // Backend may wrap plans in { plans: [...] }
+  return Array.isArray(data) ? data : (data.plans ?? []);
 }
 
 // Create subscription + Razorpay order
@@ -75,7 +79,7 @@ export async function createSubscription(planId: string | number): Promise<Razor
   const res = await fetch(`${BASE_URL}/subscription/api/create/`, {
     method: "POST",
     credentials: "include",
-    headers: { "Content-Type": "application/json", "Accept": "application/json" },
+    headers: { "Content-Type": "application/json", "Accept": "application/json", ...authHeaders() },
     body: JSON.stringify({ plan_id: planId }),
   });
   if (res.status === 401 || res.status === 403) {
@@ -94,7 +98,7 @@ export async function verifyPayment(data: PaymentVerification): Promise<{ succes
   const res = await fetch(`${BASE_URL}/subscription/api/verify/`, {
     method: "POST",
     credentials: "include",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...authHeaders() },
     body: JSON.stringify(data),
   });
   if (!res.ok) throw new Error("Payment verification failed");
