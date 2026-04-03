@@ -66,10 +66,12 @@ export interface CurrentUserResponse {
 export async function fetchPlans(): Promise<Plan[]> {
   const res = await fetch(`${BASE_URL}/subscription/api/plans/`, {
     credentials: "include",
-    headers: { "Accept": "application/json" },
+    headers: { "Accept": "application/json", ...authHeaders() },
   });
   if (!res.ok) throw new Error("Failed to fetch plans");
-  return res.json();
+  const data = await res.json();
+  // Backend may wrap plans in { plans: [...] }
+  return Array.isArray(data) ? data : (data.plans ?? []);
 }
 
 // Create subscription + Razorpay order
