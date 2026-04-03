@@ -48,13 +48,16 @@ export interface AuthUser {
 }
 
 export interface LoginResponse {
-  success: boolean;
+  success?: boolean;
   message?: string;
+  error?: string;
+  email?: string;
   user?: AuthUser;
   token?: string;
   access_token?: string;
   access?: string;
   jwt?: string;
+  refresh?: string;
 }
 
 export interface CurrentUserResponse {
