@@ -9,6 +9,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { fetchPlans, createSubscription, verifyPayment, normalizePlan, type Plan } from "@/lib/api";
 import { loadRazorpayScript, openRazorpayCheckout } from "@/lib/razorpay";
+import { useSubscription } from "@/hooks/useSubscription";
 
 const iconMap: Record<string, React.ElementType> = {
   Free: Zap,
@@ -71,6 +72,8 @@ const PricingPage = () => {
   const [payingPlanId, setPayingPlanId] = useState<string | number | null>(null);
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { data: subscription } = useSubscription();
+  const activePlan = subscription?.is_active ? subscription.plan?.toLowerCase() : null;
 
   useEffect(() => {
     fetchPlans()
@@ -168,9 +171,10 @@ const PricingPage = () => {
             </div>
           ) : (
             <div className={`grid gap-8 max-w-5xl mx-auto ${normalizedPlans.length === 4 ? 'md:grid-cols-2 lg:grid-cols-4' : 'md:grid-cols-3'}`}>
-              {normalizedPlans.map((plan, i) => {
+                {normalizedPlans.map((plan, i) => {
                 const Icon = iconMap[plan.name] || Zap;
                 const isPaying = payingPlanId === plan.id;
+                const isCurrentPlan = activePlan === plan.name.toLowerCase();
 
                 return (
                   <motion.div
@@ -182,20 +186,27 @@ const PricingPage = () => {
                   >
                     <Card
                       className={`relative p-8 flex flex-col h-full transition-all duration-300 hover:shadow-elevated ${
-                        plan.popular
+                        isCurrentPlan
+                          ? "border-primary border-2 ring-2 ring-primary/20 shadow-elevated"
+                          : plan.popular
                           ? "border-primary border-2 shadow-elevated scale-[1.02]"
                           : "shadow-card"
                       }`}
                     >
-                      {plan.popular && (
+                      {isCurrentPlan && (
+                        <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 gradient-primary text-primary-foreground text-xs font-bold px-5 py-1.5 rounded-full shadow-sm">
+                          Current Plan
+                        </span>
+                      )}
+                      {!isCurrentPlan && plan.popular && (
                         <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 gradient-primary text-primary-foreground text-xs font-bold px-5 py-1.5 rounded-full shadow-sm">
                           Most Popular
                         </span>
                       )}
 
                       <div className="flex items-center gap-3 mb-6">
-                        <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${plan.popular ? "gradient-primary" : "bg-accent"}`}>
-                          <Icon className={`h-5 w-5 ${plan.popular ? "text-primary-foreground" : "text-accent-foreground"}`} />
+                        <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${plan.popular || isCurrentPlan ? "gradient-primary" : "bg-accent"}`}>
+                          <Icon className={`h-5 w-5 ${plan.popular || isCurrentPlan ? "text-primary-foreground" : "text-accent-foreground"}`} />
                         </div>
                         <h3 className="text-xl font-bold">{plan.name}</h3>
                       </div>
@@ -232,20 +243,24 @@ const PricingPage = () => {
                       </ul>
 
                       <Button
-                        variant={plan.popular ? "hero" : "outline"}
+                        variant={isCurrentPlan ? "outline" : plan.popular ? "hero" : "outline"}
                         className="w-full"
                         onClick={() => handleSubscribe(plan)}
-                        disabled={isPaying}
+                        disabled={isPaying || isCurrentPlan}
                       >
                         {isPaying ? (
                           <>
                             <Loader2 className="h-4 w-4 animate-spin mr-2" />
                             Processing...
                           </>
-                        ) : plan.name === "Free" ? (
+                        ) : isCurrentPlan ? (
+                          "✓ Active Plan"
+                        ) : plan.name === "Free" && !activePlan ? (
                           "Start Free"
                         ) : plan.name === "Enterprise" && plan.price === 0 ? (
                           "Contact Us"
+                        ) : activePlan ? (
+                          "Upgrade"
                         ) : (
                           "Subscribe Now"
                         )}
