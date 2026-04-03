@@ -9,6 +9,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { fetchPlans, createSubscription, verifyPayment, normalizePlan, type Plan } from "@/lib/api";
 import { loadRazorpayScript, openRazorpayCheckout } from "@/lib/razorpay";
+import { useSubscription } from "@/hooks/useSubscription";
 
 const iconMap: Record<string, React.ElementType> = {
   Free: Zap,
