@@ -118,8 +118,13 @@ const QRManager = () => {
           <Button
             variant="hero"
             size="sm"
-            disabled={createTableMutation.isPending}
+            disabled={createTableMutation.isPending || !canAdd}
+            title={!canAdd ? tableGateReason : undefined}
             onClick={() => {
+              if (!canAdd) {
+                toast.error(tableGateReason);
+                return;
+              }
               const maxNum = tables.reduce((max, t) => Math.max(max, Number(t.table_number) || 0), 0);
               createTableMutation.mutate(maxNum + 1);
             }}
@@ -129,7 +134,7 @@ const QRManager = () => {
             ) : (
               <Plus className="h-4 w-4 mr-1" />
             )}
-            Add Table
+            Add Table {subscription?.is_active ? `(${tables.length}/${tableLimit})` : ""}
           </Button>
         </div>
       </div>

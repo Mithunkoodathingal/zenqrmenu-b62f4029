@@ -210,8 +210,8 @@ const MenuManager = () => {
           <Button variant="outline" size="sm" onClick={() => { setShowAddItem(false); setShowAddCategory((prev) => !prev); }}>
             <Plus className="mr-1 h-4 w-4" /> Category
           </Button>
-          <Button variant="hero" size="sm" onClick={handleOpenAddItem}>
-            <Plus className="mr-1 h-4 w-4" /> Item
+          <Button variant="hero" size="sm" onClick={handleOpenAddItem} disabled={!canAddItem} title={!canAddItem ? itemGateReason : undefined}>
+            <Plus className="mr-1 h-4 w-4" /> Item {subscription?.is_active ? `(${items.length}/${itemLimit})` : ""}
           </Button>
         </div>
       </div>
