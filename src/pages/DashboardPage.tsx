@@ -36,6 +36,7 @@ const PlanBadge = () => {
   );
 };
 
+const DashboardPage = () => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<"menu" | "orders" | "qr" | "restaurant" | "analytics">("menu");
   const [showAccountMenu, setShowAccountMenu] = useState(false);
