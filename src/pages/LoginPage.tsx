@@ -100,7 +100,7 @@ const LoginPage = () => {
           </form>
 
           <div className="mt-4 text-center">
-            <Link to="#" className="text-sm text-primary hover:underline">Forgot password?</Link>
+            <Link to="/forgot-password" className="text-sm text-primary hover:underline">Forgot password?</Link>
           </div>
 
           <p className="mt-6 text-center text-sm text-muted-foreground">
