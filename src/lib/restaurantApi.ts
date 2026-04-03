@@ -232,7 +232,14 @@ export async function createTable(tableNumber: number): Promise<RestaurantTable>
     body: JSON.stringify({ table_number: tableNumber }),
   });
   if (res.status === 401) throw new Error("LOGIN_REQUIRED");
-  if (!res.ok) throw new Error("Failed to create table");
+  if (!res.ok) {
+    let msg = "Failed to create table";
+    try {
+      const body = await res.json();
+      msg = body?.error || body?.detail || body?.message || JSON.stringify(body);
+    } catch {}
+    throw new Error(msg);
+  }
   return res.json();
 }
 
