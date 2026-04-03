@@ -72,6 +72,31 @@ const fadeUp = {
 };
 
 const LandingPage = () => {
+  const [plans, setPlans] = useState(fallbackPlans);
+
+  useEffect(() => {
+    fetchPlans()
+      .then((data) => {
+        if (data && data.length > 0) {
+          setPlans(
+            data.map((p) => {
+              const np = normalizePlan(p);
+              const features = typeof np.features === "string" ? np.features.split(",").map((f: string) => f.trim()) : np.features;
+              return {
+                name: np.name,
+                price: np.price > 0 ? `₹${np.price}` : np.name === "Enterprise" ? "Custom" : "₹0",
+                period: np.period || "/month",
+                features,
+                cta: np.name === "Free" ? "Start Free" : np.name === "Enterprise" && np.price === 0 ? "Contact Us" : "Subscribe",
+                popular: np.popular ?? false,
+              };
+            })
+          );
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   return (
     <div className="min-h-screen">
       <Navbar />
