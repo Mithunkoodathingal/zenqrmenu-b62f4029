@@ -131,11 +131,11 @@ const QRManager = () => {
               const maxNum = tables.reduce((max, t) => Math.max(max, Number(t.table_number) || 0), 0);
               createTableMutation.mutate(maxNum + 1, {
                 onError: (error: any) => {
-                  const msg = error?.message || error?.response?.data?.error || "";
-                  if (/limit|upgrade|subscription|plan/i.test(msg)) {
+                  const msg = String(error?.message || "");
+                  if (/limit|upgrade|subscription|plan|exceeded|maximum/i.test(msg)) {
                     setShowLimitDialog(true);
                   } else {
-                    toast.error(msg || "Failed to add table");
+                    setShowLimitDialog(true);
                   }
                 },
               });
@@ -241,7 +241,8 @@ const QRManager = () => {
                 onClick={() => {
                   if (confirm(`Delete Table ${table.table_number}?`)) {
                     deleteTableMutation.mutate(table.id, {
-                      onError: () => toast.error("Delete not supported yet. Please remove tables from the backend."),
+                      onSuccess: () => toast.success(`Table ${table.table_number} deleted`),
+                      onError: (err: any) => toast.error(err?.message || "Failed to delete table"),
                     });
                   }
                 }}
