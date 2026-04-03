@@ -106,8 +106,8 @@ const DashboardPage = () => {
             >
               <item.icon className="h-4 w-4" />
               {item.label}
-              {item.key === "orders" && (
-                <span className="ml-auto h-5 w-5 rounded-full bg-primary text-primary-foreground text-xs flex items-center justify-center font-bold">2</span>
+              {item.key === "orders" && pendingOrderCount > 0 && (
+                <span className="ml-auto h-5 w-5 rounded-full bg-primary text-primary-foreground text-xs flex items-center justify-center font-bold">{pendingOrderCount}</span>
               )}
             </button>
           ))}
