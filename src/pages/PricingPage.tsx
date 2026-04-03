@@ -174,7 +174,7 @@ const PricingPage = () => {
                 {normalizedPlans.map((plan, i) => {
                 const Icon = iconMap[plan.name] || Zap;
                 const isPaying = payingPlanId === plan.id;
-                const isCurrentPlan = activePlan === plan.name.toLowerCase();
+                const isCurrentPlan = !!activePlan && activePlan === plan.name.toLowerCase().trim();
 
                 return (
                   <motion.div

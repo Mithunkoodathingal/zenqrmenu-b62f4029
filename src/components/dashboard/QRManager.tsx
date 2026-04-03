@@ -242,6 +242,27 @@ const QRManager = () => {
           </Card>
         ))}
       </div>
+
+      {/* Limit Reached Dialog */}
+      <Dialog open={showLimitDialog} onOpenChange={setShowLimitDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Table Limit Reached</DialogTitle>
+            <DialogDescription>
+              {tableGateReason || `You've reached your limit of ${tableLimit} tables on your current plan.`}
+            </DialogDescription>
+          </DialogHeader>
+          <p className="text-sm text-muted-foreground">
+            Upgrade your plan to add more tables and unlock additional features.
+          </p>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowLimitDialog(false)}>Cancel</Button>
+            <Button variant="hero" onClick={() => { setShowLimitDialog(false); navigate("/pricing"); }}>
+              Upgrade Plan
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
