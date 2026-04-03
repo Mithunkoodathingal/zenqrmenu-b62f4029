@@ -121,11 +121,10 @@ const QRManager = () => {
           <Button
             variant="hero"
             size="sm"
-            disabled={createTableMutation.isPending || !canAdd}
-            title={!canAdd ? tableGateReason : undefined}
+            disabled={createTableMutation.isPending}
             onClick={() => {
               if (!canAdd) {
-                toast.error(tableGateReason);
+                setShowLimitDialog(true);
                 return;
               }
               const maxNum = tables.reduce((max, t) => Math.max(max, Number(t.table_number) || 0), 0);
