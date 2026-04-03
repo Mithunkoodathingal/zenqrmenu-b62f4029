@@ -43,7 +43,11 @@ export async function createOrder(payload: CreateOrderPayload): Promise<Order> {
     headers: { "Content-Type": "application/json", Accept: "application/json" },
     body: JSON.stringify(payload),
   });
-  if (!res.ok) throw new Error("Failed to place order");
+  if (!res.ok) {
+    const errorBody = await res.text().catch(() => "");
+    console.error("[createOrder] failed:", res.status, errorBody);
+    throw new Error(`Failed to place order: ${res.status}`);
+  }
   return res.json();
 }
 
