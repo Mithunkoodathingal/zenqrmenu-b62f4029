@@ -96,7 +96,7 @@ const MenuViewPage = () => {
     setIsPlacing(true);
     try {
       await createOrder({
-        table: tableId,
+        table: Number(tableId),
         customer_name: customerName.trim() || undefined,
         customer_phone: customerPhone.trim() || undefined,
         items: cart.map((c) => ({ food_item_id: c.id, quantity: c.quantity })),
