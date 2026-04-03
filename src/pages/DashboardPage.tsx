@@ -70,6 +70,7 @@ const DashboardPage = () => {
     loadCount();
     const interval = setInterval(loadCount, 30000);
     return () => { cancelled = true; clearInterval(interval); };
+  }, []);
 
   // Close account menu on outside click
   useEffect(() => {
