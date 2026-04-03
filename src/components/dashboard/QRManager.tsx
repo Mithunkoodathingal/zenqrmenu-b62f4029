@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { QrCode, Plus, Trash2, ExternalLink, Download, Sparkles, Loader2 } from "lucide-react";
 import { useRestaurantProfile, useTables, useCreateTable, useDeleteTable } from "@/hooks/useRestaurantData";
+import { useCanAddTable, useSubscription } from "@/hooks/useSubscription";
 import StyledQRCode, { downloadStyledQR, type QRStyle } from "./StyledQRCode";
 
 const PUBLISHED_URL = "https://zenqrmenu.lovable.app";
@@ -83,6 +84,8 @@ const QRManager = () => {
   const deleteTableMutation = useDeleteTable();
 
   const tables = fetchedTables ?? [];
+  const { data: subscription } = useSubscription();
+  const { allowed: canAdd, limit: tableLimit, reason: tableGateReason } = useCanAddTable(tables.length);
 
   const restaurantId = profile?.slug || profile?.id?.toString() || "";
   const restaurantName = profile?.name || "Restaurant";
@@ -115,8 +118,13 @@ const QRManager = () => {
           <Button
             variant="hero"
             size="sm"
-            disabled={createTableMutation.isPending}
+            disabled={createTableMutation.isPending || !canAdd}
+            title={!canAdd ? tableGateReason : undefined}
             onClick={() => {
+              if (!canAdd) {
+                toast.error(tableGateReason);
+                return;
+              }
               const maxNum = tables.reduce((max, t) => Math.max(max, Number(t.table_number) || 0), 0);
               createTableMutation.mutate(maxNum + 1);
             }}
@@ -126,7 +134,7 @@ const QRManager = () => {
             ) : (
               <Plus className="h-4 w-4 mr-1" />
             )}
-            Add Table
+            Add Table {subscription?.is_active ? `(${tables.length}/${tableLimit})` : ""}
           </Button>
         </div>
       </div>
