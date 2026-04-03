@@ -19,21 +19,49 @@ export interface CreateOrderPayload {
 }
 
 export interface OrderItem {
-  menu_item_id: number;
+  id?: number;
+  menu_item_id?: number;
+  food_item_name?: string;
   name: string;
   quantity: number;
   price: number;
+  selected_addons?: unknown[];
 }
 
 export interface Order {
   id: number;
+  table: number;
   table_number: string;
   customer_name?: string;
   customer_phone?: string;
   total_price: number;
   status: "pending" | "confirmed" | "preparing" | "completed" | "cancelled";
   created_at: string;
-  items?: OrderItem[];
+  items: OrderItem[];
+}
+
+// Normalize raw backend order to our Order type
+function normalizeOrder(raw: any): Order {
+  const orderItems = (raw.order_items || raw.items || []).map((item: any) => ({
+    id: item.id,
+    menu_item_id: item.menu_item_id || item.food_item_id,
+    name: item.food_item_name || item.name || "Unknown Item",
+    quantity: item.quantity || 1,
+    price: parseFloat(item.price || item.unit_price || "0"),
+    selected_addons: item.selected_addons || [],
+  }));
+
+  return {
+    id: raw.id,
+    table: raw.table,
+    table_number: String(raw.table_number || raw.table || ""),
+    customer_name: raw.customer_name || undefined,
+    customer_phone: raw.customer_phone || undefined,
+    total_price: parseFloat(raw.total_price_cached || raw.total_price || "0"),
+    status: raw.status || "pending",
+    created_at: raw.created_at || new Date().toISOString(),
+    items: orderItems,
+  };
 }
 
 // ─── Public: Place order (no auth) ───
@@ -78,7 +106,8 @@ export async function fetchOrders(restaurantId?: number): Promise<Order[]> {
   });
   if (res.status === 401) throw new Error("LOGIN_REQUIRED");
   if (!res.ok) throw new Error("Failed to fetch orders");
-  return res.json();
+  const data = await res.json();
+  return Array.isArray(data) ? data.map(normalizeOrder) : [];
 }
 
 // ─── Dashboard: Update order status (auth required) ───
