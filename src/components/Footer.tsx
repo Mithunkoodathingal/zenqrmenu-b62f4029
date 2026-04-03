@@ -36,10 +36,24 @@ const Footer = () => {
               <li><Link to="/dashboard" className="hover:text-primary transition-colors">Dashboard</Link></li>
             </ul>
           </div>
+
+          <div>
+            <h4 className="font-semibold text-sm mb-3">Support</h4>
+            <ul className="space-y-2 text-sm text-muted-foreground">
+              <li><Link to="/contact" className="hover:text-primary transition-colors">Contact Us</Link></li>
+              <li><a href="https://wa.me/918921367476" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">WhatsApp</a></li>
+              <li><a href="mailto:hello@zenqrmenu.com" className="hover:text-primary transition-colors">Email Support</a></li>
+            </ul>
+          </div>
         </div>
 
-        <div className="border-t mt-8 pt-8 text-center text-sm text-muted-foreground">
-          © {new Date().getFullYear()} Zen Menu. All rights reserved.
+        <div className="border-t mt-8 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
+          <p>© {new Date().getFullYear()} Zen Menu. All rights reserved.</p>
+          <div className="flex gap-4">
+            <Link to="/contact" className="hover:text-primary transition-colors">Privacy Policy</Link>
+            <Link to="/contact" className="hover:text-primary transition-colors">Terms</Link>
+            <Link to="/contact" className="hover:text-primary transition-colors">Help Center</Link>
+          </div>
         </div>
       </div>
     </footer>
