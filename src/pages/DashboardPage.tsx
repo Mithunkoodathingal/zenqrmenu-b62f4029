@@ -11,11 +11,13 @@ import QRManager from "@/components/dashboard/QRManager";
 import RestaurantSettings from "@/components/dashboard/RestaurantSettings";
 import { getStoredUser, getToken, setStoredUser, clearStoredUser, clearToken } from "@/lib/auth";
 import { apiGetUser, apiLogout } from "@/lib/api";
+import { fetchOrders } from "@/lib/orderApi";
 
 const DashboardPage = () => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<"menu" | "orders" | "qr" | "restaurant" | "analytics">("menu");
   const [showAccountMenu, setShowAccountMenu] = useState(false);
+  const [pendingOrderCount, setPendingOrderCount] = useState(0);
   const accountMenuRef = useRef<HTMLDivElement>(null);
 
   // Restore auth from local storage or backend session on refresh
@@ -53,6 +55,22 @@ const DashboardPage = () => {
       cancelled = true;
     };
   }, [navigate]);
+
+  // Fetch pending order count on mount & poll
+  useEffect(() => {
+    let cancelled = false;
+    const loadCount = async () => {
+      try {
+        const orders = await fetchOrders();
+        if (!cancelled) {
+          setPendingOrderCount(orders.filter((o) => o.status === "pending").length);
+        }
+      } catch { /* ignore */ }
+    };
+    loadCount();
+    const interval = setInterval(loadCount, 30000);
+    return () => { cancelled = true; clearInterval(interval); };
+  }, []);
 
   // Close account menu on outside click
   useEffect(() => {
@@ -105,8 +123,8 @@ const DashboardPage = () => {
             >
               <item.icon className="h-4 w-4" />
               {item.label}
-              {item.key === "orders" && (
-                <span className="ml-auto h-5 w-5 rounded-full bg-primary text-primary-foreground text-xs flex items-center justify-center font-bold">2</span>
+              {item.key === "orders" && pendingOrderCount > 0 && (
+                <span className="ml-auto h-5 w-5 rounded-full bg-primary text-primary-foreground text-xs flex items-center justify-center font-bold">{pendingOrderCount}</span>
               )}
             </button>
           ))}
@@ -176,7 +194,7 @@ const DashboardPage = () => {
       <main className="flex-1 lg:ml-64 lg:p-8 p-4 pt-28 lg:pt-8 overflow-auto">
         {activeTab === "menu" && <MenuManager />}
 
-        {activeTab === "orders" && <OrdersManager />}
+        {activeTab === "orders" && <OrdersManager onPendingCountChange={setPendingOrderCount} />}
 
         {activeTab === "qr" && <QRManager />}
 

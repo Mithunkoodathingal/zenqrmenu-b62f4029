@@ -15,7 +15,11 @@ const statusConfig = {
   cancelled: { label: "Cancelled", color: "bg-red-100 text-red-700 border-red-200", icon: XCircle },
 };
 
-const OrdersManager = () => {
+interface OrdersManagerProps {
+  onPendingCountChange?: (count: number) => void;
+}
+
+const OrdersManager = ({ onPendingCountChange }: OrdersManagerProps = {}) => {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<"all" | Order["status"]>("all");
@@ -40,6 +44,12 @@ const OrdersManager = () => {
     const interval = setInterval(loadOrders, 30000);
     return () => clearInterval(interval);
   }, [loadOrders]);
+
+  // Notify parent of pending count changes
+  useEffect(() => {
+    const pendingCount = orders.filter((o) => o.status === "pending").length;
+    onPendingCountChange?.(pendingCount);
+  }, [orders, onPendingCountChange]);
 
   const handleStatusUpdate = async (orderId: number, newStatus: Order["status"]) => {
     setUpdatingId(orderId);
