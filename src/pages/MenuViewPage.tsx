@@ -96,6 +96,7 @@ const MenuViewPage = () => {
     setIsPlacing(true);
     try {
       await createOrder({
+        restaurant: menuData.restaurant.id,
         table: Number(tableId),
         customer_name: customerName.trim() || undefined,
         customer_phone: customerPhone.trim() || undefined,
