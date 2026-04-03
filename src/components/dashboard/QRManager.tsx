@@ -263,7 +263,7 @@ const QRManager = () => {
             </div>
             <DialogTitle className="text-center text-xl">Table Limit Reached</DialogTitle>
             <DialogDescription className="text-center">
-              {tableGateReason || `You've used all ${tableLimit} tables on your current plan.`}
+              {limitMessage || "You've reached the table limit on your current plan."}
             </DialogDescription>
           </DialogHeader>
           <div className="rounded-lg border border-primary/20 bg-primary/5 p-4 text-center">
