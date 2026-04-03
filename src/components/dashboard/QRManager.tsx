@@ -129,7 +129,16 @@ const QRManager = () => {
                 return;
               }
               const maxNum = tables.reduce((max, t) => Math.max(max, Number(t.table_number) || 0), 0);
-              createTableMutation.mutate(maxNum + 1);
+              createTableMutation.mutate(maxNum + 1, {
+                onError: (error: any) => {
+                  const msg = error?.message || error?.response?.data?.error || "";
+                  if (/limit|upgrade|subscription|plan/i.test(msg)) {
+                    setShowLimitDialog(true);
+                  } else {
+                    toast.error(msg || "Failed to add table");
+                  }
+                },
+              });
             }}
           >
             {createTableMutation.isPending ? (
@@ -246,20 +255,30 @@ const QRManager = () => {
 
       {/* Limit Reached Dialog */}
       <Dialog open={showLimitDialog} onOpenChange={setShowLimitDialog}>
-        <DialogContent>
+        <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Table Limit Reached</DialogTitle>
-            <DialogDescription>
-              {tableGateReason || `You've reached your limit of ${tableLimit} tables on your current plan.`}
+            <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
+              <Sparkles className="h-6 w-6 text-primary" />
+            </div>
+            <DialogTitle className="text-center text-xl">Table Limit Reached</DialogTitle>
+            <DialogDescription className="text-center">
+              {tableGateReason || `You've used all ${tableLimit} tables on your current plan.`}
             </DialogDescription>
           </DialogHeader>
-          <p className="text-sm text-muted-foreground">
-            Upgrade your plan to add more tables and unlock additional features.
-          </p>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setShowLimitDialog(false)}>Cancel</Button>
-            <Button variant="hero" onClick={() => { setShowLimitDialog(false); navigate("/pricing"); }}>
-              Upgrade Plan
+          <div className="rounded-lg border border-primary/20 bg-primary/5 p-4 text-center">
+            <p className="text-sm font-medium text-foreground mb-1">
+              🚀 Unlock more tables & premium features
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Upgrade your plan to add unlimited tables, get priority support, and access advanced analytics.
+            </p>
+          </div>
+          <DialogFooter className="flex-col gap-2 sm:flex-col">
+            <Button variant="hero" className="w-full" onClick={() => { setShowLimitDialog(false); navigate("/pricing"); }}>
+              Upgrade Now
+            </Button>
+            <Button variant="ghost" className="w-full" onClick={() => setShowLimitDialog(false)}>
+              Maybe Later
             </Button>
           </DialogFooter>
         </DialogContent>
