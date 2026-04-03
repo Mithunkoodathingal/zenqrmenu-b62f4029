@@ -80,6 +80,7 @@ const getDeleteClass = (style: QRStyle) => {
 const QRManager = () => {
   const [qrStyle, setQrStyle] = useState<QRStyle>("minimal");
   const [showLimitDialog, setShowLimitDialog] = useState(false);
+  const [limitMessage, setLimitMessage] = useState("");
   const navigate = useNavigate();
   const { data: profile } = useRestaurantProfile();
   const { data: fetchedTables, isLoading: tablesLoading, isError: tablesError } = useTables();
