@@ -56,6 +56,21 @@ const DashboardPage = () => {
     };
   }, [navigate]);
 
+  // Fetch pending order count on mount & poll
+  useEffect(() => {
+    let cancelled = false;
+    const loadCount = async () => {
+      try {
+        const orders = await fetchOrders();
+        if (!cancelled) {
+          setPendingOrderCount(orders.filter((o) => o.status === "pending").length);
+        }
+      } catch { /* ignore */ }
+    };
+    loadCount();
+    const interval = setInterval(loadCount, 30000);
+    return () => { cancelled = true; clearInterval(interval); };
+
   // Close account menu on outside click
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
