@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import {
   QrCode, Utensils, Settings, BarChart3, LogOut,
-  ClipboardList, ChevronUp, Sparkles,
+  ClipboardList, ChevronUp, Sparkles, Crown,
 } from "lucide-react";
 import MenuManager from "@/components/dashboard/MenuManager";
 import OrdersManager from "@/components/dashboard/OrdersManager";
@@ -12,6 +12,7 @@ import RestaurantSettings from "@/components/dashboard/RestaurantSettings";
 import { getStoredUser, getToken, setStoredUser, clearStoredUser, clearToken } from "@/lib/auth";
 import { apiGetUser, apiLogout } from "@/lib/api";
 import { fetchOrders } from "@/lib/orderApi";
+import { useSubscription } from "@/hooks/useSubscription";
 
 const DashboardPage = () => {
   const navigate = useNavigate();
