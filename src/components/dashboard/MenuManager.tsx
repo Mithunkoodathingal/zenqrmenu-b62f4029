@@ -102,6 +102,10 @@ const MenuManager = () => {
   };
 
   const handleOpenAddItem = () => {
+    if (!canAddItem) {
+      toast({ title: "Limit reached", description: itemGateReason, variant: "destructive" });
+      return;
+    }
     if (!categories.length) {
       toast({ title: "Add a category first", description: "Create at least one category before adding an item.", variant: "destructive" });
       return;
