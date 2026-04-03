@@ -9,7 +9,8 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { fetchPlans, createSubscription, verifyPayment, normalizePlan, type Plan } from "@/lib/api";
 import { loadRazorpayScript, openRazorpayCheckout } from "@/lib/razorpay";
-import { useSubscription } from "@/hooks/useSubscription";
+import { getToken } from "@/lib/auth";
+import { persistPlanSubscription, useSubscription } from "@/hooks/useSubscription";
 
 const iconMap: Record<string, React.ElementType> = {
   Free: Zap,
@@ -28,34 +29,50 @@ const fallbackPlans: Plan[] = [
     features: ["1 Restaurant", "Up to 20 menu items", "5 QR codes", "Basic analytics"],
   },
   {
-    id: "pro",
-    name: "Pro",
-    price: 499,
+    id: "basic",
+    name: "Basic",
+    price: 100,
     period: "/month",
     features: [
-      "Unlimited restaurants",
-      "Unlimited menu items",
-      "Unlimited QR codes",
-      "Advanced analytics",
-      "Custom branding",
-      "Priority support",
+      "Unlimited scans",
+      "Unlimited categories & items",
+      "Up to 10 QR codes",
     ],
     popular: true,
   },
   {
+    id: "standard",
+    name: "Standard",
+    price: 200,
+    period: "/month",
+    features: [
+      "Unlimited scans",
+      "Unlimited categories & items",
+      "Up to 20 QR codes",
+    ],
+  },
+  {
     id: "enterprise",
     name: "Enterprise",
-    price: 0,
-    period: "",
+    price: 500,
+    period: "/month",
     features: [
-      "Everything in Pro",
-      "Multi-location support",
-      "API access",
-      "Dedicated account manager",
-      "SLA guarantee",
+      "Ideal for hotels",
+      "Unlimited scans",
+      "Unlimited categories & items",
+      "Up to 100 QR codes",
     ],
   },
 ];
+
+const normalizePlanName = (value?: string | null) => value?.trim().toLowerCase() ?? "";
+
+const PLAN_ALIASES: Record<string, string[]> = {
+  free: ["free"],
+  basic: ["basic", "pro"],
+  standard: ["standard"],
+  enterprise: ["enterprise"],
+};
 
 const fadeUp = {
   hidden: { opacity: 0, y: 30 },
@@ -72,8 +89,9 @@ const PricingPage = () => {
   const [payingPlanId, setPayingPlanId] = useState<string | number | null>(null);
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { data: subscription, isLoading: subLoading } = useSubscription();
-  const activePlan = subscription?.is_active ? subscription.plan?.toLowerCase()?.trim() : null;
+  const { data: subscription } = useSubscription();
+  const activePlan = subscription?.is_active ? normalizePlanName(subscription.plan) : null;
+  const isLoggedIn = !!getToken();
 
   useEffect(() => {
     fetchPlans()
@@ -102,6 +120,7 @@ const PricingPage = () => {
       const order = await createSubscription(plan.id);
 
       if (order.free) {
+        persistPlanSubscription(plan);
         toast({ title: "Success!", description: "Free plan activated successfully." });
         navigate("/payment-success");
         setPayingPlanId(null);
@@ -123,6 +142,7 @@ const PricingPage = () => {
               razorpay_payment_id: response.razorpay_payment_id,
               razorpay_signature: response.razorpay_signature,
             });
+            persistPlanSubscription(plan);
             navigate("/payment-success");
           } catch {
             navigate("/payment-failure");
@@ -174,7 +194,8 @@ const PricingPage = () => {
                 {normalizedPlans.map((plan, i) => {
                 const Icon = iconMap[plan.name] || Zap;
                 const isPaying = payingPlanId === plan.id;
-                const isCurrentPlan = !!activePlan && activePlan === plan.name.toLowerCase().trim();
+                const normalizedCardPlan = normalizePlanName(plan.name);
+                const isCurrentPlan = !!activePlan && (PLAN_ALIASES[normalizedCardPlan] ?? [normalizedCardPlan]).includes(activePlan);
 
                 return (
                   <motion.div
@@ -255,11 +276,11 @@ const PricingPage = () => {
                           </>
                         ) : isCurrentPlan ? (
                           "✓ Active Plan"
-                        ) : plan.name === "Free" && !activePlan ? (
+                        ) : plan.name === "Free" && !activePlan && !isLoggedIn ? (
                           "Start Free"
                         ) : plan.name === "Enterprise" && plan.price === 0 ? (
                           "Contact Us"
-                        ) : activePlan ? (
+                        ) : activePlan || isLoggedIn ? (
                           "Upgrade"
                         ) : (
                           "Subscribe Now"
