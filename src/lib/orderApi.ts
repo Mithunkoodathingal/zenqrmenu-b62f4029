@@ -106,7 +106,8 @@ export async function fetchOrders(restaurantId?: number): Promise<Order[]> {
   });
   if (res.status === 401) throw new Error("LOGIN_REQUIRED");
   if (!res.ok) throw new Error("Failed to fetch orders");
-  return res.json();
+  const data = await res.json();
+  return Array.isArray(data) ? data.map(normalizeOrder) : [];
 }
 
 // ─── Dashboard: Update order status (auth required) ───

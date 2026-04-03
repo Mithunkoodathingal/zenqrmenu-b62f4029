@@ -170,7 +170,7 @@ const OrdersManager = () => {
                 {/* Expanded Details */}
                 {isExpanded && (
                   <div className="border-t px-4 pb-4">
-                    {order.items && order.items.length > 0 && (
+                    {order.items && order.items.length > 0 ? (
                       <div className="py-3 space-y-2">
                         {order.items.map((item, i) => (
                           <div key={i} className="flex items-center justify-between text-sm">
@@ -178,10 +178,14 @@ const OrdersManager = () => {
                               <span className="font-medium text-muted-foreground">{item.quantity}×</span>
                               <span>{item.name}</span>
                             </div>
-                            <span className="text-muted-foreground">₹{item.price * item.quantity}</span>
+                            {item.price > 0 && (
+                              <span className="text-muted-foreground">₹{item.price * item.quantity}</span>
+                            )}
                           </div>
                         ))}
                       </div>
+                    ) : (
+                      <p className="py-3 text-sm text-muted-foreground italic">No item details available</p>
                     )}
                     {order.customer_phone && (
                       <p className="text-xs text-muted-foreground mb-2">📞 {order.customer_phone}</p>
