@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import {
   QrCode, Utensils, Settings, BarChart3, LogOut,
-  ClipboardList, ChevronUp, Sparkles,
+  ClipboardList, ChevronUp, Sparkles, Crown,
 } from "lucide-react";
 import MenuManager from "@/components/dashboard/MenuManager";
 import OrdersManager from "@/components/dashboard/OrdersManager";
@@ -12,6 +12,29 @@ import RestaurantSettings from "@/components/dashboard/RestaurantSettings";
 import { getStoredUser, getToken, setStoredUser, clearStoredUser, clearToken } from "@/lib/auth";
 import { apiGetUser, apiLogout } from "@/lib/api";
 import { fetchOrders } from "@/lib/orderApi";
+import { useSubscription } from "@/hooks/useSubscription";
+
+const PlanBadge = () => {
+  const { data: subscription } = useSubscription();
+  const planName = subscription?.plan || "free";
+  const isActive = subscription?.is_active ?? false;
+  const displayName = planName.charAt(0).toUpperCase() + planName.slice(1);
+
+  return (
+    <div className="px-4 py-3">
+      <div className="flex items-center gap-2 mb-1">
+        <Crown className="h-4 w-4 text-primary" />
+        <span className="text-sm font-semibold text-foreground">{displayName} Plan</span>
+        {isActive && (
+          <span className="ml-auto text-[10px] font-medium bg-primary/10 text-primary px-1.5 py-0.5 rounded-full">Active</span>
+        )}
+      </div>
+      <p className="text-xs text-muted-foreground">
+        {planName === "free" ? "Upgrade for more features" : `Your ${displayName} subscription is active`}
+      </p>
+    </div>
+  );
+};
 
 const DashboardPage = () => {
   const navigate = useNavigate();
@@ -133,6 +156,9 @@ const DashboardPage = () => {
           {/* Pop-up menu */}
           {showAccountMenu && (
             <div className="absolute bottom-full left-3 right-3 mb-2 bg-popover border rounded-lg shadow-lg animate-fade-in overflow-hidden">
+              {/* Current Plan Display */}
+              <PlanBadge />
+              <div className="border-t" />
               <Link
                 to="/pricing"
                 onClick={() => setShowAccountMenu(false)}
