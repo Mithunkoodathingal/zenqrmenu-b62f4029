@@ -5,8 +5,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { QrCode, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { apiGetUser, apiLogin } from "@/lib/api";
-import { setToken, setStoredUser } from "@/lib/auth";
+import { apiLogin, apiGetUser } from "@/lib/api";
+import { setToken, setRefreshToken, setStoredUser } from "@/lib/auth";
 
 const LoginPage = () => {
   const [username, setUsername] = useState("");
@@ -20,23 +20,33 @@ const LoginPage = () => {
     setLoading(true);
     try {
       const res = await apiLogin({ username, password });
-      if (res.success) {
-        const token = res.token ?? res.access_token ?? res.access ?? res.jwt;
-        if (token) setToken(token);
 
-        const user =
-          res.user ??
-          (await apiGetUser()
-            .then((session) => session.user)
-            .catch(() => undefined)) ??
-          { username, email: "" };
-
-        setStoredUser(user);
-        toast({ title: "Welcome back!", description: `Logged in as ${user.username}` });
-        navigate("/dashboard");
-      } else {
-        toast({ title: "Login Failed", description: res.message || "Invalid credentials.", variant: "destructive" });
+      // Handle email not verified (403)
+      if (res.error === "Email not verified") {
+        navigate("/verify-email", { state: { email: res.email || "" } });
+        return;
       }
+
+      if (res.error) {
+        toast({ title: "Login Failed", description: res.error, variant: "destructive" });
+        return;
+      }
+
+      // Store tokens
+      const accessToken = res.access ?? res.token ?? res.access_token ?? res.jwt;
+      if (accessToken) setToken(accessToken);
+      if (res.refresh) setRefreshToken(res.refresh);
+
+      const user =
+        res.user ??
+        (await apiGetUser()
+          .then((session) => session.user)
+          .catch(() => undefined)) ??
+        { username, email: "" };
+
+      setStoredUser(user);
+      toast({ title: "Welcome back!", description: `Logged in as ${user.username}` });
+      navigate("/dashboard");
     } catch {
       toast({ title: "Error", description: "Could not connect to server.", variant: "destructive" });
     } finally {
@@ -61,13 +71,13 @@ const LoginPage = () => {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <Label htmlFor="username">Username</Label>
+              <Label htmlFor="username">Username or Email</Label>
               <Input
                 id="username"
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="johndoe"
+                placeholder="johndoe or you@email.com"
                 className="mt-1"
                 required
               />

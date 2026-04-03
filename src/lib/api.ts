@@ -48,13 +48,16 @@ export interface AuthUser {
 }
 
 export interface LoginResponse {
-  success: boolean;
+  success?: boolean;
   message?: string;
+  error?: string;
+  email?: string;
   user?: AuthUser;
   token?: string;
   access_token?: string;
   access?: string;
   jwt?: string;
+  refresh?: string;
 }
 
 export interface CurrentUserResponse {
@@ -136,7 +139,12 @@ export async function apiLogin(data: {
   if (!contentType.includes("application/json")) {
     throw new Error("Invalid login response");
   }
-  return res.json();
+  const json = await res.json();
+  // Pass through error fields from 400/403 responses
+  if (!res.ok) {
+    return { error: json.error || json.message || "Login failed", email: json.email };
+  }
+  return json;
 }
 
 export async function apiLogout(): Promise<{ success: boolean }> {

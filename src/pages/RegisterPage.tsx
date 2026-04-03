@@ -29,8 +29,8 @@ const RegisterPage = () => {
     try {
       const res = await apiRegister(form);
       if (res.success) {
-        toast({ title: "Account Created!", description: "You can now log in." });
-        navigate("/login");
+        toast({ title: "Account Created!", description: "Please verify your email to continue." });
+        navigate("/verify-email", { state: { email: form.email } });
       } else if (res.errors) {
         setErrors(res.errors);
       } else {
