@@ -11,6 +11,7 @@ import QRManager from "@/components/dashboard/QRManager";
 import RestaurantSettings from "@/components/dashboard/RestaurantSettings";
 import { getStoredUser, getToken, setStoredUser, clearStoredUser, clearToken } from "@/lib/auth";
 import { apiGetUser, apiLogout } from "@/lib/api";
+import { fetchOrders } from "@/lib/orderApi";
 
 const DashboardPage = () => {
   const navigate = useNavigate();
