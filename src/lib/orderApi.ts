@@ -37,18 +37,34 @@ export interface Order {
 
 // ─── Public: Place order (no auth) ───
 
-export async function createOrder(payload: CreateOrderPayload): Promise<Order> {
+export async function createOrder(payload: CreateOrderPayload): Promise<Order | null> {
   const res = await fetch(`${BASE_URL}/menu/api/orders/`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "application/json" },
     body: JSON.stringify(payload),
   });
+
+  const rawBody = await res.text().catch(() => "");
+
   if (!res.ok) {
-    const errorBody = await res.text().catch(() => "");
-    console.error("[createOrder] failed:", res.status, errorBody);
-    throw new Error(`Failed to place order: ${res.status}`);
+    console.error("[createOrder] failed:", res.status, rawBody);
+    let message = `Failed to place order (${res.status})`;
+    try {
+      const parsed = rawBody ? JSON.parse(rawBody) : null;
+      message = parsed?.detail || parsed?.message || parsed?.error || message;
+    } catch {
+      if (rawBody) message = rawBody;
+    }
+    throw new Error(message);
   }
-  return res.json();
+
+  if (!rawBody) return null;
+
+  try {
+    return JSON.parse(rawBody);
+  } catch {
+    return null;
+  }
 }
 
 // ─── Dashboard: List orders (auth required) ───

@@ -99,7 +99,11 @@ const MenuViewPage = () => {
         table: Number(tableId),
         customer_name: customerName.trim() || undefined,
         customer_phone: customerPhone.trim() || undefined,
-        items: cart.map((c) => ({ food_item_id: c.id, quantity: c.quantity })),
+        items: cart.map((c) => ({
+          food_item_id: c.id,
+          quantity: c.quantity,
+          selected_addons_ids: [],
+        })),
       });
       setOrderPlaced(true);
       setTimeout(() => {
@@ -109,8 +113,8 @@ const MenuViewPage = () => {
         setCustomerName("");
         setCustomerPhone("");
       }, 3000);
-    } catch {
-      toast.error("Failed to place order. Please try again.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Failed to place order. Please try again.");
     } finally {
       setIsPlacing(false);
     }
