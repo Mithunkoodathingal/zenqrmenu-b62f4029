@@ -53,31 +53,11 @@ const steps = [
   },
 ];
 
-const plans = [
-  {
-    name: "Free",
-    price: "₹0",
-    period: "/month",
-    features: ["1 Restaurant", "Up to 20 menu items", "5 QR codes", "Basic analytics"],
-    cta: "Start Free",
-    popular: false,
-  },
-  {
-    name: "Pro",
-    price: "₹499",
-    period: "/month",
-    features: ["Unlimited restaurants", "Unlimited menu items", "Unlimited QR codes", "Advanced analytics", "Custom branding", "Priority support"],
-    cta: "Go Pro",
-    popular: true,
-  },
-  {
-    name: "Enterprise",
-    price: "Custom",
-    period: "",
-    features: ["Everything in Pro", "Multi-location support", "API access", "Dedicated account manager", "SLA guarantee"],
-    cta: "Contact Us",
-    popular: false,
-  },
+const fallbackPlans = [
+  { name: "Free", price: "₹0", period: "/month", features: ["1 Restaurant", "Up to 20 menu items", "5 QR codes", "Basic analytics"], cta: "Start Free", popular: false },
+  { name: "Basic", price: "₹100", period: "/month", features: ["Unlimited scans", "Unlimited categories & items", "Up to 10 QR codes"], cta: "Subscribe", popular: true },
+  { name: "Standard", price: "₹200", period: "/month", features: ["Unlimited scans", "Unlimited categories & items", "Up to 20 QR codes"], cta: "Subscribe", popular: false },
+  { name: "Enterprise", price: "₹500", period: "/month", features: ["Ideal for hotels", "Unlimited scans", "Unlimited categories & items", "Up to 100 QR codes"], cta: "Subscribe", popular: false },
 ];
 
 const fadeUp = {
