@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { toast } from "sonner";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { QrCode, Plus, Trash2, ExternalLink, Download, Sparkles, Loader2 } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { useRestaurantProfile, useTables, useCreateTable, useDeleteTable } from "@/hooks/useRestaurantData";
 import { useCanAddTable, useSubscription } from "@/hooks/useSubscription";
 import StyledQRCode, { downloadStyledQR, type QRStyle } from "./StyledQRCode";
@@ -78,6 +79,8 @@ const getDeleteClass = (style: QRStyle) => {
 
 const QRManager = () => {
   const [qrStyle, setQrStyle] = useState<QRStyle>("minimal");
+  const [showLimitDialog, setShowLimitDialog] = useState(false);
+  const navigate = useNavigate();
   const { data: profile } = useRestaurantProfile();
   const { data: fetchedTables, isLoading: tablesLoading, isError: tablesError } = useTables();
   const createTableMutation = useCreateTable();
@@ -118,11 +121,10 @@ const QRManager = () => {
           <Button
             variant="hero"
             size="sm"
-            disabled={createTableMutation.isPending || !canAdd}
-            title={!canAdd ? tableGateReason : undefined}
+            disabled={createTableMutation.isPending}
             onClick={() => {
               if (!canAdd) {
-                toast.error(tableGateReason);
+                setShowLimitDialog(true);
                 return;
               }
               const maxNum = tables.reduce((max, t) => Math.max(max, Number(t.table_number) || 0), 0);
@@ -240,6 +242,27 @@ const QRManager = () => {
           </Card>
         ))}
       </div>
+
+      {/* Limit Reached Dialog */}
+      <Dialog open={showLimitDialog} onOpenChange={setShowLimitDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Table Limit Reached</DialogTitle>
+            <DialogDescription>
+              {tableGateReason || `You've reached your limit of ${tableLimit} tables on your current plan.`}
+            </DialogDescription>
+          </DialogHeader>
+          <p className="text-sm text-muted-foreground">
+            Upgrade your plan to add more tables and unlock additional features.
+          </p>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowLimitDialog(false)}>Cancel</Button>
+            <Button variant="hero" onClick={() => { setShowLimitDialog(false); navigate("/pricing"); }}>
+              Upgrade Plan
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

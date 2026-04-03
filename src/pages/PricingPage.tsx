@@ -72,8 +72,8 @@ const PricingPage = () => {
   const [payingPlanId, setPayingPlanId] = useState<string | number | null>(null);
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { data: subscription } = useSubscription();
-  const activePlan = subscription?.is_active ? subscription.plan?.toLowerCase() : null;
+  const { data: subscription, isLoading: subLoading } = useSubscription();
+  const activePlan = subscription?.is_active ? subscription.plan?.toLowerCase()?.trim() : null;
 
   useEffect(() => {
     fetchPlans()
@@ -174,7 +174,7 @@ const PricingPage = () => {
                 {normalizedPlans.map((plan, i) => {
                 const Icon = iconMap[plan.name] || Zap;
                 const isPaying = payingPlanId === plan.id;
-                const isCurrentPlan = activePlan === plan.name.toLowerCase();
+                const isCurrentPlan = !!activePlan && activePlan === plan.name.toLowerCase().trim();
 
                 return (
                   <motion.div
