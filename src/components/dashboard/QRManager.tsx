@@ -80,6 +80,7 @@ const getDeleteClass = (style: QRStyle) => {
 const QRManager = () => {
   const [qrStyle, setQrStyle] = useState<QRStyle>("minimal");
   const [showLimitDialog, setShowLimitDialog] = useState(false);
+  const [limitMessage, setLimitMessage] = useState("");
   const navigate = useNavigate();
   const { data: profile } = useRestaurantProfile();
   const { data: fetchedTables, isLoading: tablesLoading, isError: tablesError } = useTables();
@@ -125,6 +126,7 @@ const QRManager = () => {
             disabled={createTableMutation.isPending}
             onClick={() => {
               if (!canAdd) {
+                setLimitMessage(tableGateReason || `You've reached your limit of ${isUnlimitedLimit(tableLimit) ? tables.length : tableLimit} tables on your current plan.`);
                 setShowLimitDialog(true);
                 return;
               }
@@ -132,11 +134,9 @@ const QRManager = () => {
               createTableMutation.mutate(maxNum + 1, {
                 onError: (error: any) => {
                   const msg = String(error?.message || "");
-                  if (/limit|upgrade|subscription|plan|exceeded|maximum/i.test(msg)) {
-                    setShowLimitDialog(true);
-                  } else {
-                    setShowLimitDialog(true);
-                  }
+                  const displayLimit = isUnlimitedLimit(tableLimit) ? tables.length : tableLimit;
+                  setLimitMessage(msg || `You've reached your limit of ${displayLimit} tables. Upgrade to add more.`);
+                  setShowLimitDialog(true);
                 },
               });
             }}
@@ -263,7 +263,7 @@ const QRManager = () => {
             </div>
             <DialogTitle className="text-center text-xl">Table Limit Reached</DialogTitle>
             <DialogDescription className="text-center">
-              {tableGateReason || `You've used all ${tableLimit} tables on your current plan.`}
+              {limitMessage || "You've reached the table limit on your current plan."}
             </DialogDescription>
           </DialogHeader>
           <div className="rounded-lg border border-primary/20 bg-primary/5 p-4 text-center">
