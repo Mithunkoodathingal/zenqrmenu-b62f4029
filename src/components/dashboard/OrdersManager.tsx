@@ -15,7 +15,11 @@ const statusConfig = {
   cancelled: { label: "Cancelled", color: "bg-red-100 text-red-700 border-red-200", icon: XCircle },
 };
 
-const OrdersManager = () => {
+interface OrdersManagerProps {
+  onPendingCountChange?: (count: number) => void;
+}
+
+const OrdersManager = ({ onPendingCountChange }: OrdersManagerProps = {}) => {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<"all" | Order["status"]>("all");
