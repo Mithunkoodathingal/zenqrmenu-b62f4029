@@ -241,7 +241,8 @@ const QRManager = () => {
                 onClick={() => {
                   if (confirm(`Delete Table ${table.table_number}?`)) {
                     deleteTableMutation.mutate(table.id, {
-                      onError: () => toast.error("Delete not supported yet. Please remove tables from the backend."),
+                      onSuccess: () => toast.success(`Table ${table.table_number} deleted`),
+                      onError: (err: any) => toast.error(err?.message || "Failed to delete table"),
                     });
                   }
                 }}

@@ -250,7 +250,13 @@ export async function deleteTable(tableId: number): Promise<void> {
     credentials: "include",
   });
   if (res.status === 401) throw new Error("LOGIN_REQUIRED");
-  if (!res.ok) throw new Error("Failed to delete table");
+  if (res.status === 204 || res.ok) return;
+  let msg = "Failed to delete table";
+  try {
+    const body = await res.json();
+    msg = body?.error || body?.detail || body?.message || msg;
+  } catch {}
+  throw new Error(msg);
 }
 
 // ─── Public Menu (no auth) ───
