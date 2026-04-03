@@ -79,7 +79,7 @@ export async function createSubscription(planId: string | number): Promise<Razor
   const res = await fetch(`${BASE_URL}/subscription/api/create/`, {
     method: "POST",
     credentials: "include",
-    headers: { "Content-Type": "application/json", "Accept": "application/json" },
+    headers: { "Content-Type": "application/json", "Accept": "application/json", ...authHeaders() },
     body: JSON.stringify({ plan_id: planId }),
   });
   if (res.status === 401 || res.status === 403) {
