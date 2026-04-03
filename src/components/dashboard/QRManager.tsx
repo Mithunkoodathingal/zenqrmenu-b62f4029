@@ -126,6 +126,7 @@ const QRManager = () => {
             disabled={createTableMutation.isPending}
             onClick={() => {
               if (!canAdd) {
+                setLimitMessage(tableGateReason || `You've reached your limit of ${isUnlimitedLimit(tableLimit) ? tables.length : tableLimit} tables on your current plan.`);
                 setShowLimitDialog(true);
                 return;
               }
@@ -133,11 +134,9 @@ const QRManager = () => {
               createTableMutation.mutate(maxNum + 1, {
                 onError: (error: any) => {
                   const msg = String(error?.message || "");
-                  if (/limit|upgrade|subscription|plan|exceeded|maximum/i.test(msg)) {
-                    setShowLimitDialog(true);
-                  } else {
-                    setShowLimitDialog(true);
-                  }
+                  const displayLimit = isUnlimitedLimit(tableLimit) ? tables.length : tableLimit;
+                  setLimitMessage(msg || `You've reached your limit of ${displayLimit} tables. Upgrade to add more.`);
+                  setShowLimitDialog(true);
                 },
               });
             }}
