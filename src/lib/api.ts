@@ -98,7 +98,7 @@ export async function verifyPayment(data: PaymentVerification): Promise<{ succes
   const res = await fetch(`${BASE_URL}/subscription/api/verify/`, {
     method: "POST",
     credentials: "include",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...authHeaders() },
     body: JSON.stringify(data),
   });
   if (!res.ok) throw new Error("Payment verification failed");
