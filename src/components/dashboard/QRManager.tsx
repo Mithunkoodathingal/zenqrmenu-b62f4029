@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { toast } from "sonner";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { QrCode, Plus, Trash2, ExternalLink, Download, Sparkles, Loader2 } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { useRestaurantProfile, useTables, useCreateTable, useDeleteTable } from "@/hooks/useRestaurantData";
 import { useCanAddTable, useSubscription } from "@/hooks/useSubscription";
 import StyledQRCode, { downloadStyledQR, type QRStyle } from "./StyledQRCode";
