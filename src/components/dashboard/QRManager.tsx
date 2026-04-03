@@ -84,6 +84,8 @@ const QRManager = () => {
   const deleteTableMutation = useDeleteTable();
 
   const tables = fetchedTables ?? [];
+  const { data: subscription } = useSubscription();
+  const { allowed: canAdd, limit: tableLimit, reason: tableGateReason } = useCanAddTable(tables.length);
 
   const restaurantId = profile?.slug || profile?.id?.toString() || "";
   const restaurantName = profile?.name || "Restaurant";
