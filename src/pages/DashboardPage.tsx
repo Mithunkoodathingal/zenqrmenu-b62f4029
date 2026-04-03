@@ -16,6 +16,7 @@ const DashboardPage = () => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<"menu" | "orders" | "qr" | "restaurant" | "analytics">("menu");
   const [showAccountMenu, setShowAccountMenu] = useState(false);
+  const [pendingOrderCount, setPendingOrderCount] = useState(0);
   const accountMenuRef = useRef<HTMLDivElement>(null);
 
   // Restore auth from local storage or backend session on refresh
