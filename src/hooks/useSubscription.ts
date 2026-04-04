@@ -86,7 +86,10 @@ export function useCanAddMenuItem(currentItemCount: number) {
   const { data, isError } = useSubscription();
   if (isError || !data) return { allowed: true, limit: UNLIMITED_LIMIT, reason: "" };
   if (!data.is_active) return { allowed: false, limit: 0, reason: data.error || "Subscription expired" };
-  if (!isUnlimitedLimit(data.menu_item_limit) && currentItemCount >= data.menu_item_limit) {
+  if (isEffectivelyUnlimited(data.menu_item_limit)) {
+    return { allowed: true, limit: UNLIMITED_LIMIT, reason: "" };
+  }
+  if (currentItemCount >= data.menu_item_limit) {
     return { allowed: false, limit: data.menu_item_limit, reason: `You've reached your limit of ${data.menu_item_limit} menu items. Upgrade to add more.` };
   }
   return { allowed: true, limit: data.menu_item_limit, reason: "" };
