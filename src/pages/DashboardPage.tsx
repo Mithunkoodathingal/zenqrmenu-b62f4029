@@ -218,7 +218,7 @@ const DashboardPage = () => {
 
       {/* Main */}
       <main className="flex-1 lg:ml-64 lg:p-8 p-4 pt-28 lg:pt-8 overflow-auto">
-        {activeTab === "menu" && <MenuManager />}
+        {activeTab === "menu" && <MenuManager onNavigateToRestaurant={() => setActiveTab("restaurant")} />}
 
         {activeTab === "orders" && <OrdersManager onPendingCountChange={setPendingOrderCount} />}
 
