@@ -227,8 +227,10 @@ const DashboardPage = () => {
 
       {/* Main */}
       <main className="flex-1 lg:ml-64 lg:p-8 p-4 pt-28 lg:pt-8 overflow-auto">
-        {/* Onboarding wizard for new users */}
-        {onboardingStep > 0 ? (
+        {/* Show Restaurant Settings when navigated there during onboarding */}
+        {onboardingStep > 0 && activeTab === "restaurant" ? (
+          <RestaurantSettings />
+        ) : onboardingStep > 0 ? (
           <OnboardingWizard
             currentStep={onboardingStep as 1 | 2}
             onGoToRestaurant={() => setActiveTab("restaurant")}
