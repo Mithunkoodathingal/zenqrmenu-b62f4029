@@ -13,6 +13,7 @@ import { getStoredUser, getToken, setStoredUser, clearStoredUser, clearToken } f
 import { apiGetUser, apiLogout } from "@/lib/api";
 import { fetchOrders } from "@/lib/orderApi";
 import { useSubscription } from "@/hooks/useSubscription";
+import { useRestaurantProfile } from "@/hooks/useRestaurantData";
 
 const PlanBadge = () => {
   const { data: subscription } = useSubscription();
