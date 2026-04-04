@@ -7,6 +7,7 @@ import { QrCode, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiLogin, apiGetUser } from "@/lib/api";
 import { setToken, setRefreshToken, setStoredUser } from "@/lib/auth";
+import GoogleSignInButton from "@/components/GoogleSignInButton";
 
 const LoginPage = () => {
   const [username, setUsername] = useState("");
