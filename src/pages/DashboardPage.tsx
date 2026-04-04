@@ -13,6 +13,7 @@ import { getStoredUser, getToken, setStoredUser, clearStoredUser, clearToken } f
 import { apiGetUser, apiLogout } from "@/lib/api";
 import { fetchOrders } from "@/lib/orderApi";
 import { useSubscription } from "@/hooks/useSubscription";
+import { useRestaurantProfile } from "@/hooks/useRestaurantData";
 
 const PlanBadge = () => {
   const { data: subscription } = useSubscription();
@@ -42,6 +43,19 @@ const DashboardPage = () => {
   const [showAccountMenu, setShowAccountMenu] = useState(false);
   const [pendingOrderCount, setPendingOrderCount] = useState(0);
   const accountMenuRef = useRef<HTMLDivElement>(null);
+  const { data: restaurantProfile, isLoading: isLoadingProfile } = useRestaurantProfile();
+  const [hasRedirectedToSettings, setHasRedirectedToSettings] = useState(false);
+
+  // Redirect new users to Restaurant Settings if profile looks unconfigured
+  useEffect(() => {
+    if (!isLoadingProfile && restaurantProfile && !hasRedirectedToSettings) {
+      const isDefault = !restaurantProfile.phone && !restaurantProfile.address;
+      if (isDefault) {
+        setActiveTab("restaurant");
+        setHasRedirectedToSettings(true);
+      }
+    }
+  }, [isLoadingProfile, restaurantProfile, hasRedirectedToSettings]);
 
   // Restore auth from local storage or backend session on refresh
   useEffect(() => {
