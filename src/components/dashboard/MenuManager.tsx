@@ -194,11 +194,30 @@ const MenuManager = ({ onNavigateToRestaurant }: { onNavigateToRestaurant?: () =
     );
   };
 
-  if (catsLoading || itemsLoading) {
+  if (restaurantLoading || catsLoading || itemsLoading) {
     return (
       <div className="flex items-center justify-center py-20">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
         <span className="ml-3 text-muted-foreground">Loading menu...</span>
+      </div>
+    );
+  }
+
+  if (!restaurant || (typeof restaurant === "object" && !("id" in restaurant))) {
+    return (
+      <div className="flex flex-col items-center justify-center py-20 text-center">
+        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 mb-4">
+          <Settings className="h-8 w-8 text-primary" />
+        </div>
+        <h2 className="text-xl font-bold font-heading mb-2">No Restaurant Found</h2>
+        <p className="text-muted-foreground mb-6 max-w-md">
+          You need to create your restaurant profile first before managing your menu. Head over to the Restaurant tab to get started.
+        </p>
+        {onNavigateToRestaurant && (
+          <Button variant="hero" onClick={onNavigateToRestaurant}>
+            <Settings className="mr-2 h-4 w-4" /> Go to Restaurant Settings
+          </Button>
+        )}
       </div>
     );
   }
