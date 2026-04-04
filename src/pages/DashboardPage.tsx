@@ -44,18 +44,14 @@ const DashboardPage = () => {
   const [pendingOrderCount, setPendingOrderCount] = useState(0);
   const accountMenuRef = useRef<HTMLDivElement>(null);
   const { data: restaurantProfile, isLoading: isLoadingProfile } = useRestaurantProfile();
-  const [hasRedirectedToSettings, setHasRedirectedToSettings] = useState(false);
-
-  // Redirect new users to Restaurant Settings if profile looks unconfigured
+  // Redirect new users to Restaurant Settings on first-ever login
   useEffect(() => {
-    if (!isLoadingProfile && restaurantProfile && !hasRedirectedToSettings) {
-      const isDefault = !restaurantProfile.phone && !restaurantProfile.address;
-      if (isDefault) {
-        setActiveTab("restaurant");
-        setHasRedirectedToSettings(true);
-      }
+    const onboarded = localStorage.getItem("zen_onboarded");
+    if (!onboarded) {
+      setActiveTab("restaurant");
+      localStorage.setItem("zen_onboarded", "1");
     }
-  }, [isLoadingProfile, restaurantProfile, hasRedirectedToSettings]);
+  }, []);
 
   // Restore auth from local storage or backend session on refresh
   useEffect(() => {
