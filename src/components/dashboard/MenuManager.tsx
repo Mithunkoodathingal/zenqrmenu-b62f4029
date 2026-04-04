@@ -42,7 +42,7 @@ const createEmptyItemForm = (defaultCategory?: number): MenuItemFormState => ({
   imageUrl: "",
 });
 
-const MenuManager = () => {
+const MenuManager = ({ onNavigateToRestaurant }: { onNavigateToRestaurant?: () => void }) => {
   const { data: categories = [], isLoading: catsLoading } = useCategories();
   const { data: items = [], isLoading: itemsLoading } = useMenuItems();
   const { addCategory, removeCategory, addItem, editItem, removeItem } = useMenuMutations();
