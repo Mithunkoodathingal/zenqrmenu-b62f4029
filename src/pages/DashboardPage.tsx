@@ -227,37 +227,46 @@ const DashboardPage = () => {
 
       {/* Main */}
       <main className="flex-1 lg:ml-64 lg:p-8 p-4 pt-28 lg:pt-8 overflow-auto">
-        {activeTab === "menu" && <MenuManager onNavigateToRestaurant={() => setActiveTab("restaurant")} />}
+        {/* Onboarding wizard for new users */}
+        {onboardingStep > 0 ? (
+          <OnboardingWizard
+            currentStep={onboardingStep as 1 | 2}
+            onGoToRestaurant={() => setActiveTab("restaurant")}
+          />
+        ) : (
+          <>
+            {activeTab === "menu" && <MenuManager onNavigateToRestaurant={() => setActiveTab("restaurant")} />}
 
-        {activeTab === "orders" && <OrdersManager onPendingCountChange={setPendingOrderCount} />}
+            {activeTab === "orders" && <OrdersManager onPendingCountChange={setPendingOrderCount} />}
 
-        {activeTab === "qr" && <QRManager />}
+            {activeTab === "qr" && <QRManager />}
 
-        {activeTab === "restaurant" && <RestaurantSettings />}
+            {activeTab === "restaurant" && <RestaurantSettings />}
 
-        {/* Analytics */}
-        {activeTab === "analytics" && (
-          <div>
-            <h1 className="text-2xl font-bold font-heading mb-6">Analytics</h1>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-              {[
-                { label: "Total Scans", value: "1,247", change: "+12%" },
-                { label: "Menu Views", value: "3,891", change: "+8%" },
-                { label: "Active Tables", value: "—", change: "" },
-                { label: "Menu Items", value: "—", change: "" },
-              ].map((stat) => (
-                <Card key={stat.label} className="p-5 shadow-card">
-                  <p className="text-sm text-muted-foreground">{stat.label}</p>
-                  <p className="text-2xl font-bold mt-1">{stat.value}</p>
-                  {stat.change && <p className="text-xs text-accent-foreground mt-1">{stat.change} this week</p>}
+            {activeTab === "analytics" && (
+              <div>
+                <h1 className="text-2xl font-bold font-heading mb-6">Analytics</h1>
+                <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                  {[
+                    { label: "Total Scans", value: "1,247", change: "+12%" },
+                    { label: "Menu Views", value: "3,891", change: "+8%" },
+                    { label: "Active Tables", value: "—", change: "" },
+                    { label: "Menu Items", value: "—", change: "" },
+                  ].map((stat) => (
+                    <Card key={stat.label} className="p-5 shadow-card">
+                      <p className="text-sm text-muted-foreground">{stat.label}</p>
+                      <p className="text-2xl font-bold mt-1">{stat.value}</p>
+                      {stat.change && <p className="text-xs text-accent-foreground mt-1">{stat.change} this week</p>}
+                    </Card>
+                  ))}
+                </div>
+                <Card className="p-6 shadow-card">
+                  <h3 className="font-semibold mb-4">Top Viewed Items</h3>
+                  <p className="text-sm text-muted-foreground text-center py-4">Analytics data will appear here once connected.</p>
                 </Card>
-              ))}
-            </div>
-            <Card className="p-6 shadow-card">
-              <h3 className="font-semibold mb-4">Top Viewed Items</h3>
-              <p className="text-sm text-muted-foreground text-center py-4">Analytics data will appear here once connected.</p>
-            </Card>
-          </div>
+              </div>
+            )}
+          </>
         )}
       </main>
     </div>
