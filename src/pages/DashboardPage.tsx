@@ -45,12 +45,12 @@ const DashboardPage = () => {
   const [pendingOrderCount, setPendingOrderCount] = useState(0);
   const accountMenuRef = useRef<HTMLDivElement>(null);
   const { data: restaurantProfile, isLoading: isLoadingProfile } = useRestaurantProfile();
-  // Redirect users without a restaurant name to Restaurant Settings
-  useEffect(() => {
-    if (!isLoadingProfile && restaurantProfile && !restaurantProfile.name) {
-      setActiveTab("restaurant");
-    }
-  }, [isLoadingProfile, restaurantProfile]);
+  const { data: subscription, isLoading: isLoadingSubscription } = useSubscription();
+
+  // Determine onboarding step
+  const needsPlanSelection = !isLoadingSubscription && (!subscription?.is_active || !subscription?.plan || subscription.plan === "free");
+  const needsRestaurantSetup = !isLoadingProfile && restaurantProfile && !restaurantProfile.name;
+  const onboardingStep: 0 | 1 | 2 = needsPlanSelection ? 1 : needsRestaurantSetup ? 2 : 0;
 
   // Restore auth from local storage or backend session on refresh
   useEffect(() => {
