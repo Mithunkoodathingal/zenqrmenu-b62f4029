@@ -21,6 +21,8 @@ import { useCategories, useMenuItems, useMenuMutations } from "@/hooks/useMenuDa
 import { resolveMenuImageUrl, type ApiMenuItem, type MenuItemInput } from "@/lib/menuApi";
 import { useToast } from "@/hooks/use-toast";
 import { isUnlimitedLimit, useCanAddMenuItem, useSubscription } from "@/hooks/useSubscription";
+import { useRestaurantProfile } from "@/hooks/useRestaurantData";
+import { Settings } from "lucide-react";
 
 type MenuItemFormState = {
   name: string;
