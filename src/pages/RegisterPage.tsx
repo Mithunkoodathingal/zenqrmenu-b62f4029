@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { QrCode, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRegister } from "@/lib/api";
+import GoogleSignInButton from "@/components/GoogleSignInButton";
 
 const RegisterPage = () => {
   const [form, setForm] = useState({ username: "", email: "", password1: "", password2: "" });
