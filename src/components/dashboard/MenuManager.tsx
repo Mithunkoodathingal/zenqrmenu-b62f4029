@@ -21,6 +21,8 @@ import { useCategories, useMenuItems, useMenuMutations } from "@/hooks/useMenuDa
 import { resolveMenuImageUrl, type ApiMenuItem, type MenuItemInput } from "@/lib/menuApi";
 import { useToast } from "@/hooks/use-toast";
 import { isUnlimitedLimit, useCanAddMenuItem, useSubscription } from "@/hooks/useSubscription";
+import { useRestaurantProfile } from "@/hooks/useRestaurantData";
+import { Settings } from "lucide-react";
 
 type MenuItemFormState = {
   name: string;
@@ -40,7 +42,8 @@ const createEmptyItemForm = (defaultCategory?: number): MenuItemFormState => ({
   imageUrl: "",
 });
 
-const MenuManager = () => {
+const MenuManager = ({ onNavigateToRestaurant }: { onNavigateToRestaurant?: () => void }) => {
+  const { data: restaurant, isLoading: restaurantLoading } = useRestaurantProfile();
   const { data: categories = [], isLoading: catsLoading } = useCategories();
   const { data: items = [], isLoading: itemsLoading } = useMenuItems();
   const { addCategory, removeCategory, addItem, editItem, removeItem } = useMenuMutations();
@@ -191,11 +194,30 @@ const MenuManager = () => {
     );
   };
 
-  if (catsLoading || itemsLoading) {
+  if (restaurantLoading || catsLoading || itemsLoading) {
     return (
       <div className="flex items-center justify-center py-20">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
         <span className="ml-3 text-muted-foreground">Loading menu...</span>
+      </div>
+    );
+  }
+
+  if (!restaurant || (typeof restaurant === "object" && !("id" in restaurant))) {
+    return (
+      <div className="flex flex-col items-center justify-center py-20 text-center">
+        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 mb-4">
+          <Settings className="h-8 w-8 text-primary" />
+        </div>
+        <h2 className="text-xl font-bold font-heading mb-2">No Restaurant Found</h2>
+        <p className="text-muted-foreground mb-6 max-w-md">
+          You need to create your restaurant profile first before managing your menu. Head over to the Restaurant tab to get started.
+        </p>
+        {onNavigateToRestaurant && (
+          <Button variant="hero" onClick={onNavigateToRestaurant}>
+            <Settings className="mr-2 h-4 w-4" /> Go to Restaurant Settings
+          </Button>
+        )}
       </div>
     );
   }
