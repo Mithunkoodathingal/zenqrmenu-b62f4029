@@ -51,7 +51,11 @@ export function getStoredSubscriptionStatus(): SubscriptionStatus | undefined {
 }
 
 export function isUnlimitedLimit(limit: number) {
-  return limit === 0 || !Number.isFinite(limit) || limit >= UNLIMITED_LIMIT;
+  return !Number.isFinite(limit) || limit >= UNLIMITED_LIMIT;
+}
+
+export function isEffectivelyUnlimited(limit: number) {
+  return limit === 0 || isUnlimitedLimit(limit);
 }
 
 export function useSubscription() {
