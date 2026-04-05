@@ -60,7 +60,7 @@ const MenuManager = ({ onNavigateToRestaurant }: { onNavigateToRestaurant?: () =
   const [newItem, setNewItem] = useState<MenuItemFormState>(createEmptyItemForm());
   const [editingItem, setEditingItem] = useState<number | null>(null);
   const [editForm, setEditForm] = useState<MenuItemFormState>(createEmptyItemForm());
-  const [expandedDesc, setExpandedDesc] = useState<Set<number>>(new Set());
+  
 
   useEffect(() => {
     if (!hasInitializedExpanded && categories.length > 0) {
@@ -227,7 +227,6 @@ const MenuManager = ({ onNavigateToRestaurant }: { onNavigateToRestaurant?: () =
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold font-heading">Manage Menu</h1>
-          <p className="text-sm text-muted-foreground">Categories are expanded by default so item controls stay visible.</p>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" size="sm" onClick={() => { setShowAddItem(false); setShowAddCategory((prev) => !prev); }}>
