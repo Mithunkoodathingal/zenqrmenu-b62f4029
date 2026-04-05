@@ -81,7 +81,10 @@ const LandingPage = () => {
           setPlans(
             data.map((p) => {
               const np = normalizePlan(p);
-              const features = typeof np.features === "string" ? np.features.split(",").map((f: string) => f.trim()) : np.features;
+              const features = typeof np.features === "string" ? np.features.split(",").map((f: string) => f.trim()) : [...np.features];
+              if (np.table_limit && !features.some(f => /table|qr/i.test(f))) {
+                features.push(`Up to ${np.table_limit} QR codes`);
+              }
               return {
                 name: np.name,
                 price: np.price > 0 ? `₹${np.price}` : np.name === "Enterprise" ? "Custom" : "₹0",
