@@ -87,10 +87,14 @@ const QRManager = () => {
   const createTableMutation = useCreateTable();
   const deleteTableMutation = useDeleteTable();
 
-  const tables = fetchedTables ?? [];
+  const allTables = fetchedTables ?? [];
   const { data: subscription } = useSubscription();
-  const { allowed: canAdd, limit: tableLimit, reason: tableGateReason } = useCanAddTable(tables.length);
-  const showTableUsage = !!subscription?.is_active && !isUnlimitedLimit(tableLimit);
+  const tableLimit = subscription?.table_limit ?? 0;
+  const hasLimit = !!subscription?.is_active && !isUnlimitedLimit(tableLimit) && tableLimit > 0;
+  // Only show tables up to the current plan's limit
+  const tables = hasLimit ? allTables.slice(0, tableLimit) : allTables;
+  const { allowed: canAdd, limit: canAddLimit, reason: tableGateReason } = useCanAddTable(tables.length);
+  const showTableUsage = hasLimit;
 
   const restaurantId = profile?.slug || profile?.id?.toString() || "";
   const restaurantName = profile?.name || "Restaurant";
@@ -110,13 +114,13 @@ const QRManager = () => {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold font-heading">Generate QR Codes</h1>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-6">
+        <h1 className="text-xl sm:text-2xl font-bold font-heading">Generate QR Codes</h1>
         <div className="flex gap-2">
           {restaurantId && firstTableId && (
             <Link to={`/menu/${firstTableId}`} target="_blank">
               <Button variant="outline" size="sm">
-                <ExternalLink className="h-4 w-4 mr-1" /> Preview Menu
+                <ExternalLink className="h-4 w-4 mr-1" /> Preview
               </Button>
             </Link>
           )}
@@ -126,15 +130,15 @@ const QRManager = () => {
             disabled={createTableMutation.isPending}
             onClick={() => {
               if (!canAdd) {
-                setLimitMessage(tableGateReason || `You've reached your limit of ${isUnlimitedLimit(tableLimit) ? tables.length : tableLimit} tables on your current plan.`);
+                setLimitMessage(tableGateReason || `You've reached your limit of ${isUnlimitedLimit(canAddLimit) ? tables.length : canAddLimit} tables on your current plan.`);
                 setShowLimitDialog(true);
                 return;
               }
-              const maxNum = tables.reduce((max, t) => Math.max(max, Number(t.table_number) || 0), 0);
+              const maxNum = allTables.reduce((max, t) => Math.max(max, Number(t.table_number) || 0), 0);
               createTableMutation.mutate(maxNum + 1, {
                 onError: (error: any) => {
                   const msg = String(error?.message || "");
-                  const displayLimit = isUnlimitedLimit(tableLimit) ? tables.length : tableLimit;
+                  const displayLimit = isUnlimitedLimit(canAddLimit) ? tables.length : canAddLimit;
                   setLimitMessage(msg || `You've reached your limit of ${displayLimit} tables. Upgrade to add more.`);
                   setShowLimitDialog(true);
                 },
@@ -146,7 +150,7 @@ const QRManager = () => {
             ) : (
               <Plus className="h-4 w-4 mr-1" />
             )}
-            Add Table {showTableUsage ? `(${tables.length}/${tableLimit})` : ""}
+            Add Table {showTableUsage ? `(${tables.length}/${canAddLimit})` : ""}
           </Button>
         </div>
       </div>
@@ -185,9 +189,6 @@ const QRManager = () => {
         </div>
       </div>
 
-      <p className="text-muted-foreground mb-6">
-        Each table gets a unique QR code linking to your digital menu. Print and place them on your tables.
-      </p>
 
       {tablesLoading && !tablesError && (
         <div className="flex items-center justify-center py-12">
@@ -206,10 +207,10 @@ const QRManager = () => {
         </Card>
       )}
 
-      <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
         {tables?.map((table) => (
-          <Card key={table.id} className={"p-6 text-center transition-all " + getCardStyle(qrStyle)}>
-            <div className={"mx-auto h-36 w-36 flex items-center justify-center mb-4 overflow-hidden " + getQRWrapper(qrStyle)}>
+          <Card key={table.id} className={"p-4 sm:p-6 text-center transition-all " + getCardStyle(qrStyle)}>
+            <div className={"mx-auto h-28 w-28 sm:h-36 sm:w-36 flex items-center justify-center mb-3 sm:mb-4 overflow-hidden " + getQRWrapper(qrStyle)}>
               {restaurantId ? (
                 <StyledQRCode
                   value={getMenuUrl(table.id)}

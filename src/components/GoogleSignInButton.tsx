@@ -78,10 +78,11 @@ export default function GoogleSignInButton() {
 
       const btnEl = document.getElementById("google-signin-btn");
       if (btnEl) {
+        const btnWidth = Math.min(btnEl.offsetWidth || 320, 400);
         window.google?.accounts.id.renderButton(btnEl, {
           theme: "outline",
           size: "large",
-          width: "400",
+          width: String(btnWidth),
           text: "continue_with",
           shape: "rectangular",
           logo_alignment: "center",
@@ -105,8 +106,8 @@ export default function GoogleSignInButton() {
   }
 
   return (
-    <div className="w-full flex justify-center">
-      <div id="google-signin-btn" />
+    <div className="w-full flex justify-center px-2">
+      <div id="google-signin-btn" className="w-full max-w-[400px]" />
     </div>
   );
 }
