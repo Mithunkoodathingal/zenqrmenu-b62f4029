@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Card } from "@/components/ui/card";
+import AnalyticsDashboard from "@/components/dashboard/AnalyticsDashboard";
 import {
   QrCode, Utensils, Settings, BarChart3, LogOut,
   ClipboardList, ChevronUp, Sparkles, Crown,
@@ -274,29 +274,7 @@ const DashboardPage = () => {
 
             {activeTab === "restaurant" && <RestaurantSettings />}
 
-            {activeTab === "analytics" && (
-              <div>
-                <h1 className="text-2xl font-bold font-heading mb-6">Analytics</h1>
-                <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-                  {[
-                    { label: "Total Scans", value: "1,247", change: "+12%" },
-                    { label: "Menu Views", value: "3,891", change: "+8%" },
-                    { label: "Active Tables", value: "—", change: "" },
-                    { label: "Menu Items", value: "—", change: "" },
-                  ].map((stat) => (
-                    <Card key={stat.label} className="p-5 shadow-card">
-                      <p className="text-sm text-muted-foreground">{stat.label}</p>
-                      <p className="text-2xl font-bold mt-1">{stat.value}</p>
-                      {stat.change && <p className="text-xs text-accent-foreground mt-1">{stat.change} this week</p>}
-                    </Card>
-                  ))}
-                </div>
-                <Card className="p-6 shadow-card">
-                  <h3 className="font-semibold mb-4">Top Viewed Items</h3>
-                  <p className="text-sm text-muted-foreground text-center py-4">Analytics data will appear here once connected.</p>
-                </Card>
-              </div>
-            )}
+            {activeTab === "analytics" && <AnalyticsDashboard />}
           </>
         )}
       </main>
