@@ -87,10 +87,14 @@ const QRManager = () => {
   const createTableMutation = useCreateTable();
   const deleteTableMutation = useDeleteTable();
 
-  const tables = fetchedTables ?? [];
+  const allTables = fetchedTables ?? [];
   const { data: subscription } = useSubscription();
-  const { allowed: canAdd, limit: tableLimit, reason: tableGateReason } = useCanAddTable(tables.length);
-  const showTableUsage = !!subscription?.is_active && !isUnlimitedLimit(tableLimit);
+  const tableLimit = subscription?.table_limit ?? 0;
+  const hasLimit = !!subscription?.is_active && !isUnlimitedLimit(tableLimit) && tableLimit > 0;
+  // Only show tables up to the current plan's limit
+  const tables = hasLimit ? allTables.slice(0, tableLimit) : allTables;
+  const { allowed: canAdd, limit: canAddLimit, reason: tableGateReason } = useCanAddTable(tables.length);
+  const showTableUsage = hasLimit;
 
   const restaurantId = profile?.slug || profile?.id?.toString() || "";
   const restaurantName = profile?.name || "Restaurant";
@@ -126,15 +130,15 @@ const QRManager = () => {
             disabled={createTableMutation.isPending}
             onClick={() => {
               if (!canAdd) {
-                setLimitMessage(tableGateReason || `You've reached your limit of ${isUnlimitedLimit(tableLimit) ? tables.length : tableLimit} tables on your current plan.`);
+                setLimitMessage(tableGateReason || `You've reached your limit of ${isUnlimitedLimit(canAddLimit) ? tables.length : canAddLimit} tables on your current plan.`);
                 setShowLimitDialog(true);
                 return;
               }
-              const maxNum = tables.reduce((max, t) => Math.max(max, Number(t.table_number) || 0), 0);
+              const maxNum = allTables.reduce((max, t) => Math.max(max, Number(t.table_number) || 0), 0);
               createTableMutation.mutate(maxNum + 1, {
                 onError: (error: any) => {
                   const msg = String(error?.message || "");
-                  const displayLimit = isUnlimitedLimit(tableLimit) ? tables.length : tableLimit;
+                  const displayLimit = isUnlimitedLimit(canAddLimit) ? tables.length : canAddLimit;
                   setLimitMessage(msg || `You've reached your limit of ${displayLimit} tables. Upgrade to add more.`);
                   setShowLimitDialog(true);
                 },
@@ -146,7 +150,7 @@ const QRManager = () => {
             ) : (
               <Plus className="h-4 w-4 mr-1" />
             )}
-            Add Table {showTableUsage ? `(${tables.length}/${tableLimit})` : ""}
+            Add Table {showTableUsage ? `(${tables.length}/${canAddLimit})` : ""}
           </Button>
         </div>
       </div>

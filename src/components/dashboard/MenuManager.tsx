@@ -390,49 +390,38 @@ const MenuManager = ({ onNavigateToRestaurant }: { onNavigateToRestaurant?: () =
                       }
 
                       return (
-                        <div key={item.id} className={`flex items-center justify-between border-b p-4 transition-colors hover:bg-muted/30 last:border-b-0 ${isHidden ? "opacity-50" : ""}`}>
-                          <div className="flex min-w-0 flex-1 items-center gap-3">
+                        <div key={item.id} className={`flex items-center justify-between border-b p-3 sm:p-4 transition-colors hover:bg-muted/30 last:border-b-0 ${isHidden ? "opacity-50" : ""}`}>
+                          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
                             {imageSrc ? (
-                              <img src={imageSrc} alt={`${item.name} thumbnail`} className="h-10 w-10 shrink-0 rounded-lg border object-cover" loading="lazy" />
+                              <img src={imageSrc} alt={`${item.name} thumbnail`} className="h-9 w-9 sm:h-10 sm:w-10 shrink-0 rounded-lg border object-cover" loading="lazy" />
                             ) : (
-                              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent">
+                              <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg bg-accent">
                                 <ImageIcon className="h-4 w-4 text-accent-foreground" />
                               </div>
                             )}
-                            <div className="min-w-0">
+                            <div className="min-w-0 flex-1">
                               <div className="flex items-center gap-2">
-                                <p className="text-sm font-medium">{item.name}</p>
-                                {isHidden && <span className="rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">Hidden</span>}
+                                <p className="text-sm font-medium truncate">{item.name}</p>
+                                {isHidden && <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground shrink-0">Hidden</span>}
                               </div>
-                              <p className="text-xs text-muted-foreground">
-                                {descTruncated && !descExpanded ? (
-                                  <>
-                                    {item.description.slice(0, 60)}...{" "}
-                                    <button className="text-primary hover:underline" onClick={() => setExpandedDesc((prev) => new Set(prev).add(item.id))}>Read more</button>
-                                  </>
-                                ) : item.description}
-                                {descTruncated && descExpanded && (
-                                  <button className="ml-1 text-primary hover:underline" onClick={() => setExpandedDesc((prev) => { const next = new Set(prev); next.delete(item.id); return next; })}>Show less</button>
-                                )}
-                              </p>
                             </div>
                           </div>
-                          <div className="flex shrink-0 items-center gap-3">
-                            <span className="text-sm font-semibold">₹{item.price}</span>
+                          <div className="flex shrink-0 items-center gap-1 sm:gap-2 ml-2">
+                            <span className="text-sm font-semibold whitespace-nowrap">₹{item.price}</span>
                             <Button
                               variant="ghost"
                               size="icon"
-                              className={`h-8 w-8 ${isHidden ? "text-muted-foreground" : "text-primary"}`}
+                              className={`h-7 w-7 sm:h-8 sm:w-8 ${isHidden ? "text-muted-foreground" : "text-primary"}`}
                               onClick={() => handleTogglePause(item)}
                               disabled={editItem.isPending}
                               title={isHidden ? "Item hidden — click to show" : "Item visible — click to hide"}
                             >
                               {isHidden ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                             </Button>
-                            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => startEdit(item)}>
+                            <Button variant="ghost" size="icon" className="h-7 w-7 sm:h-8 sm:w-8" onClick={() => startEdit(item)}>
                               <Edit className="h-3.5 w-3.5" />
                             </Button>
-                            <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => removeItem.mutate(item.id)}>
+                            <Button variant="ghost" size="icon" className="h-7 w-7 sm:h-8 sm:w-8 text-destructive" onClick={() => removeItem.mutate(item.id)}>
                               <Trash2 className="h-3.5 w-3.5" />
                             </Button>
                           </div>
