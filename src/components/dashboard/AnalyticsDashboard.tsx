@@ -3,8 +3,7 @@ import { Card } from "@/components/ui/card";
 import { useQuery } from "@tanstack/react-query";
 import { fetchOrders, type Order } from "@/lib/orderApi";
 import { useMenuItems, useCategories } from "@/hooks/useMenuData";
-import { useSubscription } from "@/hooks/useSubscription";
-import { fetchTables } from "@/lib/menuApi";
+import { useTables } from "@/hooks/useRestaurantData";
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, LineChart, Line, CartesianGrid,
@@ -23,12 +22,7 @@ const AnalyticsDashboard = () => {
 
   const { data: menuItems = [] } = useMenuItems();
   const { data: categories = [] } = useCategories();
-  const { data: tables = [] } = useQuery({
-    queryKey: ["tables"],
-    queryFn: fetchTables,
-    retry: 1,
-  });
-  const { data: subscription } = useSubscription();
+  const { data: tables = [] } = useTables();
 
   const stats = useMemo(() => {
     const totalOrders = orders.length;
