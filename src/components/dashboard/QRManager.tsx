@@ -189,9 +189,6 @@ const QRManager = () => {
         </div>
       </div>
 
-      <p className="text-muted-foreground mb-6">
-        Each table gets a unique QR code linking to your digital menu. Print and place them on your tables.
-      </p>
 
       {tablesLoading && !tablesError && (
         <div className="flex items-center justify-center py-12">
@@ -212,8 +209,8 @@ const QRManager = () => {
 
       <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
         {tables?.map((table) => (
-          <Card key={table.id} className={"p-6 text-center transition-all " + getCardStyle(qrStyle)}>
-            <div className={"mx-auto h-36 w-36 flex items-center justify-center mb-4 overflow-hidden " + getQRWrapper(qrStyle)}>
+          <Card key={table.id} className={"p-4 sm:p-6 text-center transition-all " + getCardStyle(qrStyle)}>
+            <div className={"mx-auto h-28 w-28 sm:h-36 sm:w-36 flex items-center justify-center mb-3 sm:mb-4 overflow-hidden " + getQRWrapper(qrStyle)}>
               {restaurantId ? (
                 <StyledQRCode
                   value={getMenuUrl(table.id)}
