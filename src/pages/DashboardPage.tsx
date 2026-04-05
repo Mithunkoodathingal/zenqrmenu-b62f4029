@@ -216,19 +216,41 @@ const DashboardPage = () => {
             <span className="text-lg font-bold font-heading text-gradient">zen menu</span>
           </Link>
         </div>
-        <div className="flex border-t overflow-x-auto">
-          {sidebarItems.map((item) => (
-            <button
-              key={item.key}
-              onClick={() => setActiveTab(item.key)}
-              className={`flex-1 flex items-center justify-center gap-1.5 px-2 py-2.5 text-xs font-medium transition-colors whitespace-nowrap ${
-                activeTab === item.key ? "text-primary border-b-2 border-primary" : "text-muted-foreground"
-              }`}
-            >
-              <item.icon className="h-3.5 w-3.5" />
-              {item.label}
-            </button>
-          ))}
+        <div className="flex items-center border-t">
+          <button
+            onClick={() => {
+              const idx = sidebarItems.findIndex(i => i.key === activeTab);
+              if (idx > 0) setActiveTab(sidebarItems[idx - 1].key);
+            }}
+            className="shrink-0 px-2 py-2.5 text-muted-foreground hover:text-primary transition-colors disabled:opacity-30"
+            disabled={activeTab === sidebarItems[0].key}
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+          <div className="flex-1 flex justify-center">
+            {sidebarItems.map((item) => (
+              <button
+                key={item.key}
+                onClick={() => setActiveTab(item.key)}
+                className={`flex items-center justify-center gap-1 px-3 py-2.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                  activeTab === item.key ? "text-primary border-b-2 border-primary" : "text-muted-foreground"
+                }`}
+              >
+                <item.icon className="h-3.5 w-3.5" />
+                <span className="hidden xs:inline">{item.label}</span>
+              </button>
+            ))}
+          </div>
+          <button
+            onClick={() => {
+              const idx = sidebarItems.findIndex(i => i.key === activeTab);
+              if (idx < sidebarItems.length - 1) setActiveTab(sidebarItems[idx + 1].key);
+            }}
+            className="shrink-0 px-2 py-2.5 text-muted-foreground hover:text-primary transition-colors disabled:opacity-30"
+            disabled={activeTab === sidebarItems[sidebarItems.length - 1].key}
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
         </div>
       </div>
 
