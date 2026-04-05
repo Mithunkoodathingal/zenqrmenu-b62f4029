@@ -210,7 +210,7 @@ const QRManager = () => {
         </Card>
       )}
 
-      <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
         {tables?.map((table) => (
           <Card key={table.id} className={"p-6 text-center transition-all " + getCardStyle(qrStyle)}>
             <div className={"mx-auto h-36 w-36 flex items-center justify-center mb-4 overflow-hidden " + getQRWrapper(qrStyle)}>
