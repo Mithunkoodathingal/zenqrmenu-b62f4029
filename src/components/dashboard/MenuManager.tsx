@@ -399,6 +399,9 @@ const MenuManager = ({ onNavigateToRestaurant }: { onNavigateToRestaurant?: () =
                                 <p className="text-sm font-medium truncate">{item.name}</p>
                                 {isHidden && <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground shrink-0">Hidden</span>}
                               </div>
+                              {item.description && (
+                                <p className="hidden sm:block text-xs text-muted-foreground truncate">{item.description}</p>
+                              )}
                             </div>
                           </div>
                           <div className="flex shrink-0 items-center gap-1 sm:gap-2 ml-2">
