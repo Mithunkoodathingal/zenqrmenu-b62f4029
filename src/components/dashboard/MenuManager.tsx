@@ -334,8 +334,6 @@ const MenuManager = ({ onNavigateToRestaurant }: { onNavigateToRestaurant?: () =
                   ) : (
                     catItems.map((item) => {
                       const isEditing = editingItem === item.id;
-                      const descExpanded = expandedDesc.has(item.id);
-                      const descTruncated = item.description && item.description.length > 60;
                       const imageSrc = resolveMenuImageUrl(item.image);
                       const isHidden = isItemHidden(item);
 
