@@ -30,6 +30,8 @@ type RawApiMenuItem = {
   available?: boolean;
   is_paused?: boolean;
   image?: string | null;
+  is_veg?: boolean;
+  veg?: boolean;
 };
 
 export type MenuItemInput = Omit<ApiMenuItem, "id" | "image" | "is_available"> & {
@@ -53,6 +55,7 @@ function normalizeMenuItem(item: RawApiMenuItem): ApiMenuItem {
     category: typeof item.category === "object" ? Number(item.category?.id) : Number(item.category),
     is_available: normalizeAvailability(item),
     image: item.image ?? null,
+    is_veg: item.is_veg ?? item.veg ?? true,
   };
 }
 

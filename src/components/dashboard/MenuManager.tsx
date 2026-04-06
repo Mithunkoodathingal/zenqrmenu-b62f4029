@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
   Plus,
   Trash2,
@@ -20,7 +22,7 @@ import {
 import { useCategories, useMenuItems, useMenuMutations } from "@/hooks/useMenuData";
 import { resolveMenuImageUrl, type ApiMenuItem, type MenuItemInput } from "@/lib/menuApi";
 import { useToast } from "@/hooks/use-toast";
-import { isUnlimitedLimit, useCanAddMenuItem, useSubscription } from "@/hooks/useSubscription";
+import { hasActivePaidSubscription, isUnlimitedLimit, useCanAddMenuItem, useSubscription } from "@/hooks/useSubscription";
 import { useRestaurantProfile } from "@/hooks/useRestaurantData";
 import { Settings } from "lucide-react";
 
@@ -41,10 +43,11 @@ const createEmptyItemForm = (defaultCategory?: number): MenuItemFormState => ({
   category: defaultCategory ?? "",
   imageFile: null,
   imageUrl: "",
-  is_veg: undefined,
+  is_veg: true,
 });
 
 const MenuManager = ({ onNavigateToRestaurant }: { onNavigateToRestaurant?: () => void }) => {
+  const navigate = useNavigate();
   const { data: restaurant, isLoading: restaurantLoading } = useRestaurantProfile();
   const { data: categories = [], isLoading: catsLoading } = useCategories();
   const { data: items = [], isLoading: itemsLoading } = useMenuItems();
@@ -52,7 +55,7 @@ const MenuManager = ({ onNavigateToRestaurant }: { onNavigateToRestaurant?: () =
   const { toast } = useToast();
   const { data: subscription } = useSubscription();
   const { allowed: canAddItem, limit: itemLimit, reason: itemGateReason } = useCanAddMenuItem(items.length);
-  const showItemUsage = !!subscription?.is_active && !isUnlimitedLimit(itemLimit);
+  const showItemUsage = hasActivePaidSubscription(subscription) && !isUnlimitedLimit(itemLimit);
 
   const [expandedCats, setExpandedCats] = useState<Set<number>>(new Set());
   const [hasInitializedExpanded, setHasInitializedExpanded] = useState(false);
@@ -62,6 +65,7 @@ const MenuManager = ({ onNavigateToRestaurant }: { onNavigateToRestaurant?: () =
   const [newItem, setNewItem] = useState<MenuItemFormState>(createEmptyItemForm());
   const [editingItem, setEditingItem] = useState<number | null>(null);
   const [editForm, setEditForm] = useState<MenuItemFormState>(createEmptyItemForm());
+  const [showSubscriptionDialog, setShowSubscriptionDialog] = useState(false);
   
 
   useEffect(() => {
@@ -108,8 +112,8 @@ const MenuManager = ({ onNavigateToRestaurant }: { onNavigateToRestaurant?: () =
   };
 
   const handleOpenAddItem = () => {
-    if (!subscription?.is_active || !subscription?.plan || subscription.plan === "free") {
-      toast({ title: "Subscription Required", description: "Please subscribe to a plan before adding menu items.", variant: "destructive" });
+    if (!hasActivePaidSubscription(subscription)) {
+      setShowSubscriptionDialog(true);
       return;
     }
     if (!canAddItem) {
@@ -138,8 +142,8 @@ const MenuManager = ({ onNavigateToRestaurant }: { onNavigateToRestaurant?: () =
       description: newItem.description.trim(),
       category: Number(newItem.category),
       is_paused: false,
+      is_veg: newItem.is_veg ?? true,
       ...(newItem.imageFile ? { image: newItem.imageFile } : {}),
-      ...(newItem.is_veg !== undefined ? { is_veg: newItem.is_veg } : {}),
     };
 
     addItem.mutate(payload, {
@@ -173,7 +177,7 @@ const MenuManager = ({ onNavigateToRestaurant }: { onNavigateToRestaurant?: () =
       category: item.category,
       imageFile: null,
       imageUrl: item.image ?? "",
-      is_veg: item.is_veg,
+      is_veg: item.is_veg ?? true,
     });
   };
 
@@ -188,8 +192,8 @@ const MenuManager = ({ onNavigateToRestaurant }: { onNavigateToRestaurant?: () =
       price: Number(editForm.price),
       description: editForm.description.trim(),
       category: Number(editForm.category),
+      is_veg: editForm.is_veg ?? true,
       ...(editForm.imageFile ? { image: editForm.imageFile } : {}),
-      ...(editForm.is_veg !== undefined ? { is_veg: editForm.is_veg } : {}),
     };
 
     editItem.mutate(
@@ -484,6 +488,32 @@ const MenuManager = ({ onNavigateToRestaurant }: { onNavigateToRestaurant?: () =
           );
         })}
       </div>
+
+      <Dialog open={showSubscriptionDialog} onOpenChange={setShowSubscriptionDialog}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Subscription required</DialogTitle>
+            <DialogDescription>
+              Please subscribe to a plan before adding menu items.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="flex-col gap-2 sm:flex-col">
+            <Button
+              variant="hero"
+              className="w-full"
+              onClick={() => {
+                setShowSubscriptionDialog(false);
+                navigate("/pricing");
+              }}
+            >
+              View plans
+            </Button>
+            <Button variant="outline" className="w-full" onClick={() => setShowSubscriptionDialog(false)}>
+              Maybe later
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
