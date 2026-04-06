@@ -1,4 +1,5 @@
 import { authHeaders } from "./auth";
+import { extractMenuItemType } from "./menuItemType";
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://api.zenqrmenu.com";
 
@@ -85,6 +86,7 @@ function normalizeItem(item: RawMenuItem) {
   const id = toNumber(item.id);
   const name = item.name?.trim();
   const price = toNumber(item.price) ?? 0;
+  const normalizedType = extractMenuItemType(item.description);
 
   const categoryId =
     toNumber(item.category_id) ??
@@ -96,14 +98,14 @@ function normalizeItem(item: RawMenuItem) {
     id,
     name,
     price,
-    description: item.description?.trim() || "",
+    description: normalizedType.description,
     category: categoryId,
     is_available:
       typeof item.is_paused === "boolean"
         ? !item.is_paused
         : item.is_available ?? item.available ?? true,
     image: item.image ?? item.image_url ?? null,
-    is_veg: parseBool(item.is_veg ?? item.veg, true),
+    is_veg: parseBool(item.is_veg ?? item.veg, normalizedType.isVeg),
   };
 }
 

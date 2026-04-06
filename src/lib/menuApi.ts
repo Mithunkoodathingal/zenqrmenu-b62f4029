@@ -1,4 +1,5 @@
 import { authHeaders } from "./auth";
+import { encodeMenuItemDescription, extractMenuItemType } from "./menuItemType";
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://api.zenqrmenu.com";
 
@@ -53,15 +54,17 @@ function normalizeAvailability(item: Pick<RawApiMenuItem, "is_available" | "avai
 }
 
 function normalizeMenuItem(item: RawApiMenuItem): ApiMenuItem {
+  const normalizedType = extractMenuItemType(item.description);
+
   return {
     id: item.id,
     name: item.name,
     price: Number(item.price),
-    description: item.description ?? "",
+    description: normalizedType.description,
     category: typeof item.category === "object" ? Number(item.category?.id) : Number(item.category),
     is_available: normalizeAvailability(item),
     image: item.image ?? null,
-    is_veg: parseBool(item.is_veg ?? item.veg, true),
+    is_veg: parseBool(item.is_veg ?? item.veg, normalizedType.isVeg),
   };
 }
 
@@ -94,6 +97,10 @@ async function getErrorMessage(res: Response, fallback: string): Promise<string>
 
 function buildMenuItemBody(data: Partial<MenuItemInput>) {
   const normalizedData: Partial<MenuItemInput> = { ...data };
+
+  if (typeof normalizedData.description === "string") {
+    normalizedData.description = encodeMenuItemDescription(normalizedData.description, normalizedData.is_veg);
+  }
 
   if (typeof normalizedData.is_paused === "boolean" && typeof normalizedData.is_available !== "boolean") {
     normalizedData.is_available = !normalizedData.is_paused;
