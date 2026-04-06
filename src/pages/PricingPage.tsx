@@ -67,6 +67,16 @@ const fallbackPlans: Plan[] = [
 
 const normalizePlanName = (value?: string | null) => value?.trim().toLowerCase() ?? "";
 
+const PLAN_RANK: Record<string, number> = {
+  free: 0,
+  basic: 1,
+  pro: 1,
+  standard: 2,
+  enterprise: 3,
+};
+
+const getPlanRank = (name: string) => PLAN_RANK[normalizePlanName(name)] ?? 0;
+
 const PLAN_ALIASES: Record<string, string[]> = {
   free: ["free"],
   basic: ["basic", "pro"],
@@ -105,6 +115,14 @@ const PricingPage = () => {
   const normalizedPlans = useMemo(() => plans.map(normalizePlan), [plans]);
 
   const handleSubscribe = async (plan: Plan) => {
+    const cardRank = getPlanRank(plan.name);
+    const currentRank = activePlan ? (PLAN_RANK[activePlan] ?? 0) : -1;
+
+    if (activePlan && cardRank <= currentRank && !isCurrentPlanCheck(plan.name)) {
+      toast({ title: "Cannot Downgrade", description: "You cannot switch to a lower plan. Contact support if needed.", variant: "destructive" });
+      return;
+    }
+
     if (plan.name === "Free") {
       navigate("/register");
       return;
