@@ -148,11 +148,11 @@ const ContactPage = () => {
   };
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen overflow-x-hidden">
       <Navbar />
 
       {/* Hero */}
-      <section className="gradient-hero">
+      <section className="gradient-hero overflow-hidden">
         <div className="container py-16 lg:py-24 text-center">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
