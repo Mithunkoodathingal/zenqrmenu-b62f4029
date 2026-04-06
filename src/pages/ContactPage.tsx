@@ -212,8 +212,8 @@ const ContactPage = () => {
       </section>
 
       {/* Contact Form + Demo CTA */}
-      <section id="contact-form" className="py-16 lg:py-20 bg-muted/50">
-        <div className="container">
+      <section id="contact-form" className="py-16 lg:py-20 bg-muted/50 overflow-hidden">
+        <div className="container px-4">
           <div className="grid lg:grid-cols-2 gap-12 items-start">
             {/* Form */}
             <motion.div
@@ -328,8 +328,8 @@ const ContactPage = () => {
       </section>
 
       {/* Testimonials */}
-      <section className="py-16 lg:py-20">
-        <div className="container">
+      <section className="py-16 lg:py-20 overflow-hidden">
+        <div className="container px-4">
           <motion.div
             initial="hidden"
             whileInView="visible"
@@ -374,8 +374,8 @@ const ContactPage = () => {
       </section>
 
       {/* FAQ */}
-      <section className="py-16 lg:py-20 bg-muted/50">
-        <div className="container max-w-3xl">
+      <section className="py-16 lg:py-20 bg-muted/50 overflow-hidden">
+        <div className="container max-w-3xl px-4">
           <motion.div
             initial="hidden"
             whileInView="visible"
@@ -412,8 +412,8 @@ const ContactPage = () => {
       </section>
 
       {/* Map */}
-      <section className="py-16 lg:py-20">
-        <div className="container">
+      <section className="py-16 lg:py-20 overflow-hidden">
+        <div className="container px-4">
           <motion.div
             initial="hidden"
             whileInView="visible"
