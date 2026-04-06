@@ -110,6 +110,17 @@ export async function fetchOrders(restaurantId?: number): Promise<Order[]> {
   return Array.isArray(data) ? data.map(normalizeOrder) : [];
 }
 
+// ─── Dashboard: Delete order (auth required) ───
+
+export async function deleteOrder(orderId: number): Promise<void> {
+  const res = await fetch(`${BASE_URL}/menu/api/orders/${orderId}/`, {
+    method: "DELETE",
+    headers: { Accept: "application/json", ...authHeaders() },
+    credentials: "include",
+  });
+  if (!res.ok) throw new Error("Failed to delete order");
+}
+
 // ─── Dashboard: Update order status (auth required) ───
 
 export async function updateOrderStatus(
@@ -129,3 +140,4 @@ export async function updateOrderStatus(
   if (!res.ok) throw new Error("Failed to update order status");
   return res.json();
 }
+
