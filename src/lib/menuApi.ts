@@ -110,13 +110,31 @@ async function getErrorMessage(res: Response, fallback: string): Promise<string>
 }
 
 function buildMenuItemBody(data: Partial<MenuItemInput>) {
-  const normalizedData: Partial<MenuItemInput> = { ...data };
+  const normalizedData: Record<string, unknown> = { ...data };
+  const isVeg = typeof data.is_veg === "boolean" ? data.is_veg : undefined;
 
   if (typeof normalizedData.description === "string") {
     normalizedData.description = encodeMenuItemDescription(
       stripMenuItemTypeMarker(normalizedData.description),
-      normalizedData.is_veg,
+      isVeg,
     );
+  }
+
+  if (typeof isVeg === "boolean") {
+    const itemType = isVeg ? "veg" : "non_veg";
+
+    Object.assign(normalizedData, {
+      is_veg: isVeg,
+      veg: isVeg,
+      food_type: itemType,
+      foodType: itemType,
+      food_item_type: itemType,
+      foodItemType: itemType,
+      fooditem_type: itemType,
+      fooditemType: itemType,
+      item_type: itemType,
+      itemType: itemType,
+    });
   }
 
   if (typeof normalizedData.is_paused === "boolean" && typeof normalizedData.is_available !== "boolean") {
