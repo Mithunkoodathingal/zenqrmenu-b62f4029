@@ -10,7 +10,7 @@ import Footer from "@/components/Footer";
 import { fetchPlans, createSubscription, verifyPayment, normalizePlan, type Plan } from "@/lib/api";
 import { loadRazorpayScript, openRazorpayCheckout } from "@/lib/razorpay";
 import { getToken } from "@/lib/auth";
-import { persistPlanSubscription, useSubscription } from "@/hooks/useSubscription";
+import { hasActivePaidSubscription, persistPlanSubscription, useSubscription } from "@/hooks/useSubscription";
 
 const iconMap: Record<string, React.ElementType> = {
   Free: Zap,
@@ -100,7 +100,7 @@ const PricingPage = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { data: subscription } = useSubscription();
-  const activePlan = subscription?.is_active ? normalizePlanName(subscription.plan) : null;
+  const activePlan = hasActivePaidSubscription(subscription) ? normalizePlanName(subscription?.plan) : null;
   const isLoggedIn = !!getToken();
 
   useEffect(() => {
@@ -308,8 +308,10 @@ const PricingPage = () => {
                           "Start Free"
                         ) : plan.name === "Enterprise" && plan.price === 0 ? (
                           "Contact Us"
-                        ) : activePlan || isLoggedIn ? (
+                        ) : activePlan ? (
                           "Upgrade"
+                        ) : isLoggedIn ? (
+                          "Subscribe"
                         ) : (
                           "Subscribe Now"
                         )}

@@ -152,6 +152,7 @@ const MenuViewPage = () => {
   }
 
   const { restaurant, categories, items } = menuData;
+  const tableLabel = menuData.table_number || tableId;
   const availableItems = items.filter((item) => item.is_available);
   const filteredItems = activeCategory === "all" ? availableItems : availableItems.filter((item) => item.category === activeCategory);
 
@@ -193,11 +194,11 @@ const MenuViewPage = () => {
             <div>
               <h1 className="text-lg font-bold font-heading">{restaurant.name}</h1>
               <p className="text-xs text-muted-foreground -mt-0.5 line-clamp-1">
-                {restaurant.address?.split(",")[0]?.trim() || tableId}
+                {restaurant.address?.split(",")[0]?.trim() || `Table ${tableLabel}`}
               </p>
             </div>
             <Badge variant="outline" className="text-xs font-medium">
-              {tableId}
+              Table {tableLabel}
             </Badge>
           </div>
         </div>

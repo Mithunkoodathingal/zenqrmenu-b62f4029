@@ -77,6 +77,18 @@ const getDeleteClass = (style: QRStyle) => {
   }
 };
 
+const getNextTableNumber = (tables: Array<{ table_number: number | string }>) => {
+  const usedNumbers = new Set(
+    tables
+      .map((table) => Number(table.table_number))
+      .filter((tableNumber) => Number.isFinite(tableNumber) && tableNumber > 0),
+  );
+
+  let nextTableNumber = 1;
+  while (usedNumbers.has(nextTableNumber)) nextTableNumber += 1;
+  return nextTableNumber;
+};
+
 const QRManager = () => {
   const [qrStyle, setQrStyle] = useState<QRStyle>("minimal");
   const [showLimitDialog, setShowLimitDialog] = useState(false);
@@ -134,8 +146,7 @@ const QRManager = () => {
                 setShowLimitDialog(true);
                 return;
               }
-              const maxNum = allTables.reduce((max, t) => Math.max(max, Number(t.table_number) || 0), 0);
-              createTableMutation.mutate(maxNum + 1, {
+               createTableMutation.mutate(getNextTableNumber(allTables), {
                 onError: (error: any) => {
                   const msg = String(error?.message || "");
                   const displayLimit = isUnlimitedLimit(canAddLimit) ? tables.length : canAddLimit;

@@ -24,6 +24,7 @@ export interface PublicMenuData {
     logo?: string | null;
     cover_image?: string | null;
   };
+  table_number?: string;
   categories: { id: number; name: string }[];
   items: {
     id: number;
@@ -96,12 +97,13 @@ function normalizeItem(item: RawMenuItem) {
         ? !item.is_paused
         : item.is_available ?? item.available ?? true,
     image: item.image ?? item.image_url ?? null,
-    is_veg: item.is_veg ?? item.veg,
+    is_veg: item.is_veg ?? item.veg ?? true,
   };
 }
 
 function normalizePublicMenuData(data: any): PublicMenuData {
   const restaurantSource = data?.restaurant ?? data?.profile ?? data?.restaurant_profile ?? data ?? {};
+  const tableSource = data?.table ?? data?.restaurant_table ?? data?.table_details ?? {};
   const rawItems =
     data?.items ??
     data?.menu_items ??
@@ -151,6 +153,9 @@ function normalizePublicMenuData(data: any): PublicMenuData {
       logo: restaurantSource.logo ?? null,
       cover_image: restaurantSource.cover_image ?? restaurantSource.cover_photo ?? null,
     },
+    table_number: String(
+      tableSource?.table_number ?? data?.table_number ?? data?.table_no ?? tableSource?.number ?? ""
+    ).trim() || undefined,
     categories: categoriesFromResponse.length > 0 ? categoriesFromResponse : inferredCategories,
     items,
   };
