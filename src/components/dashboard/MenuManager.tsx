@@ -409,6 +409,7 @@ const MenuManager = ({ onNavigateToRestaurant }: { onNavigateToRestaurant?: () =
                                     Non-Veg
                                   </button>
                                 </div>
+                              </div>
                               <div>
                                 <Label htmlFor={`edit-item-image-${item.id}`}>Item Image</Label>
                                 <Input id={`edit-item-image-${item.id}`} type="file" accept="image/*" className="mt-1" onChange={(e) => setEditForm({ ...editForm, imageFile: e.target.files?.[0] ?? null })} />
