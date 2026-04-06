@@ -9,7 +9,7 @@ import { useRestaurantProfile, useTables, useCreateTable, useDeleteTable } from 
 import { isUnlimitedLimit, useCanAddTable, useSubscription } from "@/hooks/useSubscription";
 import StyledQRCode, { downloadStyledQR, type QRStyle } from "./StyledQRCode";
 
-const PUBLISHED_URL = "https://zenqrmenu.lovable.app";
+const PUBLISHED_URL = "https://zenqrmenu.com";
 
 const QR_STYLES: { key: QRStyle; label: string; desc: string }[] = [
   { key: "minimal", label: "Minimal", desc: "Clean & simple" },
