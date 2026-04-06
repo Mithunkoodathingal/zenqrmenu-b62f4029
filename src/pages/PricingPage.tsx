@@ -219,7 +219,6 @@ const PricingPage = () => {
                 {normalizedPlans.map((plan, i) => {
                 const Icon = iconMap[plan.name] || Zap;
                 const isPaying = payingPlanId === plan.id;
-                const normalizedCardPlan = normalizePlanName(plan.name);
                 const isCurrentPlan = isCurrentPlanCheck(plan.name);
                 const isLower = isLowerPlan(plan.name);
 

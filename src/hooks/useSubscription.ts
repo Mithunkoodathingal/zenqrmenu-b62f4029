@@ -130,7 +130,7 @@ export function useCanAddTable(currentTableCount: number) {
   return { allowed: true, limit: data.table_limit, reason: "" };
 }
 
-export function useCanAddMenuItem(currentItemCount: number) {
+export function useCanAddMenuItem(_currentItemCount: number) {
   const { data, isError } = useSubscription();
   if (isError || !data) return { allowed: true, limit: UNLIMITED_LIMIT, reason: "" };
   if (!hasActivePaidSubscription(data)) return { allowed: false, limit: 0, reason: data.error || "No active subscription. Please subscribe to a plan first." };
