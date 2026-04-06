@@ -31,6 +31,7 @@ type MenuItemFormState = {
   category: number | "";
   imageFile: File | null;
   imageUrl: string;
+  is_veg?: boolean;
 };
 
 const createEmptyItemForm = (defaultCategory?: number): MenuItemFormState => ({
@@ -40,6 +41,7 @@ const createEmptyItemForm = (defaultCategory?: number): MenuItemFormState => ({
   category: defaultCategory ?? "",
   imageFile: null,
   imageUrl: "",
+  is_veg: undefined,
 });
 
 const MenuManager = ({ onNavigateToRestaurant }: { onNavigateToRestaurant?: () => void }) => {
@@ -106,6 +108,10 @@ const MenuManager = ({ onNavigateToRestaurant }: { onNavigateToRestaurant?: () =
   };
 
   const handleOpenAddItem = () => {
+    if (!subscription?.is_active || !subscription?.plan || subscription.plan === "free") {
+      toast({ title: "Subscription Required", description: "Please subscribe to a plan before adding menu items.", variant: "destructive" });
+      return;
+    }
     if (!canAddItem) {
       toast({ title: "Limit reached", description: itemGateReason, variant: "destructive" });
       return;
@@ -133,6 +139,7 @@ const MenuManager = ({ onNavigateToRestaurant }: { onNavigateToRestaurant?: () =
       category: Number(newItem.category),
       is_paused: false,
       ...(newItem.imageFile ? { image: newItem.imageFile } : {}),
+      ...(newItem.is_veg !== undefined ? { is_veg: newItem.is_veg } : {}),
     };
 
     addItem.mutate(payload, {
