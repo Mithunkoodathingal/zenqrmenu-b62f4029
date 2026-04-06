@@ -112,7 +112,36 @@ export async function fetchOrders(restaurantId?: number): Promise<Order[]> {
 
 // ─── Dashboard: Update order status (auth required) ───
 
+// ─── Dashboard: Delete order (auth required) ───
+
+export async function deleteOrder(orderId: number): Promise<void> {
+  const res = await fetch(`${BASE_URL}/menu/api/orders/${orderId}/`, {
+    method: "DELETE",
+    headers: { Accept: "application/json", ...authHeaders() },
+    credentials: "include",
+  });
+  if (!res.ok) throw new Error("Failed to delete order");
+}
+
+// ─── Dashboard: Update order status (auth required) ───
+
 export async function updateOrderStatus(
+  orderId: number,
+  status: Order["status"]
+): Promise<Order> {
+  const res = await fetch(`${BASE_URL}/menu/api/orders/${orderId}/`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      ...authHeaders(),
+    },
+    credentials: "include",
+    body: JSON.stringify({ status }),
+  });
+  if (!res.ok) throw new Error("Failed to update order status");
+  return res.json();
+}
   orderId: number,
   status: Order["status"]
 ): Promise<Order> {

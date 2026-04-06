@@ -2,8 +2,12 @@ import { useState, useEffect, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Check, Clock, ChefHat, Eye, Loader2, RefreshCw, XCircle, CheckCircle } from "lucide-react";
-import { fetchOrders, updateOrderStatus, type Order } from "@/lib/orderApi";
+import { Check, Clock, ChefHat, Eye, Loader2, RefreshCw, XCircle, CheckCircle, Trash2 } from "lucide-react";
+import { fetchOrders, updateOrderStatus, deleteOrder, type Order } from "@/lib/orderApi";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { useTables } from "@/hooks/useRestaurantData";
 import { toast } from "sonner";
 import { formatDistanceToNow } from "date-fns";
