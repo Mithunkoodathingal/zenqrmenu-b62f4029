@@ -41,6 +41,12 @@ export type MenuItemInput = Omit<ApiMenuItem, "id" | "image" | "is_available"> &
   is_veg?: boolean;
 };
 
+function parseBool(value: unknown, fallback: boolean): boolean {
+  if (typeof value === "boolean") return value;
+  if (typeof value === "string") return value.toLowerCase() === "true";
+  return fallback;
+}
+
 function normalizeAvailability(item: Pick<RawApiMenuItem, "is_available" | "available" | "is_paused">) {
   if (typeof item.is_paused === "boolean") return !item.is_paused;
   return item.is_available ?? item.available ?? true;
