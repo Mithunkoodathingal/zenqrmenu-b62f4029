@@ -55,7 +55,7 @@ function normalizeMenuItem(item: RawApiMenuItem): ApiMenuItem {
     category: typeof item.category === "object" ? Number(item.category?.id) : Number(item.category),
     is_available: normalizeAvailability(item),
     image: item.image ?? null,
-    is_veg: item.is_veg ?? item.veg ?? true,
+    is_veg: parseBool(item.is_veg ?? item.veg, true),
   };
 }
 

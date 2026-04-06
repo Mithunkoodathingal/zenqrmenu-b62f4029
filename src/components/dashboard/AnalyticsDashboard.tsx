@@ -112,16 +112,16 @@ const AnalyticsDashboard = () => {
     return allOrders.filter(o => new Date(o.created_at) >= cutoff);
   }, [allOrders, range]);
 
+  const activeOrders = useMemo(() => orders.filter(o => o.status !== "cancelled"), [orders]);
+
   const stats = useMemo(() => {
-    const totalOrders = orders.length;
-    const pending = orders.filter(o => o.status === "pending").length;
-    const completed = orders.filter(o => o.status === "completed").length;
+    const totalOrders = activeOrders.length;
+    const pending = activeOrders.filter(o => o.status === "pending").length;
+    const completed = activeOrders.filter(o => o.status === "completed").length;
     const cancelled = orders.filter(o => o.status === "cancelled").length;
-    const totalRevenue = orders
-      .filter(o => o.status !== "cancelled")
-      .reduce((sum, o) => sum + (o.total_price || 0), 0);
+    const totalRevenue = activeOrders.reduce((sum, o) => sum + (o.total_price || 0), 0);
     return { totalOrders, pending, completed, cancelled, totalRevenue };
-  }, [orders]);
+  }, [orders, activeOrders]);
 
   // Build chart buckets
   const bucketCount = getBucketCount(range);
@@ -133,7 +133,7 @@ const AnalyticsDashboard = () => {
       const d = getBucketDate(now, i, bucketCount, range);
       buckets.push({ label: getDateKey(d, range), orders: 0 });
     }
-    orders.forEach(o => {
+    activeOrders.forEach(o => {
       const od = new Date(o.created_at);
       for (let i = 0; i < bucketCount; i++) {
         const bd = getBucketDate(now, i, bucketCount, range);
@@ -144,7 +144,7 @@ const AnalyticsDashboard = () => {
       }
     });
     return buckets;
-  }, [orders, range, bucketCount]);
+  }, [activeOrders, range, bucketCount]);
 
   const revenueByBucket = useMemo(() => {
     const buckets: { label: string; revenue: number }[] = [];
@@ -152,24 +152,22 @@ const AnalyticsDashboard = () => {
       const d = getBucketDate(now, i, bucketCount, range);
       buckets.push({ label: getDateKey(d, range), revenue: 0 });
     }
-    orders
-      .filter(o => o.status !== "cancelled")
-      .forEach(o => {
-        const od = new Date(o.created_at);
-        for (let i = 0; i < bucketCount; i++) {
-          const bd = getBucketDate(now, i, bucketCount, range);
-          if (isInBucket(od, bd, range)) {
-            buckets[i].revenue += o.total_price || 0;
-            break;
-          }
+    activeOrders.forEach(o => {
+      const od = new Date(o.created_at);
+      for (let i = 0; i < bucketCount; i++) {
+        const bd = getBucketDate(now, i, bucketCount, range);
+        if (isInBucket(od, bd, range)) {
+          buckets[i].revenue += o.total_price || 0;
+          break;
         }
-      });
+      }
+    });
     return buckets.map(b => ({ ...b, revenue: Math.round(b.revenue) }));
-  }, [orders, range, bucketCount]);
+  }, [activeOrders, range, bucketCount]);
 
   const topItems = useMemo(() => {
     const counts: Record<string, number> = {};
-    orders.forEach(o => {
+    activeOrders.forEach(o => {
       o.items?.forEach(item => {
         const name = item.name || "Unknown";
         counts[name] = (counts[name] || 0) + item.quantity;
@@ -179,7 +177,7 @@ const AnalyticsDashboard = () => {
       .sort((a, b) => b[1] - a[1])
       .slice(0, 6)
       .map(([name, count]) => ({ name, count }));
-  }, [orders]);
+  }, [activeOrders]);
 
   const statusData = useMemo(() => {
     const map: Record<string, number> = {};

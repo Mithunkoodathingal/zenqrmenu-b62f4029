@@ -97,7 +97,7 @@ function normalizeItem(item: RawMenuItem) {
         ? !item.is_paused
         : item.is_available ?? item.available ?? true,
     image: item.image ?? item.image_url ?? null,
-    is_veg: item.is_veg ?? item.veg ?? true,
+    is_veg: parseBool(item.is_veg ?? item.veg, true),
   };
 }
 
