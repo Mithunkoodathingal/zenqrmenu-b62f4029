@@ -183,8 +183,8 @@ const ContactPage = () => {
       </section>
 
       {/* Contact Methods */}
-      <section className="py-16 lg:py-20">
-        <div className="container">
+      <section className="py-16 lg:py-20 overflow-hidden">
+        <div className="container px-4">
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {contactMethods.map((method, i) => (
               <motion.a
