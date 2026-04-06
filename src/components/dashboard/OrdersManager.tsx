@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Check, Clock, ChefHat, Eye, Loader2, RefreshCw, XCircle, CheckCircle } from "lucide-react";
 import { fetchOrders, updateOrderStatus, type Order } from "@/lib/orderApi";
+import { useTables } from "@/hooks/useRestaurantData";
 import { toast } from "sonner";
 import { formatDistanceToNow } from "date-fns";
 
@@ -25,6 +26,21 @@ const OrdersManager = ({ onPendingCountChange }: OrdersManagerProps = {}) => {
   const [filter, setFilter] = useState<"all" | Order["status"]>("all");
   const [expandedOrder, setExpandedOrder] = useState<number | null>(null);
   const [updatingId, setUpdatingId] = useState<number | null>(null);
+  const { data: tables } = useTables();
+
+  // Map table DB id → table_number for display
+  const tableNumberMap = new Map<number, string>();
+  (tables ?? []).forEach((t: any) => {
+    tableNumberMap.set(t.id, String(t.table_number));
+  });
+
+  const getDisplayTableNumber = (order: Order) => {
+    // Try mapping the table (DB id) to the actual table_number
+    const mapped = tableNumberMap.get(order.table);
+    if (mapped) return mapped;
+    // Fallback to what the backend returned
+    return order.table_number;
+  };
 
   const loadOrders = useCallback(async () => {
     try {
@@ -156,7 +172,7 @@ const OrdersManager = ({ onPendingCountChange }: OrdersManagerProps = {}) => {
                   <div className="flex items-center gap-4">
                     <div className="flex flex-col items-center">
                       <span className="text-xs text-muted-foreground">Table</span>
-                      <span className="text-lg font-bold text-primary">{order.table_number}</span>
+                      <span className="text-lg font-bold text-primary">{getDisplayTableNumber(order)}</span>
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
