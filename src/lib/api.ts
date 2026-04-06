@@ -1,5 +1,5 @@
 // API configuration — update BASE_URL to your Django backend
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://www.zenqrmenu.com";
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://api.zenqrmenu.com";
 
 import { authHeaders } from "./auth";
 
