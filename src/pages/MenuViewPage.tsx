@@ -277,11 +277,14 @@ const MenuViewPage = () => {
                   <div className="flex justify-between gap-3">
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-1">
-                        {item.is_veg !== undefined && (
-                          <span className={`h-3.5 w-3.5 rounded-sm border-2 flex items-center justify-center ${item.is_veg ? 'border-green-600' : 'border-red-600'}`}>
-                            <span className={`h-1.5 w-1.5 rounded-full ${item.is_veg ? 'bg-green-600' : 'bg-red-600'}`} />
-                          </span>
-                        )}
+                        {(() => {
+                          const isVeg = item.is_veg !== false;
+                          return (
+                            <span className={`h-3.5 w-3.5 rounded-sm border-2 flex items-center justify-center ${isVeg ? 'border-green-600' : 'border-red-600'}`}>
+                              <span className={`h-1.5 w-1.5 rounded-full ${isVeg ? 'bg-green-600' : 'bg-red-600'}`} />
+                            </span>
+                          );
+                        })()}
                         <h3 className="font-semibold text-sm">{item.name}</h3>
                       </div>
                       {item.description && (
