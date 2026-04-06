@@ -26,6 +26,21 @@ const OrdersManager = ({ onPendingCountChange }: OrdersManagerProps = {}) => {
   const [filter, setFilter] = useState<"all" | Order["status"]>("all");
   const [expandedOrder, setExpandedOrder] = useState<number | null>(null);
   const [updatingId, setUpdatingId] = useState<number | null>(null);
+  const { data: tables } = useTables();
+
+  // Map table DB id → table_number for display
+  const tableNumberMap = new Map<number, string>();
+  (tables ?? []).forEach((t: any) => {
+    tableNumberMap.set(t.id, String(t.table_number));
+  });
+
+  const getDisplayTableNumber = (order: Order) => {
+    // Try mapping the table (DB id) to the actual table_number
+    const mapped = tableNumberMap.get(order.table);
+    if (mapped) return mapped;
+    // Fallback to what the backend returned
+    return order.table_number;
+  };
 
   const loadOrders = useCallback(async () => {
     try {
