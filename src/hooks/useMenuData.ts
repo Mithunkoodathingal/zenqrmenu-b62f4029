@@ -91,6 +91,7 @@ export function useMenuMutations() {
             if (typeof data.description === "string") nextItem.description = data.description;
             if (typeof data.category === "number") nextItem.category = data.category;
             if (typeof data.image === "string" || data.image === null) nextItem.image = data.image as string | null;
+            if (typeof data.is_veg === "boolean") nextItem.is_veg = data.is_veg;
 
             if (typeof data.is_paused === "boolean") {
               nextItem.is_available = !data.is_paused;
