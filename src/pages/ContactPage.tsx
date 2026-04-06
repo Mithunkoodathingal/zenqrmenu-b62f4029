@@ -153,7 +153,7 @@ const ContactPage = () => {
 
       {/* Hero */}
       <section className="gradient-hero overflow-hidden">
-        <div className="container py-16 lg:py-24 text-center">
+        <div className="container px-4 py-16 lg:py-24 text-center">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
