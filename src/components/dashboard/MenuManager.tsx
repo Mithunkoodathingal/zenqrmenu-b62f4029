@@ -390,6 +390,26 @@ const MenuManager = ({ onNavigateToRestaurant }: { onNavigateToRestaurant?: () =
                                 </select>
                               </div>
                               <div>
+                                <Label>Type</Label>
+                                <div className="mt-1 flex items-center gap-3">
+                                  <button
+                                    type="button"
+                                    onClick={() => setEditForm({ ...editForm, is_veg: true })}
+                                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md border text-sm font-medium transition-colors ${editForm.is_veg === true ? 'border-green-600 bg-green-50 text-green-700' : 'border-border text-muted-foreground hover:border-green-600'}`}
+                                  >
+                                    <span className="h-3.5 w-3.5 rounded-sm border-2 border-green-600 flex items-center justify-center"><span className="h-1.5 w-1.5 rounded-full bg-green-600" /></span>
+                                    Veg
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setEditForm({ ...editForm, is_veg: false })}
+                                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md border text-sm font-medium transition-colors ${editForm.is_veg === false ? 'border-red-600 bg-red-50 text-red-700' : 'border-border text-muted-foreground hover:border-red-600'}`}
+                                  >
+                                    <span className="h-3.5 w-3.5 rounded-sm border-2 border-red-600 flex items-center justify-center"><span className="h-1.5 w-1.5 rounded-full bg-red-600" /></span>
+                                    Non-Veg
+                                  </button>
+                                </div>
+                              <div>
                                 <Label htmlFor={`edit-item-image-${item.id}`}>Item Image</Label>
                                 <Input id={`edit-item-image-${item.id}`} type="file" accept="image/*" className="mt-1" onChange={(e) => setEditForm({ ...editForm, imageFile: e.target.files?.[0] ?? null })} />
                                 <p className="mt-1 text-xs text-muted-foreground">
