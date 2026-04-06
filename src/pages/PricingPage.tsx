@@ -114,11 +114,18 @@ const PricingPage = () => {
 
   const normalizedPlans = useMemo(() => plans.map(normalizePlan), [plans]);
 
-  const handleSubscribe = async (plan: Plan) => {
-    const cardRank = getPlanRank(plan.name);
-    const currentRank = activePlan ? (PLAN_RANK[activePlan] ?? 0) : -1;
+  const isCurrentPlanCheck = (planName: string) => {
+    const n = normalizePlanName(planName);
+    return !!activePlan && (PLAN_ALIASES[n] ?? [n]).includes(activePlan);
+  };
 
-    if (activePlan && cardRank <= currentRank && !isCurrentPlanCheck(plan.name)) {
+  const isLowerPlan = (planName: string) => {
+    if (!activePlan) return false;
+    return getPlanRank(planName) < (PLAN_RANK[activePlan] ?? 0);
+  };
+
+  const handleSubscribe = async (plan: Plan) => {
+    if (isLowerPlan(plan.name)) {
       toast({ title: "Cannot Downgrade", description: "You cannot switch to a lower plan. Contact support if needed.", variant: "destructive" });
       return;
     }
