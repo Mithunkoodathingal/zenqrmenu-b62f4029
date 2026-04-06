@@ -59,6 +59,12 @@ type RawMenuItem = {
   veg?: boolean;
 };
 
+function parseBool(value: unknown, fallback: boolean): boolean {
+  if (typeof value === "boolean") return value;
+  if (typeof value === "string") return value.toLowerCase() === "true";
+  return fallback;
+}
+
 function toNumber(value: unknown): number | undefined {
   if (typeof value === "number" && Number.isFinite(value)) return value;
   if (typeof value === "string" && value.trim()) {
@@ -97,7 +103,7 @@ function normalizeItem(item: RawMenuItem) {
         ? !item.is_paused
         : item.is_available ?? item.available ?? true,
     image: item.image ?? item.image_url ?? null,
-    is_veg: item.is_veg ?? item.veg ?? true,
+    is_veg: parseBool(item.is_veg ?? item.veg, true),
   };
 }
 

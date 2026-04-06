@@ -2,8 +2,8 @@ import { useState, useEffect, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Check, Clock, ChefHat, Eye, Loader2, RefreshCw, XCircle, CheckCircle, Trash2 } from "lucide-react";
-import { fetchOrders, updateOrderStatus, deleteOrder, type Order } from "@/lib/orderApi";
+import { Check, Clock, ChefHat, Eye, Loader2, RefreshCw, XCircle, CheckCircle, Ban } from "lucide-react";
+import { fetchOrders, updateOrderStatus, type Order } from "@/lib/orderApi";
 import { useTables } from "@/hooks/useRestaurantData";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
@@ -30,7 +30,7 @@ const OrdersManager = ({ onPendingCountChange }: OrdersManagerProps = {}) => {
   const [filter, setFilter] = useState<"all" | Order["status"]>("all");
   const [expandedOrder, setExpandedOrder] = useState<number | null>(null);
   const [updatingId, setUpdatingId] = useState<number | null>(null);
-  const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [cancellingId, setCancellingId] = useState<number | null>(null);
   const { data: tables } = useTables();
 
   const tableNumberMap = new Map<number, string>();
@@ -82,16 +82,18 @@ const OrdersManager = ({ onPendingCountChange }: OrdersManagerProps = {}) => {
     }
   };
 
-  const handleDelete = async (orderId: number) => {
-    setDeletingId(orderId);
+  const handleCancel = async (orderId: number) => {
+    setCancellingId(orderId);
     try {
-      await deleteOrder(orderId);
-      setOrders((prev) => prev.filter((o) => o.id !== orderId));
-      toast.success(`Order #${orderId} deleted`);
+      const updated = await updateOrderStatus(orderId, "cancelled");
+      setOrders((prev) =>
+        prev.map((o) => (o.id === orderId ? { ...o, ...updated, status: "cancelled" } : o))
+      );
+      toast.success(`Order #${orderId} cancelled`);
     } catch {
-      toast.error("Failed to delete order");
+      toast.error("Failed to cancel order");
     } finally {
-      setDeletingId(null);
+      setCancellingId(null);
     }
   };
 
@@ -106,7 +108,7 @@ const OrdersManager = ({ onPendingCountChange }: OrdersManagerProps = {}) => {
     cancelled: orders.filter((o) => o.status === "cancelled").length,
   };
 
-  const filterTabs: Array<"all" | Order["status"]> = ["all", "pending", "confirmed", "preparing", "completed"];
+  const filterTabs: Array<"all" | Order["status"]> = ["all", "pending", "confirmed", "preparing", "completed", "cancelled"];
 
   const formatTime = (dateStr: string) => {
     try {
@@ -260,41 +262,43 @@ const OrdersManager = ({ onPendingCountChange }: OrdersManagerProps = {}) => {
                           </span>
                         )}
 
-                        {/* Delete Order */}
-                        <AlertDialog>
-                          <AlertDialogTrigger asChild>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              className="text-destructive border-destructive/30 hover:bg-destructive/10"
-                              disabled={deletingId === order.id}
-                              onClick={(e) => e.stopPropagation()}
-                            >
-                              {deletingId === order.id ? (
-                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                              ) : (
-                                <Trash2 className="h-3.5 w-3.5" />
-                              )}
-                            </Button>
-                          </AlertDialogTrigger>
-                          <AlertDialogContent>
-                            <AlertDialogHeader>
-                              <AlertDialogTitle>Delete Order #{order.id}?</AlertDialogTitle>
-                              <AlertDialogDescription>
-                                This will permanently remove this order. This action cannot be undone.
-                              </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                              <AlertDialogCancel>Cancel</AlertDialogCancel>
-                              <AlertDialogAction
-                                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                                onClick={() => handleDelete(order.id)}
+                        {/* Cancel Order */}
+                        {order.status !== "cancelled" && order.status !== "completed" && (
+                          <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="text-destructive border-destructive/30 hover:bg-destructive/10"
+                                disabled={cancellingId === order.id}
+                                onClick={(e) => e.stopPropagation()}
                               >
-                                Delete
-                              </AlertDialogAction>
-                            </AlertDialogFooter>
-                          </AlertDialogContent>
-                        </AlertDialog>
+                                {cancellingId === order.id ? (
+                                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                ) : (
+                                  <Ban className="h-3.5 w-3.5" />
+                                )}
+                              </Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                              <AlertDialogHeader>
+                                <AlertDialogTitle>Cancel Order #{order.id}?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                  This will mark the order as cancelled. The record will be kept for analytics.
+                                </AlertDialogDescription>
+                              </AlertDialogHeader>
+                              <AlertDialogFooter>
+                                <AlertDialogCancel>Go Back</AlertDialogCancel>
+                                <AlertDialogAction
+                                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                                  onClick={() => handleCancel(order.id)}
+                                >
+                                  Cancel Order
+                                </AlertDialogAction>
+                              </AlertDialogFooter>
+                            </AlertDialogContent>
+                          </AlertDialog>
+                        )}
                       </div>
                     </div>
                   </div>
