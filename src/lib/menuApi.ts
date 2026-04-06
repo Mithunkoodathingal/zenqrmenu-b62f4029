@@ -1,5 +1,5 @@
 import { authHeaders } from "./auth";
-import { encodeMenuItemDescription, extractMenuItemType } from "./menuItemType";
+import { extractMenuItemType, resolveMenuItemIsVeg, stripMenuItemTypeMarker } from "./menuItemType";
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://api.zenqrmenu.com";
 
@@ -33,6 +33,10 @@ type RawApiMenuItem = {
   image?: string | null;
   is_veg?: boolean;
   veg?: boolean;
+  food_type?: string | null;
+  foodType?: string | null;
+  item_type?: string | null;
+  itemType?: string | null;
 };
 
 export type MenuItemInput = Omit<ApiMenuItem, "id" | "image" | "is_available"> & {
@@ -41,12 +45,6 @@ export type MenuItemInput = Omit<ApiMenuItem, "id" | "image" | "is_available"> &
   image?: string | File | null;
   is_veg?: boolean;
 };
-
-function parseBool(value: unknown, fallback: boolean): boolean {
-  if (typeof value === "boolean") return value;
-  if (typeof value === "string") return value.toLowerCase() === "true";
-  return fallback;
-}
 
 function normalizeAvailability(item: Pick<RawApiMenuItem, "is_available" | "available" | "is_paused">) {
   if (typeof item.is_paused === "boolean") return !item.is_paused;
@@ -64,7 +62,15 @@ function normalizeMenuItem(item: RawApiMenuItem): ApiMenuItem {
     category: typeof item.category === "object" ? Number(item.category?.id) : Number(item.category),
     is_available: normalizeAvailability(item),
     image: item.image ?? null,
-    is_veg: parseBool(item.is_veg ?? item.veg, normalizedType.isVeg),
+    is_veg: resolveMenuItemIsVeg(
+      item.description,
+      item.is_veg,
+      item.veg,
+      item.food_type,
+      item.foodType,
+      item.item_type,
+      item.itemType,
+    ),
   };
 }
 
@@ -99,7 +105,7 @@ function buildMenuItemBody(data: Partial<MenuItemInput>) {
   const normalizedData: Partial<MenuItemInput> = { ...data };
 
   if (typeof normalizedData.description === "string") {
-    normalizedData.description = encodeMenuItemDescription(normalizedData.description, normalizedData.is_veg);
+    normalizedData.description = stripMenuItemTypeMarker(normalizedData.description);
   }
 
   if (typeof normalizedData.is_paused === "boolean" && typeof normalizedData.is_available !== "boolean") {

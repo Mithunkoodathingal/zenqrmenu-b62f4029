@@ -1,5 +1,5 @@
 import { authHeaders } from "./auth";
-import { extractMenuItemType } from "./menuItemType";
+import { extractMenuItemType, resolveMenuItemIsVeg } from "./menuItemType";
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://api.zenqrmenu.com";
 
@@ -58,13 +58,11 @@ type RawMenuItem = {
   image_url?: string | null;
   is_veg?: boolean;
   veg?: boolean;
+  food_type?: string | null;
+  foodType?: string | null;
+  item_type?: string | null;
+  itemType?: string | null;
 };
-
-function parseBool(value: unknown, fallback: boolean): boolean {
-  if (typeof value === "boolean") return value;
-  if (typeof value === "string") return value.toLowerCase() === "true";
-  return fallback;
-}
 
 function toNumber(value: unknown): number | undefined {
   if (typeof value === "number" && Number.isFinite(value)) return value;
@@ -105,7 +103,15 @@ function normalizeItem(item: RawMenuItem) {
         ? !item.is_paused
         : item.is_available ?? item.available ?? true,
     image: item.image ?? item.image_url ?? null,
-    is_veg: parseBool(item.is_veg ?? item.veg, normalizedType.isVeg),
+    is_veg: resolveMenuItemIsVeg(
+      item.description,
+      item.is_veg,
+      item.veg,
+      item.food_type,
+      item.foodType,
+      item.item_type,
+      item.itemType,
+    ),
   };
 }
 
