@@ -220,7 +220,8 @@ const PricingPage = () => {
                 const Icon = iconMap[plan.name] || Zap;
                 const isPaying = payingPlanId === plan.id;
                 const normalizedCardPlan = normalizePlanName(plan.name);
-                const isCurrentPlan = !!activePlan && (PLAN_ALIASES[normalizedCardPlan] ?? [normalizedCardPlan]).includes(activePlan);
+                const isCurrentPlan = isCurrentPlanCheck(plan.name);
+                const isLower = isLowerPlan(plan.name);
 
                 return (
                   <motion.div
@@ -289,10 +290,10 @@ const PricingPage = () => {
                       </ul>
 
                       <Button
-                        variant={isCurrentPlan ? "outline" : plan.popular ? "hero" : "outline"}
+                        variant={isCurrentPlan || isLower ? "outline" : plan.popular ? "hero" : "outline"}
                         className="w-full"
                         onClick={() => handleSubscribe(plan)}
-                        disabled={isPaying || isCurrentPlan}
+                        disabled={isPaying || isCurrentPlan || isLower}
                       >
                         {isPaying ? (
                           <>
@@ -301,6 +302,8 @@ const PricingPage = () => {
                           </>
                         ) : isCurrentPlan ? (
                           "✓ Active Plan"
+                        ) : isLower ? (
+                          "Current Plan is Higher"
                         ) : plan.name === "Free" && !activePlan && !isLoggedIn ? (
                           "Start Free"
                         ) : plan.name === "Enterprise" && plan.price === 0 ? (
