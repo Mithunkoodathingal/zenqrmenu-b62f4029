@@ -17,6 +17,7 @@ export interface ApiMenuItem {
   category: number;
   is_available: boolean;
   image?: string | null;
+  is_veg?: boolean;
 }
 
 type RawApiMenuItem = {
