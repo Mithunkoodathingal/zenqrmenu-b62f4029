@@ -1,9 +1,10 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Check, Clock, ChefHat, Eye, Loader2, RefreshCw, XCircle, CheckCircle } from "lucide-react";
 import { fetchOrders, updateOrderStatus, type Order } from "@/lib/orderApi";
+import { useTables } from "@/hooks/useRestaurantData";
 import { toast } from "sonner";
 import { formatDistanceToNow } from "date-fns";
 
