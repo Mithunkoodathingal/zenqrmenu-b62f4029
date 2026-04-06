@@ -31,6 +31,7 @@ type MenuItemFormState = {
   category: number | "";
   imageFile: File | null;
   imageUrl: string;
+  is_veg?: boolean;
 };
 
 const createEmptyItemForm = (defaultCategory?: number): MenuItemFormState => ({
@@ -40,6 +41,7 @@ const createEmptyItemForm = (defaultCategory?: number): MenuItemFormState => ({
   category: defaultCategory ?? "",
   imageFile: null,
   imageUrl: "",
+  is_veg: undefined,
 });
 
 const MenuManager = ({ onNavigateToRestaurant }: { onNavigateToRestaurant?: () => void }) => {
@@ -106,6 +108,10 @@ const MenuManager = ({ onNavigateToRestaurant }: { onNavigateToRestaurant?: () =
   };
 
   const handleOpenAddItem = () => {
+    if (!subscription?.is_active || !subscription?.plan || subscription.plan === "free") {
+      toast({ title: "Subscription Required", description: "Please subscribe to a plan before adding menu items.", variant: "destructive" });
+      return;
+    }
     if (!canAddItem) {
       toast({ title: "Limit reached", description: itemGateReason, variant: "destructive" });
       return;
@@ -133,6 +139,7 @@ const MenuManager = ({ onNavigateToRestaurant }: { onNavigateToRestaurant?: () =
       category: Number(newItem.category),
       is_paused: false,
       ...(newItem.imageFile ? { image: newItem.imageFile } : {}),
+      ...(newItem.is_veg !== undefined ? { is_veg: newItem.is_veg } : {}),
     };
 
     addItem.mutate(payload, {
@@ -166,6 +173,7 @@ const MenuManager = ({ onNavigateToRestaurant }: { onNavigateToRestaurant?: () =
       category: item.category,
       imageFile: null,
       imageUrl: item.image ?? "",
+      is_veg: item.is_veg,
     });
   };
 
@@ -181,6 +189,7 @@ const MenuManager = ({ onNavigateToRestaurant }: { onNavigateToRestaurant?: () =
       description: editForm.description.trim(),
       category: Number(editForm.category),
       ...(editForm.imageFile ? { image: editForm.imageFile } : {}),
+      ...(editForm.is_veg !== undefined ? { is_veg: editForm.is_veg } : {}),
     };
 
     editItem.mutate(
@@ -274,6 +283,27 @@ const MenuManager = ({ onNavigateToRestaurant }: { onNavigateToRestaurant?: () =
               </select>
             </div>
             <div>
+              <Label>Type</Label>
+              <div className="mt-1 flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setNewItem({ ...newItem, is_veg: true })}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md border text-sm font-medium transition-colors ${newItem.is_veg === true ? 'border-green-600 bg-green-50 text-green-700' : 'border-border text-muted-foreground hover:border-green-600'}`}
+                >
+                  <span className="h-3.5 w-3.5 rounded-sm border-2 border-green-600 flex items-center justify-center"><span className="h-1.5 w-1.5 rounded-full bg-green-600" /></span>
+                  Veg
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setNewItem({ ...newItem, is_veg: false })}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md border text-sm font-medium transition-colors ${newItem.is_veg === false ? 'border-red-600 bg-red-50 text-red-700' : 'border-border text-muted-foreground hover:border-red-600'}`}
+                >
+                  <span className="h-3.5 w-3.5 rounded-sm border-2 border-red-600 flex items-center justify-center"><span className="h-1.5 w-1.5 rounded-full bg-red-600" /></span>
+                  Non-Veg
+                </button>
+              </div>
+            </div>
+            <div>
               <Label htmlFor="new-item-image">Item Image</Label>
               <Input id="new-item-image" type="file" accept="image/*" className="mt-1" onChange={(e) => setNewItem({ ...newItem, imageFile: e.target.files?.[0] ?? null })} />
               <p className="mt-1 text-xs text-muted-foreground">
@@ -358,6 +388,27 @@ const MenuManager = ({ onNavigateToRestaurant }: { onNavigateToRestaurant?: () =
                                     <option key={category.id} value={category.id}>{category.name}</option>
                                   ))}
                                 </select>
+                              </div>
+                              <div>
+                                <Label>Type</Label>
+                                <div className="mt-1 flex items-center gap-3">
+                                  <button
+                                    type="button"
+                                    onClick={() => setEditForm({ ...editForm, is_veg: true })}
+                                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md border text-sm font-medium transition-colors ${editForm.is_veg === true ? 'border-green-600 bg-green-50 text-green-700' : 'border-border text-muted-foreground hover:border-green-600'}`}
+                                  >
+                                    <span className="h-3.5 w-3.5 rounded-sm border-2 border-green-600 flex items-center justify-center"><span className="h-1.5 w-1.5 rounded-full bg-green-600" /></span>
+                                    Veg
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setEditForm({ ...editForm, is_veg: false })}
+                                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md border text-sm font-medium transition-colors ${editForm.is_veg === false ? 'border-red-600 bg-red-50 text-red-700' : 'border-border text-muted-foreground hover:border-red-600'}`}
+                                  >
+                                    <span className="h-3.5 w-3.5 rounded-sm border-2 border-red-600 flex items-center justify-center"><span className="h-1.5 w-1.5 rounded-full bg-red-600" /></span>
+                                    Non-Veg
+                                  </button>
+                                </div>
                               </div>
                               <div>
                                 <Label htmlFor={`edit-item-image-${item.id}`}>Item Image</Label>

@@ -17,6 +17,7 @@ export interface ApiMenuItem {
   category: number;
   is_available: boolean;
   image?: string | null;
+  is_veg?: boolean;
 }
 
 type RawApiMenuItem = {
@@ -35,6 +36,7 @@ export type MenuItemInput = Omit<ApiMenuItem, "id" | "image" | "is_available"> &
   is_available?: boolean;
   is_paused?: boolean;
   image?: string | File | null;
+  is_veg?: boolean;
 };
 
 function normalizeAvailability(item: Pick<RawApiMenuItem, "is_available" | "available" | "is_paused">) {
