@@ -166,7 +166,7 @@ const ContactPage = () => {
             <p className="mt-4 text-lg text-muted-foreground">
               Have questions? Want a demo? We'd love to hear from you. Reach out and we'll respond within hours.
             </p>
-            <div className="mt-6 flex flex-wrap gap-3 justify-center">
+              <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center items-center">
               <a href={`${WHATSAPP_LINK}?text=${encodeURIComponent("Hi, I'd like a free demo of Zen Menu!")}`} target="_blank" rel="noopener noreferrer">
                 <Button variant="hero" size="lg" className="text-base px-8">
                   <MessageCircle className="mr-2 h-5 w-5" /> Chat on WhatsApp
