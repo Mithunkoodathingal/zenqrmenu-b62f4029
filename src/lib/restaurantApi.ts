@@ -60,6 +60,10 @@ type RawMenuItem = {
   veg?: boolean;
   food_type?: string | null;
   foodType?: string | null;
+  food_item_type?: string | null;
+  foodItemType?: string | null;
+  fooditem_type?: string | null;
+  fooditemType?: string | null;
   item_type?: string | null;
   itemType?: string | null;
 };
@@ -109,6 +113,10 @@ function normalizeItem(item: RawMenuItem) {
       item.veg,
       item.food_type,
       item.foodType,
+      item.food_item_type,
+      item.foodItemType,
+      item.fooditem_type,
+      item.fooditemType,
       item.item_type,
       item.itemType,
     ),
