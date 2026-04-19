@@ -89,10 +89,11 @@ const getNextTableNumber = (tables: Array<{ table_number: number | string }>) =>
   return nextTableNumber;
 };
 
-const QRManager = () => {
+const QRManager = ({ onFirstQRCreated }: { onFirstQRCreated?: () => void } = {}) => {
   const [qrStyle, setQrStyle] = useState<QRStyle>("minimal");
   const [showLimitDialog, setShowLimitDialog] = useState(false);
   const [limitMessage, setLimitMessage] = useState("");
+  const [showFirstQRSuccess, setShowFirstQRSuccess] = useState(false);
   const navigate = useNavigate();
   const { data: profile } = useRestaurantProfile();
   const { data: fetchedTables, isLoading: tablesLoading, isError: tablesError } = useTables();
@@ -146,7 +147,14 @@ const QRManager = () => {
                 setShowLimitDialog(true);
                 return;
               }
-               createTableMutation.mutate(getNextTableNumber(allTables), {
+              const wasEmpty = allTables.length === 0;
+              createTableMutation.mutate(getNextTableNumber(allTables), {
+                onSuccess: () => {
+                  if (wasEmpty) {
+                    setShowFirstQRSuccess(true);
+                    onFirstQRCreated?.();
+                  }
+                },
                 onError: (error: any) => {
                   const msg = String(error?.message || "");
                   const displayLimit = isUnlimitedLimit(canAddLimit) ? tables.length : canAddLimit;
