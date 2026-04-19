@@ -17,7 +17,6 @@ import PaymentSuccessPage from "./pages/PaymentSuccessPage";
 import PaymentFailurePage from "./pages/PaymentFailurePage";
 import ContactPage from "./pages/ContactPage";
 import NotFound from "./pages/NotFound";
-import RequireAuth from "./components/RequireAuth";
 
 const queryClient = new QueryClient();
 
@@ -36,14 +35,7 @@ const App = () => (
           <Route path="/email-verified" element={<EmailVerifiedPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
-          <Route
-            path="/dashboard"
-            element={
-              <RequireAuth>
-                <DashboardPage />
-              </RequireAuth>
-            }
-          />
+          <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/menu" element={<MenuViewPage />} />
           <Route path="/menu/:tableId" element={<MenuViewPage />} />
           <Route path="/pricing" element={<PricingPage />} />

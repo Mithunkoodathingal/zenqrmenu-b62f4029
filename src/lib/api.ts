@@ -1,7 +1,7 @@
 // API configuration — update BASE_URL to your Django backend
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://api.zenqrmenu.com";
 
-import { authHeaders, authFetch } from "./auth";
+import { authHeaders } from "./auth";
 
 export interface Plan {
   id: number | string;
@@ -65,21 +65,24 @@ export interface CurrentUserResponse {
   user?: AuthUser;
 }
 
-// Fetch subscription plans (public, but include auth if available)
+// Fetch subscription plans
 export async function fetchPlans(): Promise<Plan[]> {
   const res = await fetch(`${BASE_URL}/subscription/api/plans/`, {
+    credentials: "include",
     headers: { "Accept": "application/json", ...authHeaders() },
   });
   if (!res.ok) throw new Error("Failed to fetch plans");
   const data = await res.json();
+  // Backend may wrap plans in { plans: [...] }
   return Array.isArray(data) ? data : (data.plans ?? []);
 }
 
-// Create subscription + Razorpay order (requires JWT)
+// Create subscription + Razorpay order
 export async function createSubscription(planId: string | number): Promise<RazorpayOrder> {
-  const res = await authFetch(`${BASE_URL}/subscription/api/create/`, {
+  const res = await fetch(`${BASE_URL}/subscription/api/create/`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", "Accept": "application/json" },
+    credentials: "include",
+    headers: { "Content-Type": "application/json", "Accept": "application/json", ...authHeaders() },
     body: JSON.stringify({ plan_id: planId }),
   });
   if (res.status === 401 || res.status === 403) {
@@ -93,11 +96,12 @@ export async function createSubscription(planId: string | number): Promise<Razor
   return res.json();
 }
 
-// Verify payment after Razorpay checkout (requires JWT)
+// Verify payment after Razorpay checkout
 export async function verifyPayment(data: PaymentVerification): Promise<{ success: boolean; message?: string }> {
-  const res = await authFetch(`${BASE_URL}/subscription/api/verify/`, {
+  const res = await fetch(`${BASE_URL}/subscription/api/verify/`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    credentials: "include",
+    headers: { "Content-Type": "application/json", ...authHeaders() },
     body: JSON.stringify(data),
   });
   if (!res.ok) throw new Error("Payment verification failed");
@@ -149,6 +153,7 @@ export async function apiRegister(data: {
 }): Promise<{ success: boolean; message?: string; errors?: Record<string, string[]> }> {
   const res = await fetch(`${BASE_URL}/api/register/`, {
     method: "POST",
+    credentials: "include",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
   });
@@ -159,9 +164,9 @@ export async function apiLogin(data: {
   username: string;
   password: string;
 }): Promise<LoginResponse> {
-  // Use the JWT endpoint mounted at /api/auth/login/ in Django
-  const res = await fetch(`${BASE_URL}/api/auth/login/`, {
+  const res = await fetch(`${BASE_URL}/api/login/`, {
     method: "POST",
+    credentials: "include",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
   });
@@ -170,8 +175,9 @@ export async function apiLogin(data: {
     throw new Error("Invalid login response");
   }
   const json = await res.json();
+  // Pass through error fields from 400/403 responses
   if (!res.ok) {
-    return { error: json.error || json.detail || json.message || "Login failed", email: json.email };
+    return { error: json.error || json.message || "Login failed", email: json.email };
   }
   return json;
 }
@@ -185,19 +191,19 @@ export async function apiLogout(): Promise<{ success: boolean }> {
 }
 
 export async function apiGetUser(): Promise<CurrentUserResponse> {
-  const res = await authFetch(`${BASE_URL}/api/auth/user/`, {
+  const res = await fetch(`${BASE_URL}/api/user/`, {
+    credentials: "include",
     headers: { "Accept": "application/json" },
   });
 
-  if (!res.ok) return { authenticated: false };
+  if (!res.ok) {
+    return { authenticated: false };
+  }
 
   const contentType = res.headers.get("content-type") || "";
-  if (!contentType.includes("application/json")) return { authenticated: false };
-
-  const data = await res.json();
-  if (data && (data.username || data.email)) {
-    return { authenticated: true, user: { username: data.username ?? "", email: data.email ?? "" } };
+  if (!contentType.includes("application/json")) {
+    return { authenticated: false };
   }
-  if (data && typeof data.authenticated === "boolean") return data;
-  return { authenticated: false };
+
+  return res.json();
 }
