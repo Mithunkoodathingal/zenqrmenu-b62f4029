@@ -185,7 +185,7 @@ export async function apiLogout(): Promise<{ success: boolean }> {
 }
 
 export async function apiGetUser(): Promise<CurrentUserResponse> {
-  const res = await authFetch(`${BASE_URL}/api/user/`, {
+  const res = await authFetch(`${BASE_URL}/api/auth/user/`, {
     headers: { "Accept": "application/json" },
   });
 
@@ -195,12 +195,9 @@ export async function apiGetUser(): Promise<CurrentUserResponse> {
   if (!contentType.includes("application/json")) return { authenticated: false };
 
   const data = await res.json();
-  // Django returns the user object directly (e.g. { username, email, ... }).
-  // Treat any 200 JSON response with a username/email as an authenticated session.
   if (data && (data.username || data.email)) {
     return { authenticated: true, user: { username: data.username ?? "", email: data.email ?? "" } };
   }
-  // Some backends wrap it as { authenticated: true, user: {...} } — pass through.
   if (data && typeof data.authenticated === "boolean") return data;
   return { authenticated: false };
 }

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { QrCode, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiLogin, apiGetUser } from "@/lib/api";
-import { setToken, setRefreshToken, setStoredUser } from "@/lib/auth";
+import { getRefreshToken, getToken, refreshAccessToken, setToken, setRefreshToken, setStoredUser } from "@/lib/auth";
 import { clearStoredSubscriptionStatus } from "@/hooks/useSubscription";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
 
@@ -16,6 +16,38 @@ const LoginPage = () => {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const redirectIfAuthenticated = async () => {
+      const hasAccess = !!getToken();
+      const hasRefresh = !!getRefreshToken();
+
+      if (!hasAccess && !hasRefresh) return;
+
+      if (!hasAccess && hasRefresh) {
+        const refreshed = await refreshAccessToken();
+        if (!refreshed || cancelled) return;
+      }
+
+      try {
+        const session = await apiGetUser();
+        if (!cancelled && session.authenticated) {
+          if (session.user) setStoredUser(session.user);
+          navigate("/dashboard", { replace: true });
+        }
+      } catch {
+        // Ignore invalid sessions here and allow normal login flow.
+      }
+    };
+
+    redirectIfAuthenticated();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [navigate]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -34,11 +66,10 @@ const LoginPage = () => {
         return;
       }
 
-      // Store tokens
+      // Store tokens in memory + localStorage mirror
       const accessToken = res.access ?? res.token ?? res.access_token ?? res.jwt;
       if (accessToken) {
         setToken(accessToken);
-        console.log("[Login] Access token stored:", accessToken.slice(0, 20) + "...");
       } else {
         console.error("[Login] No access token in response!", res);
         toast({
@@ -60,7 +91,7 @@ const LoginPage = () => {
       clearStoredSubscriptionStatus();
       setStoredUser(user);
       toast({ title: "Welcome back!", description: `Logged in as ${user.email || user.username}` });
-      navigate("/dashboard");
+      navigate("/dashboard", { replace: true });
     } catch {
       toast({ title: "Error", description: "Could not connect to server.", variant: "destructive" });
     } finally {
