@@ -65,23 +65,20 @@ export interface CurrentUserResponse {
   user?: AuthUser;
 }
 
-// Fetch subscription plans
+// Fetch subscription plans (public, but include auth if available)
 export async function fetchPlans(): Promise<Plan[]> {
   const res = await fetch(`${BASE_URL}/subscription/api/plans/`, {
-    credentials: "include",
     headers: { "Accept": "application/json", ...authHeaders() },
   });
   if (!res.ok) throw new Error("Failed to fetch plans");
   const data = await res.json();
-  // Backend may wrap plans in { plans: [...] }
   return Array.isArray(data) ? data : (data.plans ?? []);
 }
 
-// Create subscription + Razorpay order
+// Create subscription + Razorpay order (requires JWT)
 export async function createSubscription(planId: string | number): Promise<RazorpayOrder> {
   const res = await authFetch(`${BASE_URL}/subscription/api/create/`, {
     method: "POST",
-    credentials: "include",
     headers: { "Content-Type": "application/json", "Accept": "application/json" },
     body: JSON.stringify({ plan_id: planId }),
   });
@@ -96,11 +93,10 @@ export async function createSubscription(planId: string | number): Promise<Razor
   return res.json();
 }
 
-// Verify payment after Razorpay checkout
+// Verify payment after Razorpay checkout (requires JWT)
 export async function verifyPayment(data: PaymentVerification): Promise<{ success: boolean; message?: string }> {
   const res = await authFetch(`${BASE_URL}/subscription/api/verify/`, {
     method: "POST",
-    credentials: "include",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
   });
@@ -191,8 +187,7 @@ export async function apiLogout(): Promise<{ success: boolean }> {
 }
 
 export async function apiGetUser(): Promise<CurrentUserResponse> {
-  const res = await fetch(`${BASE_URL}/api/user/`, {
-    credentials: "include",
+  const res = await authFetch(`${BASE_URL}/api/user/`, {
     headers: { "Accept": "application/json" },
   });
 
