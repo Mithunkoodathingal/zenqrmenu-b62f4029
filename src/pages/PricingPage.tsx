@@ -186,7 +186,8 @@ const PricingPage = () => {
         toast({ title: "Login Required", description: "Please log in to subscribe to a plan.", variant: "destructive" });
         navigate("/login");
       } else {
-        toast({ title: "Error", description: "Could not initiate payment. Please try again.", variant: "destructive" });
+        const message = err instanceof Error ? err.message : "Could not initiate payment. Please try again.";
+        toast({ title: "Subscription Error", description: message, variant: "destructive" });
       }
     } finally {
       setPayingPlanId(null);
