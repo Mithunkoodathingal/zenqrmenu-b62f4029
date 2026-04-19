@@ -89,10 +89,24 @@ export async function createSubscription(planId: string | number): Promise<Razor
     throw new Error("LOGIN_REQUIRED");
   }
   const contentType = res.headers.get("content-type") || "";
-  if (!contentType.includes("application/json")) {
-    throw new Error("LOGIN_REQUIRED");
+  if (!res.ok) {
+    // Try to extract a useful error message from the response
+    let detail = "";
+    try {
+      if (contentType.includes("application/json")) {
+        const body = await res.json();
+        detail = body.error || body.message || body.detail || "";
+      } else {
+        detail = await res.text();
+      }
+    } catch {
+      // ignore
+    }
+    throw new Error(detail ? `Subscription failed: ${detail}` : `Subscription failed (${res.status})`);
   }
-  if (!res.ok) throw new Error("Failed to create subscription");
+  if (!contentType.includes("application/json")) {
+    throw new Error("Subscription failed: invalid server response");
+  }
   return res.json();
 }
 
