@@ -2,35 +2,52 @@
 
 const ACCESS_KEY = "zen_access_token";
 const REFRESH_KEY = "zen_refresh_token";
+const LEGACY_ACCESS_KEY = "access";
+const LEGACY_REFRESH_KEY = "refresh";
 const USER_KEY = "zen_user";
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://api.zenqrmenu.com";
 
 export function getToken(): string | null {
-  return localStorage.getItem(ACCESS_KEY);
+  return localStorage.getItem(ACCESS_KEY) || localStorage.getItem(LEGACY_ACCESS_KEY);
 }
 
 export function setToken(token: string): void {
   localStorage.setItem(ACCESS_KEY, token);
+  localStorage.setItem(LEGACY_ACCESS_KEY, token);
 }
 
 export function getRefreshToken(): string | null {
-  return localStorage.getItem(REFRESH_KEY);
+  return localStorage.getItem(REFRESH_KEY) || localStorage.getItem(LEGACY_REFRESH_KEY);
 }
 
 export function setRefreshToken(token: string): void {
   localStorage.setItem(REFRESH_KEY, token);
+  localStorage.setItem(LEGACY_REFRESH_KEY, token);
 }
 
 export function clearToken(): void {
   localStorage.removeItem(ACCESS_KEY);
   localStorage.removeItem(REFRESH_KEY);
+  localStorage.removeItem(LEGACY_ACCESS_KEY);
+  localStorage.removeItem(LEGACY_REFRESH_KEY);
 }
 
 /** Build Authorization header if token exists */
 export function authHeaders(): Record<string, string> {
   const token = getToken();
   return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
+function getCookie(name: string): string | null {
+  if (typeof document === "undefined") return null;
+
+  const value = document.cookie
+    .split("; ")
+    .find((row) => row.startsWith(`${name}=`))
+    ?.split("=")[1];
+
+  return value ? decodeURIComponent(value) : null;
 }
 
 /** Persist user info across refreshes */
@@ -85,6 +102,12 @@ export async function authFetch(url: string, options: RequestInit = {}): Promise
   const headers = new Headers(options.headers);
   const token = getToken();
   if (token) headers.set("Authorization", `Bearer ${token}`);
+
+  const method = (options.method || "GET").toUpperCase();
+  if (!["GET", "HEAD", "OPTIONS", "TRACE"].includes(method)) {
+    const csrfToken = getCookie("csrftoken");
+    if (csrfToken) headers.set("X-CSRFToken", csrfToken);
+  }
 
   let res = await fetch(url, { ...options, headers });
 
