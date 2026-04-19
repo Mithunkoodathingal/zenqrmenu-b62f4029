@@ -88,7 +88,7 @@ export async function authFetch(url: string, options: RequestInit = {}): Promise
 
   let res = await fetch(url, { ...options, headers });
 
-  if (res.status === 401) {
+  if (res.status === 401 || res.status === 403) {
     const refreshed = await refreshAccessToken();
     if (refreshed) {
       const newToken = getToken();
