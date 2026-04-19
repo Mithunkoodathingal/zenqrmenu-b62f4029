@@ -127,7 +127,7 @@ export async function verifyPayment(data: PaymentVerification): Promise<{ succes
 // ─── Auth ───
 
 export async function apiResendVerification(email: string): Promise<{ success?: boolean; message?: string; error?: string }> {
-  const res = await fetch(`${BASE_URL}/api/resend-verification/`, {
+  const res = await fetch(`${BASE_URL}/api/auth/resend-verification/`, {
     method: "POST",
     credentials: "include",
     headers: { "Content-Type": "application/json" },
@@ -137,7 +137,7 @@ export async function apiResendVerification(email: string): Promise<{ success?: 
 }
 
 export async function apiPasswordReset(email: string): Promise<{ success?: boolean; message?: string; error?: string }> {
-  const res = await fetch(`${BASE_URL}/api/password/reset/`, {
+  const res = await fetch(`${BASE_URL}/api/auth/password/reset/`, {
     method: "POST",
     credentials: "include",
     headers: { "Content-Type": "application/json" },
@@ -152,7 +152,7 @@ export async function apiPasswordResetConfirm(data: {
   new_password1: string;
   new_password2: string;
 }): Promise<{ success?: boolean; message?: string; error?: string; errors?: Record<string, string[]> }> {
-  const res = await fetch(`${BASE_URL}/api/password/reset/confirm/`, {
+  const res = await fetch(`${BASE_URL}/api/auth/password/reset/confirm/`, {
     method: "POST",
     credentials: "include",
     headers: { "Content-Type": "application/json" },
@@ -167,7 +167,7 @@ export async function apiRegister(data: {
   password1: string;
   password2: string;
 }): Promise<{ success: boolean; message?: string; errors?: Record<string, string[]> }> {
-  const res = await fetch(`${BASE_URL}/api/register/`, {
+  const res = await fetch(`${BASE_URL}/api/auth/register/`, {
     method: "POST",
     credentials: "include",
     headers: { "Content-Type": "application/json" },
@@ -180,7 +180,7 @@ export async function apiLogin(data: {
   username: string;
   password: string;
 }): Promise<LoginResponse> {
-  const res = await fetch(`${BASE_URL}/api/login/`, {
+  const res = await fetch(`${BASE_URL}/api/auth/login/`, {
     method: "POST",
     credentials: "include",
     headers: { "Content-Type": "application/json" },
@@ -199,7 +199,7 @@ export async function apiLogin(data: {
 }
 
 export async function apiLogout(): Promise<{ success: boolean }> {
-  const res = await fetch(`${BASE_URL}/api/logout/`, {
+  const res = await fetch(`${BASE_URL}/api/auth/logout/`, {
     method: "POST",
     credentials: "include",
   });
@@ -207,7 +207,7 @@ export async function apiLogout(): Promise<{ success: boolean }> {
 }
 
 export async function apiGetUser(): Promise<CurrentUserResponse> {
-  const res = await fetch(`${BASE_URL}/api/user/`, {
+  const res = await fetch(`${BASE_URL}/api/auth/user/`, {
     credentials: "include",
     headers: { "Accept": "application/json" },
   });
