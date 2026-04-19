@@ -46,7 +46,7 @@ const createEmptyItemForm = (defaultCategory?: number): MenuItemFormState => ({
   is_veg: true,
 });
 
-const MenuManager = ({ onNavigateToRestaurant }: { onNavigateToRestaurant?: () => void }) => {
+const MenuManager = ({ onNavigateToRestaurant, onFirstItemCreated }: { onNavigateToRestaurant?: () => void; onFirstItemCreated?: () => void }) => {
   const navigate = useNavigate();
   const { data: restaurant, isLoading: restaurantLoading } = useRestaurantProfile();
   const { data: categories = [], isLoading: catsLoading } = useCategories();
@@ -146,11 +146,16 @@ const MenuManager = ({ onNavigateToRestaurant }: { onNavigateToRestaurant?: () =
       ...(newItem.imageFile ? { image: newItem.imageFile } : {}),
     };
 
+    const wasEmpty = items.length === 0;
+
     addItem.mutate(payload, {
       onSuccess: () => {
         resetNewItem();
         setShowAddItem(false);
         setExpandedCats((prev) => new Set(prev).add(Number(payload.category)));
+        if (wasEmpty && onFirstItemCreated) {
+          onFirstItemCreated();
+        }
       },
     });
   };
