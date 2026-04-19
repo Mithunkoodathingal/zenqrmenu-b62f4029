@@ -304,7 +304,7 @@ const DashboardPage = () => {
       <main className="flex-1 lg:ml-64 lg:p-8 p-4 pt-28 lg:pt-8 overflow-auto">
         {/* Show Restaurant Settings when navigated there during onboarding */}
         {onboardingStep > 0 && activeTab === "restaurant" ? (
-          <RestaurantSettings />
+          <RestaurantSettings onSavedFirstTime={() => setActiveTab("menu")} />
         ) : onboardingStep > 0 ? (
           <OnboardingWizard
             currentStep={onboardingStep as 1 | 2}
@@ -312,13 +312,20 @@ const DashboardPage = () => {
           />
         ) : (
           <>
-            {activeTab === "menu" && <MenuManager onNavigateToRestaurant={() => setActiveTab("restaurant")} />}
+            {activeTab === "menu" && (
+              <MenuManager
+                onNavigateToRestaurant={() => setActiveTab("restaurant")}
+                onFirstItemCreated={() => setActiveTab("qr")}
+              />
+            )}
 
             {activeTab === "orders" && <OrdersManager onPendingCountChange={setPendingOrderCount} />}
 
             {activeTab === "qr" && <QRManager />}
 
-            {activeTab === "restaurant" && <RestaurantSettings />}
+            {activeTab === "restaurant" && (
+              <RestaurantSettings onSavedFirstTime={() => setActiveTab("menu")} />
+            )}
 
             {activeTab === "analytics" && <AnalyticsDashboard />}
           </>
