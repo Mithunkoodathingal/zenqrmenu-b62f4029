@@ -149,7 +149,6 @@ export async function apiRegister(data: {
 }): Promise<{ success: boolean; message?: string; errors?: Record<string, string[]> }> {
   const res = await fetch(`${BASE_URL}/api/register/`, {
     method: "POST",
-    credentials: "include",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
   });
@@ -160,9 +159,9 @@ export async function apiLogin(data: {
   username: string;
   password: string;
 }): Promise<LoginResponse> {
-  const res = await fetch(`${BASE_URL}/api/login/`, {
+  // Use the JWT endpoint mounted at /api/auth/login/ in Django
+  const res = await fetch(`${BASE_URL}/api/auth/login/`, {
     method: "POST",
-    credentials: "include",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
   });
@@ -171,9 +170,8 @@ export async function apiLogin(data: {
     throw new Error("Invalid login response");
   }
   const json = await res.json();
-  // Pass through error fields from 400/403 responses
   if (!res.ok) {
-    return { error: json.error || json.message || "Login failed", email: json.email };
+    return { error: json.error || json.detail || json.message || "Login failed", email: json.email };
   }
   return json;
 }
