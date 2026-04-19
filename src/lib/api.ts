@@ -187,8 +187,7 @@ export async function apiLogout(): Promise<{ success: boolean }> {
 }
 
 export async function apiGetUser(): Promise<CurrentUserResponse> {
-  const res = await fetch(`${BASE_URL}/api/user/`, {
-    credentials: "include",
+  const res = await authFetch(`${BASE_URL}/api/user/`, {
     headers: { "Accept": "application/json" },
   });
 
