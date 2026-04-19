@@ -131,8 +131,11 @@ const PricingPage = () => {
     }
 
     if (plan.name === "Free") {
-      navigate("/register");
-      return;
+      if (!isLoggedIn) {
+        navigate("/register");
+        return;
+      }
+      // Logged-in user on Free plan — fall through to createSubscription to activate it
     }
     if (plan.name === "Enterprise" && plan.price === 0) {
       window.location.href = "mailto:hello@zenqrmenu.com?subject=Enterprise%20Plan%20Inquiry";
