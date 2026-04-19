@@ -304,6 +304,28 @@ const QRManager = ({ onFirstQRCreated }: { onFirstQRCreated?: () => void } = {})
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      {/* First QR Success Dialog */}
+      <Dialog open={showFirstQRSuccess} onOpenChange={setShowFirstQRSuccess}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
+              <Sparkles className="h-6 w-6 text-primary" />
+            </div>
+            <DialogTitle className="text-center text-xl">🎉 Your First QR is Ready!</DialogTitle>
+            <DialogDescription className="text-center">
+              You can now place this QR on your table. Want to add more tables{hasLimit ? ` (up to ${canAddLimit} on your current plan)` : ""}, or polish your menu first?
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="flex-col gap-2 sm:flex-col">
+            <Button variant="hero" className="w-full" onClick={() => setShowFirstQRSuccess(false)}>
+              Add More Tables
+            </Button>
+            <Button variant="outline" className="w-full" onClick={() => { setShowFirstQRSuccess(false); navigate("/dashboard?tab=menu"); }}>
+              Optimize My Menu
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
