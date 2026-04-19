@@ -79,10 +79,13 @@ export async function fetchPlans(): Promise<Plan[]> {
 
 // Create subscription + Razorpay order
 export async function createSubscription(planId: string | number): Promise<RazorpayOrder> {
-  const res = await fetch(`${BASE_URL}/subscription/api/create/`, {
+  if (!getToken()) {
+    throw new Error("LOGIN_REQUIRED");
+  }
+  const res = await authFetch(`${BASE_URL}/subscription/api/create/`, {
     method: "POST",
     credentials: "include",
-    headers: { "Content-Type": "application/json", "Accept": "application/json", ...authHeaders() },
+    headers: { "Content-Type": "application/json", "Accept": "application/json" },
     body: JSON.stringify({ plan_id: planId }),
   });
   if (res.status === 401 || res.status === 403) {
@@ -90,7 +93,6 @@ export async function createSubscription(planId: string | number): Promise<Razor
   }
   const contentType = res.headers.get("content-type") || "";
   if (!res.ok) {
-    // Try to extract a useful error message from the response
     let detail = "";
     try {
       if (contentType.includes("application/json")) {
@@ -112,10 +114,10 @@ export async function createSubscription(planId: string | number): Promise<Razor
 
 // Verify payment after Razorpay checkout
 export async function verifyPayment(data: PaymentVerification): Promise<{ success: boolean; message?: string }> {
-  const res = await fetch(`${BASE_URL}/subscription/api/verify/`, {
+  const res = await authFetch(`${BASE_URL}/subscription/api/verify/`, {
     method: "POST",
     credentials: "include",
-    headers: { "Content-Type": "application/json", ...authHeaders() },
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
   });
   if (!res.ok) throw new Error("Payment verification failed");
