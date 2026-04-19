@@ -97,11 +97,15 @@ export async function refreshAccessToken(): Promise<boolean> {
   }
 }
 
-/** Fetch with auto-refresh: if 401, try refreshing the token and retry once */
+/** Fetch with auto-refresh: if 401/403, try refreshing the token and retry once */
 export async function authFetch(url: string, options: RequestInit = {}): Promise<Response> {
   const headers = new Headers(options.headers);
   const token = getToken();
-  if (token) headers.set("Authorization", `Bearer ${token}`);
+  if (token) {
+    headers.set("Authorization", `Bearer ${token}`);
+  } else {
+    console.warn("[authFetch] No access token in localStorage for:", url);
+  }
 
   const method = (options.method || "GET").toUpperCase();
   if (!["GET", "HEAD", "OPTIONS", "TRACE"].includes(method)) {
@@ -109,14 +113,20 @@ export async function authFetch(url: string, options: RequestInit = {}): Promise
     if (csrfToken) headers.set("X-CSRFToken", csrfToken);
   }
 
+  console.log(`[authFetch] ${method} ${url} | Auth: ${headers.has("Authorization") ? "Bearer ***" : "MISSING"}`);
+
   let res = await fetch(url, { ...options, headers });
 
   if (res.status === 401 || res.status === 403) {
+    console.warn(`[authFetch] ${res.status} on ${url} — attempting token refresh`);
     const refreshed = await refreshAccessToken();
     if (refreshed) {
       const newToken = getToken();
       if (newToken) headers.set("Authorization", `Bearer ${newToken}`);
       res = await fetch(url, { ...options, headers });
+      console.log(`[authFetch] retry status: ${res.status}`);
+    } else {
+      console.error("[authFetch] Refresh failed — user must re-login");
     }
   }
 

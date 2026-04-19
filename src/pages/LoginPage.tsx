@@ -36,7 +36,18 @@ const LoginPage = () => {
 
       // Store tokens
       const accessToken = res.access ?? res.token ?? res.access_token ?? res.jwt;
-      if (accessToken) setToken(accessToken);
+      if (accessToken) {
+        setToken(accessToken);
+        console.log("[Login] Access token stored:", accessToken.slice(0, 20) + "...");
+      } else {
+        console.error("[Login] No access token in response!", res);
+        toast({
+          title: "Login Issue",
+          description: "Server did not return an access token. Contact support.",
+          variant: "destructive",
+        });
+        return;
+      }
       if (res.refresh) setRefreshToken(res.refresh);
 
       const user =
