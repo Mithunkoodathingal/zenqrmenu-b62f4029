@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import AnalyticsDashboard from "@/components/dashboard/AnalyticsDashboard";
 import {
   QrCode, Utensils, Settings, BarChart3, LogOut,
@@ -39,9 +39,34 @@ const PlanBadge = () => {
   );
 };
 
+type DashboardTab = "menu" | "orders" | "qr" | "restaurant" | "analytics";
+
 const DashboardPage = () => {
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState<"menu" | "orders" | "qr" | "restaurant" | "analytics">("menu");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialTab = (searchParams.get("tab") as DashboardTab) || "menu";
+  const [activeTab, setActiveTab] = useState<DashboardTab>(
+    ["menu", "orders", "qr", "restaurant", "analytics"].includes(initialTab) ? initialTab : "menu"
+  );
+
+  // Sync ?tab= query param when it changes externally (e.g. arriving from PaymentSuccess)
+  useEffect(() => {
+    const t = searchParams.get("tab") as DashboardTab | null;
+    if (t && ["menu", "orders", "qr", "restaurant", "analytics"].includes(t) && t !== activeTab) {
+      setActiveTab(t);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
+
+  // Clear the query param after consuming it so navigation stays clean
+  useEffect(() => {
+    if (searchParams.get("tab")) {
+      const next = new URLSearchParams(searchParams);
+      next.delete("tab");
+      setSearchParams(next, { replace: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [showAccountMenu, setShowAccountMenu] = useState(false);
   const [pendingOrderCount, setPendingOrderCount] = useState(0);
   const accountMenuRef = useRef<HTMLDivElement>(null);
