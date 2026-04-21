@@ -70,7 +70,7 @@ const MenuViewPage = () => {
     });
   };
 
-  const { data: menuData, isLoading, isError } = usePublicMenu(tableId || null);
+  const { data: menuData, isLoading, isError, error } = usePublicMenu(tableId || null);
 
   const addToCart = (item: { id: number; name: string; price: number }) => {
     setCart((prev) => {
@@ -145,7 +145,10 @@ const MenuViewPage = () => {
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
         <Card className="p-8 text-center max-w-sm">
           <h2 className="text-lg font-bold mb-2">Menu Not Found</h2>
-          <p className="text-sm text-muted-foreground">Could not load the menu. The restaurant may not exist or the link is invalid.</p>
+          <p className="text-sm text-muted-foreground">
+            {error instanceof Error ? error.message : "Could not load the menu. The restaurant may not exist or the link is invalid."}
+          </p>
+          <p className="text-xs text-muted-foreground mt-3">Table ID: {tableId}</p>
         </Card>
       </div>
     );

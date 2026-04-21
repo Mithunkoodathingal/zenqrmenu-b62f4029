@@ -289,10 +289,21 @@ export async function deleteTable(tableId: number): Promise<void> {
 // ─── Public Menu (no auth) ───
 
 export async function fetchPublicMenu(tableId: string): Promise<PublicMenuData> {
-  const res = await fetch(`${BASE_URL}/menu/api/table/${tableId}/`, {
-    headers: { Accept: "application/json" },
-  });
-  if (!res.ok) throw new Error("Menu not found");
+  const url = `${BASE_URL}/menu/api/table/${tableId}/`;
+  let res: Response;
+  try {
+    res = await fetch(url, { headers: { Accept: "application/json" } });
+  } catch (err) {
+    console.error("[fetchPublicMenu] network error", url, err);
+    throw new Error(`Network error reaching ${url}. Check CORS / connectivity.`);
+  }
+  if (!res.ok) {
+    let detail = "";
+    try { detail = await res.text(); } catch {}
+    console.error("[fetchPublicMenu] non-OK", res.status, url, detail);
+    if (res.status === 404) throw new Error(`Table #${tableId} not found on server.`);
+    throw new Error(`Menu fetch failed (${res.status}): ${detail.slice(0, 200)}`);
+  }
   const data = await res.json();
   console.log("[fetchPublicMenu] raw API response:", JSON.stringify(data).substring(0, 2000));
   return normalizePublicMenuData(data);
