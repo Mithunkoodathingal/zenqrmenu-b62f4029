@@ -164,15 +164,40 @@ const MenuViewPage = () => {
         const updates = await Promise.all(ids.map((id) => fetchPublicOrder(id)));
         if (cancelled) return;
         console.log("[MenuView] poll updates:", updates.map((u) => u && { id: u.id, status: u.status }));
+        const updatesById = new Map(
+          updates
+            .filter((update): update is Order => Boolean(update?.id))
+            .map((update) => [update.id, update])
+        );
+
         setActiveOrders((prev) =>
           prev.map((o) => {
-            const match = updates.find((u) => u && u.id === o.id);
+            const match = updatesById.get(o.id);
             if (!match) return o;
             if (match.status !== o.status) {
               console.log(`[MenuView] order #${o.id} status: ${o.status} -> ${match.status}`);
             }
-            if (match.status === o.status && match.total_price === o.total_price) return o;
-            return { ...match };
+
+            const nextOrder: Order = {
+              ...o,
+              ...match,
+              items: match.items.length > 0 ? match.items : o.items,
+              customer_name: match.customer_name ?? o.customer_name,
+              customer_phone: match.customer_phone ?? o.customer_phone,
+              table_number: match.table_number || o.table_number,
+              total_price: match.total_price > 0 ? match.total_price : o.total_price,
+            };
+
+            if (
+              nextOrder.status === o.status &&
+              nextOrder.total_price === o.total_price &&
+              nextOrder.table === o.table &&
+              nextOrder.table_number === o.table_number
+            ) {
+              return o;
+            }
+
+            return nextOrder;
           })
         );
       } catch (err) {
