@@ -22,17 +22,51 @@ const STATUS_STEPS = [
   { key: "completed", label: "Completed", icon: PartyPopper, description: "Enjoy! Table is ready for the next order" },
 ] as const;
 
-// Backend may use "ready" or skip directly to "completed"; map gracefully
 function getStatusStepIndex(status: string): number {
-  const map: Record<string, number> = {
-    pending: 0,
-    confirmed: 1,
-    preparing: 2,
-    ready: 3,
-    completed: 4,
-    cancelled: -1,
+  switch (status) {
+    case "pending":
+      return 0;
+    case "confirmed":
+      return 1;
+    case "preparing":
+      return 2;
+    case "ready":
+      return 3;
+    case "completed":
+      return 4;
+    case "cancelled":
+      return -1;
+    default:
+      return 0;
+  }
+}
+
+function normalizeClientOrder(order: Order): Order {
+  return {
+    ...order,
+    id: Number(order.id),
+    table: Number(order.table ?? 0),
+    table_number: String(order.table_number ?? order.table ?? ""),
+    total_price: Number(order.total_price ?? 0),
+    status: (order.status || "pending") as Order["status"],
+    items: Array.isArray(order.items) ? order.items : [],
   };
-  return map[status] ?? 0;
+}
+
+function mergeOrderUpdate(currentOrder: Order, incomingOrder: Order): Order {
+  const normalizedCurrent = normalizeClientOrder(currentOrder);
+  const normalizedIncoming = normalizeClientOrder(incomingOrder);
+
+  return {
+    ...normalizedCurrent,
+    ...normalizedIncoming,
+    id: normalizedIncoming.id || normalizedCurrent.id,
+    items: normalizedIncoming.items.length > 0 ? normalizedIncoming.items : normalizedCurrent.items,
+    customer_name: normalizedIncoming.customer_name ?? normalizedCurrent.customer_name,
+    customer_phone: normalizedIncoming.customer_phone ?? normalizedCurrent.customer_phone,
+    table_number: normalizedIncoming.table_number || normalizedCurrent.table_number,
+    total_price: normalizedIncoming.total_price > 0 ? normalizedIncoming.total_price : normalizedCurrent.total_price,
+  };
 }
 
 type CartItem = {
@@ -121,11 +155,13 @@ const MenuViewPage = () => {
       const raw = localStorage.getItem(ACTIVE_ORDER_KEY(tableId));
       if (!raw) return;
       const saved = JSON.parse(raw);
-      // Backward compat: previously stored a single Order object
-      if (Array.isArray(saved)) {
-        setActiveOrders(saved.filter((o: Order) => o && o.id));
-      } else if (saved && saved.id) {
-        setActiveOrders([saved as Order]);
+      const restoredOrders = Array.isArray(saved) ? saved : [saved];
+      const normalizedOrders = restoredOrders
+        .filter((order: Order | null | undefined) => order && Number.isFinite(Number(order.id)))
+        .map((order: Order) => normalizeClientOrder(order));
+
+      if (normalizedOrders.length > 0) {
+        setActiveOrders(normalizedOrders);
       }
     } catch {
       /* ignore */
@@ -155,7 +191,8 @@ const MenuViewPage = () => {
 
   useEffect(() => {
     if (!tableId || !inFlightIdsKey) return;
-    const ids = inFlightIdsKey.split(",").map(Number);
+    const ids = inFlightIdsKey.split(",").map((id) => Number(id)).filter(Number.isFinite);
+    if (ids.length === 0) return;
 
     let cancelled = false;
 
@@ -167,39 +204,38 @@ const MenuViewPage = () => {
         const updatesById = new Map(
           updates
             .filter((update): update is Order => Boolean(update?.id))
-            .map((update) => [update.id, update])
+            .map((update) => [Number(update.id), normalizeClientOrder(update)])
         );
 
-        setActiveOrders((prev) =>
-          prev.map((o) => {
-            const match = updatesById.get(o.id);
-            if (!match) return o;
-            if (match.status !== o.status) {
-              console.log(`[MenuView] order #${o.id} status: ${o.status} -> ${match.status}`);
+        setActiveOrders((prev) => {
+          let hasChanged = false;
+
+          const nextOrders = prev.map((order) => {
+            const currentOrder = normalizeClientOrder(order);
+            const match = updatesById.get(Number(currentOrder.id));
+            if (!match) return currentOrder;
+
+            const nextOrder = mergeOrderUpdate(currentOrder, match);
+            const orderChanged =
+              nextOrder.status !== currentOrder.status ||
+              nextOrder.total_price !== currentOrder.total_price ||
+              nextOrder.table !== currentOrder.table ||
+              nextOrder.table_number !== currentOrder.table_number ||
+              nextOrder.customer_name !== currentOrder.customer_name ||
+              nextOrder.customer_phone !== currentOrder.customer_phone ||
+              nextOrder.items.length !== currentOrder.items.length;
+
+            if (orderChanged) {
+              hasChanged = true;
+              console.log(`[MenuView] order #${currentOrder.id} status: ${currentOrder.status} -> ${nextOrder.status}`);
+              return nextOrder;
             }
 
-            const nextOrder: Order = {
-              ...o,
-              ...match,
-              items: match.items.length > 0 ? match.items : o.items,
-              customer_name: match.customer_name ?? o.customer_name,
-              customer_phone: match.customer_phone ?? o.customer_phone,
-              table_number: match.table_number || o.table_number,
-              total_price: match.total_price > 0 ? match.total_price : o.total_price,
-            };
+            return currentOrder;
+          });
 
-            if (
-              nextOrder.status === o.status &&
-              nextOrder.total_price === o.total_price &&
-              nextOrder.table === o.table &&
-              nextOrder.table_number === o.table_number
-            ) {
-              return o;
-            }
-
-            return nextOrder;
-          })
-        );
+          return hasChanged ? [...nextOrders] : prev;
+        });
       } catch (err) {
         console.warn("[MenuView] poll failed:", err);
       }
@@ -237,7 +273,7 @@ const MenuViewPage = () => {
       });
       setOrderPlaced(true);
       if (newOrder) {
-        setActiveOrders((prev) => [...prev, newOrder]);
+        setActiveOrders((prev) => [...prev, normalizeClientOrder(newOrder)]);
       }
       setTimeout(() => {
         setCart([]);
