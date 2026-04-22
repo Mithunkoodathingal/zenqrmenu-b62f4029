@@ -90,9 +90,40 @@ export async function createOrder(payload: CreateOrderPayload): Promise<Order | 
   if (!rawBody) return null;
 
   try {
-    return JSON.parse(rawBody);
+    const parsed = JSON.parse(rawBody);
+    return normalizeOrder(parsed);
   } catch {
     return null;
+  }
+}
+
+// ─── Public: Fetch order status by ID (no auth) ───
+
+export async function fetchPublicOrder(orderId: number): Promise<Order | null> {
+  try {
+    const res = await fetch(`${BASE_URL}/menu/api/orders/${orderId}/`, {
+      headers: { Accept: "application/json" },
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return normalizeOrder(data);
+  } catch {
+    return null;
+  }
+}
+
+// ─── Public: Fetch active orders for a table (no auth) ───
+
+export async function fetchTableOrders(tableId: number | string): Promise<Order[]> {
+  try {
+    const res = await fetch(`${BASE_URL}/menu/api/table/${tableId}/orders/`, {
+      headers: { Accept: "application/json" },
+    });
+    if (!res.ok) return [];
+    const data = await res.json();
+    return Array.isArray(data) ? data.map(normalizeOrder) : [];
+  } catch {
+    return [];
   }
 }
 
