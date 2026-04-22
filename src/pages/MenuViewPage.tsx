@@ -144,26 +144,49 @@ const MenuViewPage = () => {
     } catch { /* ignore */ }
   }, [activeOrders, tableId]);
 
-  // ─── Poll status for any in-flight orders ───
+  // ─── Poll status for any in-flight orders (every 4s) ───
+  // Depend on a stable comma-joined list of in-flight IDs so the interval
+  // is not torn down & recreated on every state update.
+  const inFlightIdsKey = activeOrders
+    .filter((o) => o.status !== "completed" && o.status !== "cancelled")
+    .map((o) => o.id)
+    .sort((a, b) => a - b)
+    .join(",");
+
   useEffect(() => {
-    if (!tableId) return;
-    const inFlight = activeOrders.filter(
-      (o) => o.status !== "completed" && o.status !== "cancelled"
-    );
-    if (inFlight.length === 0) return;
+    if (!tableId || !inFlightIdsKey) return;
+    const ids = inFlightIdsKey.split(",").map(Number);
 
-    const interval = setInterval(async () => {
-      const updates = await Promise.all(inFlight.map((o) => fetchPublicOrder(o.id)));
-      setActiveOrders((prev) =>
-        prev.map((o) => {
-          const match = updates.find((u) => u && u.id === o.id);
-          return match || o;
-        })
-      );
-    }, 8000);
+    let cancelled = false;
 
-    return () => clearInterval(interval);
-  }, [activeOrders, tableId]);
+    const poll = async () => {
+      try {
+        const updates = await Promise.all(ids.map((id) => fetchPublicOrder(id)));
+        if (cancelled) return;
+        console.log("[MenuView] poll updates:", updates.map((u) => u && { id: u.id, status: u.status }));
+        setActiveOrders((prev) =>
+          prev.map((o) => {
+            const match = updates.find((u) => u && u.id === o.id);
+            if (!match) return o;
+            // Only replace when something actually changed to avoid extra renders.
+            if (match.status === o.status && match.total_price === o.total_price) return o;
+            return match;
+          })
+        );
+      } catch (err) {
+        console.warn("[MenuView] poll failed:", err);
+      }
+    };
+
+    // Fire immediately, then every 4s.
+    poll();
+    const interval = setInterval(poll, 4000);
+
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
+  }, [tableId, inFlightIdsKey]);
 
   const dismissOrder = (orderId: number) => {
     setActiveOrders((prev) => prev.filter((o) => o.id !== orderId));
