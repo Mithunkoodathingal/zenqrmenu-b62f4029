@@ -5,12 +5,35 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ShoppingCart, Plus, Minus, X, Send, Loader2, ChevronLeft, ChevronRight, ChevronDown, ChevronUp } from "lucide-react";
+import { ShoppingCart, Plus, Minus, X, Send, Loader2, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, ChefHat, CheckCircle2, Clock, Utensils, PartyPopper } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { usePublicMenu } from "@/hooks/useRestaurantData";
 import { resolveImageUrl } from "@/lib/restaurantApi";
-import { createOrder } from "@/lib/orderApi";
+import { createOrder, fetchPublicOrder, type Order } from "@/lib/orderApi";
 import { toast } from "sonner";
+
+const ACTIVE_ORDER_KEY = (tableId: string) => `zenqr_active_order_${tableId}`;
+
+const STATUS_STEPS = [
+  { key: "pending", label: "Order Received", icon: Clock, description: "Waiting for the kitchen to confirm" },
+  { key: "confirmed", label: "Confirmed", icon: CheckCircle2, description: "Kitchen has confirmed your order" },
+  { key: "preparing", label: "Preparing", icon: ChefHat, description: "Your food is being prepared" },
+  { key: "ready", label: "Ready for Delivery", icon: Utensils, description: "Your food is on its way to your table" },
+  { key: "completed", label: "Completed", icon: PartyPopper, description: "Enjoy! Table is ready for the next order" },
+] as const;
+
+// Backend may use "ready" or skip directly to "completed"; map gracefully
+function getStatusStepIndex(status: string): number {
+  const map: Record<string, number> = {
+    pending: 0,
+    confirmed: 1,
+    preparing: 2,
+    ready: 3,
+    completed: 4,
+    cancelled: -1,
+  };
+  return map[status] ?? 0;
+}
 
 type CartItem = {
   id: number;
