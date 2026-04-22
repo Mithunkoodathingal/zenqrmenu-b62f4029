@@ -114,46 +114,59 @@ const MenuViewPage = () => {
   const totalItems = cart.reduce((s, c) => s + c.quantity, 0);
   const totalPrice = cart.reduce((s, c) => s + c.price * c.quantity, 0);
 
-  // ─── Restore active order from localStorage on mount ───
+  // ─── Restore active orders from localStorage on mount ───
   useEffect(() => {
     if (!tableId) return;
     try {
       const raw = localStorage.getItem(ACTIVE_ORDER_KEY(tableId));
       if (!raw) return;
-      const saved = JSON.parse(raw) as Order;
-      if (saved && saved.id) {
-        setActiveOrder(saved);
-        setShowStatus(true);
+      const saved = JSON.parse(raw);
+      // Backward compat: previously stored a single Order object
+      if (Array.isArray(saved)) {
+        setActiveOrders(saved.filter((o: Order) => o && o.id));
+      } else if (saved && saved.id) {
+        setActiveOrders([saved as Order]);
       }
     } catch {
       /* ignore */
     }
   }, [tableId]);
 
-  // ─── Poll order status while there's an active non-completed order ───
+  // ─── Persist whenever activeOrders changes ───
   useEffect(() => {
-    if (!activeOrder || !tableId) return;
-    if (activeOrder.status === "completed" || activeOrder.status === "cancelled") return;
+    if (!tableId) return;
+    try {
+      if (activeOrders.length === 0) {
+        localStorage.removeItem(ACTIVE_ORDER_KEY(tableId));
+      } else {
+        localStorage.setItem(ACTIVE_ORDER_KEY(tableId), JSON.stringify(activeOrders));
+      }
+    } catch { /* ignore */ }
+  }, [activeOrders, tableId]);
+
+  // ─── Poll status for any in-flight orders ───
+  useEffect(() => {
+    if (!tableId) return;
+    const inFlight = activeOrders.filter(
+      (o) => o.status !== "completed" && o.status !== "cancelled"
+    );
+    if (inFlight.length === 0) return;
 
     const interval = setInterval(async () => {
-      const updated = await fetchPublicOrder(activeOrder.id);
-      if (updated) {
-        setActiveOrder(updated);
-        try {
-          localStorage.setItem(ACTIVE_ORDER_KEY(tableId), JSON.stringify(updated));
-        } catch { /* ignore */ }
-      }
+      const updates = await Promise.all(inFlight.map((o) => fetchPublicOrder(o.id)));
+      setActiveOrders((prev) =>
+        prev.map((o) => {
+          const match = updates.find((u) => u && u.id === o.id);
+          return match || o;
+        })
+      );
     }, 8000);
 
     return () => clearInterval(interval);
-  }, [activeOrder, tableId]);
+  }, [activeOrders, tableId]);
 
-  const clearActiveOrder = () => {
-    if (tableId) {
-      try { localStorage.removeItem(ACTIVE_ORDER_KEY(tableId)); } catch { /* ignore */ }
-    }
-    setActiveOrder(null);
-    setShowStatus(false);
+  const dismissOrder = (orderId: number) => {
+    setActiveOrders((prev) => prev.filter((o) => o.id !== orderId));
   };
 
   const placeOrder = async () => {
@@ -173,11 +186,8 @@ const MenuViewPage = () => {
         })),
       });
       setOrderPlaced(true);
-      if (newOrder && tableId) {
-        setActiveOrder(newOrder);
-        try {
-          localStorage.setItem(ACTIVE_ORDER_KEY(tableId), JSON.stringify(newOrder));
-        } catch { /* ignore */ }
+      if (newOrder) {
+        setActiveOrders((prev) => [...prev, newOrder]);
       }
       setTimeout(() => {
         setCart([]);
@@ -185,7 +195,6 @@ const MenuViewPage = () => {
         setOrderPlaced(false);
         setCustomerName("");
         setCustomerPhone("");
-        if (newOrder) setShowStatus(true);
       }, 2000);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Failed to place order. Please try again.");
