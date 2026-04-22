@@ -55,8 +55,7 @@ const MenuViewPage = () => {
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [expandedItems, setExpandedItems] = useState<Set<number>>(new Set());
-  const [activeOrder, setActiveOrder] = useState<Order | null>(null);
-  const [showStatus, setShowStatus] = useState(false);
+  const [activeOrders, setActiveOrders] = useState<Order[]>([]);
   const catScrollRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
