@@ -41,7 +41,7 @@ export interface Order {
 }
 
 // Normalize raw backend order to our Order type
-function normalizeOrder(raw: any): Order {
+function normalizeOrder(raw: any, fallbackOrderId?: number): Order {
   const orderItems = (raw.order_items || raw.items || []).map((item: any) => ({
     id: item.id,
     menu_item_id: item.menu_item_id || item.food_item_id,
@@ -52,12 +52,12 @@ function normalizeOrder(raw: any): Order {
   }));
 
   return {
-    id: raw.id,
-    table: raw.table,
+    id: raw.id ?? fallbackOrderId ?? 0,
+    table: Number(raw.table ?? 0),
     table_number: String(raw.table_number || raw.table || ""),
     customer_name: raw.customer_name || undefined,
     customer_phone: raw.customer_phone || undefined,
-    total_price: parseFloat(raw.total_price_cached || raw.total_price || "0"),
+    total_price: parseFloat(raw.total_price_cached || raw.total_price || raw.total || "0"),
     status: raw.status || "pending",
     created_at: raw.created_at || new Date().toISOString(),
     items: orderItems,
@@ -122,7 +122,7 @@ export async function fetchPublicOrder(orderId: number): Promise<Order | null> {
     if (!rawBody) return null;
 
     const data = JSON.parse(rawBody);
-    return normalizeOrder(data);
+    return normalizeOrder(data, orderId);
   } catch (error) {
     console.warn("[fetchPublicOrder] error:", orderId, error);
     return null;
