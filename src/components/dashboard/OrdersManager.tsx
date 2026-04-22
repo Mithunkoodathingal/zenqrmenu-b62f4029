@@ -241,13 +241,35 @@ const OrdersManager = ({ onPendingCountChange }: OrdersManagerProps = {}) => {
                             size="sm"
                             variant="hero"
                             disabled={isUpdating}
+                            onClick={(e) => { e.stopPropagation(); handleStatusUpdate(order.id, "confirmed"); }}
+                          >
+                            {isUpdating ? <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" /> : <CheckCircle className="h-3.5 w-3.5 mr-1" />}
+                            Confirm
+                          </Button>
+                        )}
+                        {order.status === "confirmed" && (
+                          <Button
+                            size="sm"
+                            variant="hero"
+                            disabled={isUpdating}
                             onClick={(e) => { e.stopPropagation(); handleStatusUpdate(order.id, "preparing"); }}
                           >
                             {isUpdating ? <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" /> : <ChefHat className="h-3.5 w-3.5 mr-1" />}
                             Start Preparing
                           </Button>
                         )}
-                        {(order.status === "confirmed" || order.status === "preparing") && (
+                        {order.status === "preparing" && (
+                          <Button
+                            size="sm"
+                            variant="hero"
+                            disabled={isUpdating}
+                            onClick={(e) => { e.stopPropagation(); handleStatusUpdate(order.id, "ready"); }}
+                          >
+                            {isUpdating ? <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" /> : <Utensils className="h-3.5 w-3.5 mr-1" />}
+                            Mark Ready
+                          </Button>
+                        )}
+                        {order.status === "ready" && (
                           <Button
                             size="sm"
                             variant="hero"
