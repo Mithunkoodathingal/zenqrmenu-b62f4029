@@ -35,7 +35,7 @@ export interface Order {
   customer_name?: string;
   customer_phone?: string;
   total_price: number;
-  status: "pending" | "confirmed" | "preparing" | "completed" | "cancelled";
+  status: "pending" | "confirmed" | "preparing" | "ready" | "completed" | "cancelled";
   created_at: string;
   items: OrderItem[];
 }
