@@ -105,11 +105,12 @@ const OrdersManager = ({ onPendingCountChange }: OrdersManagerProps = {}) => {
     pending: orders.filter((o) => o.status === "pending").length,
     confirmed: orders.filter((o) => o.status === "confirmed").length,
     preparing: orders.filter((o) => o.status === "preparing").length,
+    ready: orders.filter((o) => o.status === "ready").length,
     completed: orders.filter((o) => o.status === "completed").length,
     cancelled: orders.filter((o) => o.status === "cancelled").length,
   };
 
-  const filterTabs: Array<"all" | Order["status"]> = ["all", "pending", "confirmed", "preparing", "completed", "cancelled"];
+  const filterTabs: Array<"all" | Order["status"]> = ["all", "pending", "confirmed", "preparing", "ready", "completed", "cancelled"];
 
   const formatTime = (dateStr: string) => {
     try {
