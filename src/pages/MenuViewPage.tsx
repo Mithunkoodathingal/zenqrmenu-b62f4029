@@ -168,9 +168,11 @@ const MenuViewPage = () => {
           prev.map((o) => {
             const match = updates.find((u) => u && u.id === o.id);
             if (!match) return o;
-            // Only replace when something actually changed to avoid extra renders.
+            if (match.status !== o.status) {
+              console.log(`[MenuView] order #${o.id} status: ${o.status} -> ${match.status}`);
+            }
             if (match.status === o.status && match.total_price === o.total_price) return o;
-            return match;
+            return { ...match };
           })
         );
       } catch (err) {

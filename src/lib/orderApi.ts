@@ -101,13 +101,30 @@ export async function createOrder(payload: CreateOrderPayload): Promise<Order | 
 
 export async function fetchPublicOrder(orderId: number): Promise<Order | null> {
   try {
-    const res = await fetch(`${BASE_URL}/menu/api/orders/${orderId}/public/`, {
-      headers: { Accept: "application/json" },
+    const url = `${BASE_URL}/menu/api/orders/${orderId}/public/?_=${Date.now()}`;
+    const res = await fetch(url, {
+      headers: {
+        Accept: "application/json",
+        "Cache-Control": "no-cache",
+        Pragma: "no-cache",
+      },
+      cache: "no-store",
     });
-    if (!res.ok) return null;
-    const data = await res.json();
+
+    const rawBody = await res.text().catch(() => "");
+    console.log("[fetchPublicOrder] response:", { orderId, status: res.status, body: rawBody });
+
+    if (!res.ok) {
+      console.warn("[fetchPublicOrder] failed:", orderId, res.status, rawBody);
+      return null;
+    }
+
+    if (!rawBody) return null;
+
+    const data = JSON.parse(rawBody);
     return normalizeOrder(data);
-  } catch {
+  } catch (error) {
+    console.warn("[fetchPublicOrder] error:", orderId, error);
     return null;
   }
 }
