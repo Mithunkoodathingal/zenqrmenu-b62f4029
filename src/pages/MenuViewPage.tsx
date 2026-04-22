@@ -334,6 +334,95 @@ const MenuViewPage = () => {
         </div>
       </header>
 
+      {/* Kitchen Status Banner */}
+      {activeOrder && showStatus && (
+        <div className="max-w-lg mx-auto px-4 pt-4">
+          <Card className="p-4 border-primary/30 bg-gradient-to-br from-primary/5 to-transparent shadow-card">
+            {activeOrder.status === "completed" ? (
+              <div className="flex items-start gap-3">
+                <div className="h-10 w-10 rounded-full bg-green-100 flex items-center justify-center shrink-0">
+                  <PartyPopper className="h-5 w-5 text-green-600" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-semibold text-sm">Order Completed!</h3>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    This table is now ready for the next order. Feel free to browse the menu again.
+                  </p>
+                  <Button size="sm" variant="outline" className="mt-3 h-8 text-xs" onClick={clearActiveOrder}>
+                    Place a new order
+                  </Button>
+                </div>
+              </div>
+            ) : activeOrder.status === "cancelled" ? (
+              <div className="flex items-start gap-3">
+                <div className="h-10 w-10 rounded-full bg-destructive/10 flex items-center justify-center shrink-0">
+                  <X className="h-5 w-5 text-destructive" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-semibold text-sm">Order Cancelled</h3>
+                  <p className="text-xs text-muted-foreground mt-0.5">Please speak to staff or place a new order.</p>
+                  <Button size="sm" variant="outline" className="mt-3 h-8 text-xs" onClick={clearActiveOrder}>
+                    Dismiss
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <>
+                <div className="flex items-center justify-between mb-4">
+                  <div>
+                    <p className="text-[10px] uppercase tracking-wide text-muted-foreground font-medium">Kitchen Status</p>
+                    <h3 className="font-bold text-sm">Order #{activeOrder.id}</h3>
+                  </div>
+                  <Badge variant="secondary" className="text-[10px] capitalize">
+                    {STATUS_STEPS[Math.max(0, getStatusStepIndex(activeOrder.status))]?.label || activeOrder.status}
+                  </Badge>
+                </div>
+                <div className="flex items-start justify-between">
+                  {STATUS_STEPS.slice(0, 4).map((step, idx) => {
+                    const currentIdx = getStatusStepIndex(activeOrder.status);
+                    const isDone = idx < currentIdx;
+                    const isCurrent = idx === currentIdx;
+                    const Icon = step.icon;
+                    return (
+                      <div key={step.key} className="flex flex-col items-center flex-1 relative">
+                        {idx > 0 && (
+                          <div
+                            className={`absolute right-1/2 top-3 h-0.5 w-full ${
+                              isDone || isCurrent ? "bg-primary" : "bg-muted"
+                            }`}
+                          />
+                        )}
+                        <div
+                          className={`relative h-6 w-6 rounded-full flex items-center justify-center z-10 transition-colors ${
+                            isDone
+                              ? "bg-primary text-primary-foreground"
+                              : isCurrent
+                              ? "bg-primary text-primary-foreground ring-4 ring-primary/20 animate-pulse"
+                              : "bg-muted text-muted-foreground"
+                          }`}
+                        >
+                          <Icon className="h-3 w-3" />
+                        </div>
+                        <span
+                          className={`text-[9px] mt-1.5 text-center leading-tight px-0.5 ${
+                            isCurrent ? "text-foreground font-semibold" : "text-muted-foreground"
+                          }`}
+                        >
+                          {step.label}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+                <p className="text-xs text-muted-foreground mt-3 text-center">
+                  {STATUS_STEPS[Math.max(0, getStatusStepIndex(activeOrder.status))]?.description}
+                </p>
+              </>
+            )}
+          </Card>
+        </div>
+      )}
+
       {/* Menu Items */}
       <main className="max-w-lg mx-auto px-4 py-4 pb-24">
         <div className="space-y-3">
