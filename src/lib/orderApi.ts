@@ -101,7 +101,7 @@ export async function createOrder(payload: CreateOrderPayload): Promise<Order | 
 
 export async function fetchPublicOrder(orderId: number): Promise<Order | null> {
   try {
-    const res = await fetch(`${BASE_URL}/menu/api/orders/${orderId}/`, {
+    const res = await fetch(`${BASE_URL}/menu/api/orders/${orderId}/public/`, {
       headers: { Accept: "application/json" },
     });
     if (!res.ok) return null;
