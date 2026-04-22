@@ -55,8 +55,7 @@ const MenuViewPage = () => {
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [expandedItems, setExpandedItems] = useState<Set<number>>(new Set());
-  const [activeOrder, setActiveOrder] = useState<Order | null>(null);
-  const [showStatus, setShowStatus] = useState(false);
+  const [activeOrders, setActiveOrders] = useState<Order[]>([]);
   const catScrollRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
@@ -115,46 +114,59 @@ const MenuViewPage = () => {
   const totalItems = cart.reduce((s, c) => s + c.quantity, 0);
   const totalPrice = cart.reduce((s, c) => s + c.price * c.quantity, 0);
 
-  // ─── Restore active order from localStorage on mount ───
+  // ─── Restore active orders from localStorage on mount ───
   useEffect(() => {
     if (!tableId) return;
     try {
       const raw = localStorage.getItem(ACTIVE_ORDER_KEY(tableId));
       if (!raw) return;
-      const saved = JSON.parse(raw) as Order;
-      if (saved && saved.id) {
-        setActiveOrder(saved);
-        setShowStatus(true);
+      const saved = JSON.parse(raw);
+      // Backward compat: previously stored a single Order object
+      if (Array.isArray(saved)) {
+        setActiveOrders(saved.filter((o: Order) => o && o.id));
+      } else if (saved && saved.id) {
+        setActiveOrders([saved as Order]);
       }
     } catch {
       /* ignore */
     }
   }, [tableId]);
 
-  // ─── Poll order status while there's an active non-completed order ───
+  // ─── Persist whenever activeOrders changes ───
   useEffect(() => {
-    if (!activeOrder || !tableId) return;
-    if (activeOrder.status === "completed" || activeOrder.status === "cancelled") return;
+    if (!tableId) return;
+    try {
+      if (activeOrders.length === 0) {
+        localStorage.removeItem(ACTIVE_ORDER_KEY(tableId));
+      } else {
+        localStorage.setItem(ACTIVE_ORDER_KEY(tableId), JSON.stringify(activeOrders));
+      }
+    } catch { /* ignore */ }
+  }, [activeOrders, tableId]);
+
+  // ─── Poll status for any in-flight orders ───
+  useEffect(() => {
+    if (!tableId) return;
+    const inFlight = activeOrders.filter(
+      (o) => o.status !== "completed" && o.status !== "cancelled"
+    );
+    if (inFlight.length === 0) return;
 
     const interval = setInterval(async () => {
-      const updated = await fetchPublicOrder(activeOrder.id);
-      if (updated) {
-        setActiveOrder(updated);
-        try {
-          localStorage.setItem(ACTIVE_ORDER_KEY(tableId), JSON.stringify(updated));
-        } catch { /* ignore */ }
-      }
+      const updates = await Promise.all(inFlight.map((o) => fetchPublicOrder(o.id)));
+      setActiveOrders((prev) =>
+        prev.map((o) => {
+          const match = updates.find((u) => u && u.id === o.id);
+          return match || o;
+        })
+      );
     }, 8000);
 
     return () => clearInterval(interval);
-  }, [activeOrder, tableId]);
+  }, [activeOrders, tableId]);
 
-  const clearActiveOrder = () => {
-    if (tableId) {
-      try { localStorage.removeItem(ACTIVE_ORDER_KEY(tableId)); } catch { /* ignore */ }
-    }
-    setActiveOrder(null);
-    setShowStatus(false);
+  const dismissOrder = (orderId: number) => {
+    setActiveOrders((prev) => prev.filter((o) => o.id !== orderId));
   };
 
   const placeOrder = async () => {
@@ -174,11 +186,8 @@ const MenuViewPage = () => {
         })),
       });
       setOrderPlaced(true);
-      if (newOrder && tableId) {
-        setActiveOrder(newOrder);
-        try {
-          localStorage.setItem(ACTIVE_ORDER_KEY(tableId), JSON.stringify(newOrder));
-        } catch { /* ignore */ }
+      if (newOrder) {
+        setActiveOrders((prev) => [...prev, newOrder]);
       }
       setTimeout(() => {
         setCart([]);
@@ -186,7 +195,6 @@ const MenuViewPage = () => {
         setOrderPlaced(false);
         setCustomerName("");
         setCustomerPhone("");
-        if (newOrder) setShowStatus(true);
       }, 2000);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Failed to place order. Please try again.");
@@ -334,92 +342,97 @@ const MenuViewPage = () => {
         </div>
       </header>
 
-      {/* Kitchen Status Banner */}
-      {activeOrder && showStatus && (
-        <div className="max-w-lg mx-auto px-4 pt-4">
-          <Card className="p-4 border-primary/30 bg-gradient-to-br from-primary/5 to-transparent shadow-card">
-            {activeOrder.status === "completed" ? (
-              <div className="flex items-start gap-3">
-                <div className="h-10 w-10 rounded-full bg-green-100 flex items-center justify-center shrink-0">
-                  <PartyPopper className="h-5 w-5 text-green-600" />
-                </div>
-                <div className="flex-1">
-                  <h3 className="font-semibold text-sm">Order Completed!</h3>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    This table is now ready for the next order. Feel free to browse the menu again.
-                  </p>
-                  <Button size="sm" variant="outline" className="mt-3 h-8 text-xs" onClick={clearActiveOrder}>
-                    Place a new order
-                  </Button>
-                </div>
-              </div>
-            ) : activeOrder.status === "cancelled" ? (
-              <div className="flex items-start gap-3">
-                <div className="h-10 w-10 rounded-full bg-destructive/10 flex items-center justify-center shrink-0">
-                  <X className="h-5 w-5 text-destructive" />
-                </div>
-                <div className="flex-1">
-                  <h3 className="font-semibold text-sm">Order Cancelled</h3>
-                  <p className="text-xs text-muted-foreground mt-0.5">Please speak to staff or place a new order.</p>
-                  <Button size="sm" variant="outline" className="mt-3 h-8 text-xs" onClick={clearActiveOrder}>
-                    Dismiss
-                  </Button>
-                </div>
-              </div>
-            ) : (
-              <>
-                <div className="flex items-center justify-between mb-4">
-                  <div>
-                    <p className="text-[10px] uppercase tracking-wide text-muted-foreground font-medium">Kitchen Status</p>
-                    <h3 className="font-bold text-sm">Order #{activeOrder.id}</h3>
+      {/* Kitchen Status Banners — one per active order */}
+      {activeOrders.length > 0 && (
+        <div className="max-w-lg mx-auto px-4 pt-4 space-y-3">
+          {activeOrders.map((order) => (
+            <Card key={order.id} className="p-4 border-primary/30 bg-gradient-to-br from-primary/5 to-transparent shadow-card">
+              {order.status === "completed" ? (
+                <div className="flex items-start gap-3">
+                  <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                    <PartyPopper className="h-5 w-5 text-primary" />
                   </div>
-                  <Badge variant="secondary" className="text-[10px] capitalize">
-                    {STATUS_STEPS[Math.max(0, getStatusStepIndex(activeOrder.status))]?.label || activeOrder.status}
-                  </Badge>
+                  <div className="flex-1">
+                    <h3 className="font-semibold text-sm">Order #{order.id} Completed</h3>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      Enjoy your meal! You can keep ordering anytime from the menu below.
+                    </p>
+                    <Button size="sm" variant="outline" className="mt-3 h-8 text-xs" onClick={() => dismissOrder(order.id)}>
+                      Dismiss
+                    </Button>
+                  </div>
                 </div>
-                <div className="flex items-start justify-between">
-                  {STATUS_STEPS.slice(0, 4).map((step, idx) => {
-                    const currentIdx = getStatusStepIndex(activeOrder.status);
-                    const isDone = idx < currentIdx;
-                    const isCurrent = idx === currentIdx;
-                    const Icon = step.icon;
-                    return (
-                      <div key={step.key} className="flex flex-col items-center flex-1 relative">
-                        {idx > 0 && (
+              ) : order.status === "cancelled" ? (
+                <div className="flex items-start gap-3">
+                  <div className="h-10 w-10 rounded-full bg-destructive/10 flex items-center justify-center shrink-0">
+                    <X className="h-5 w-5 text-destructive" />
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="font-semibold text-sm">Order #{order.id} Cancelled</h3>
+                    <p className="text-xs text-muted-foreground mt-0.5">Please speak to staff if you need help.</p>
+                    <Button size="sm" variant="outline" className="mt-3 h-8 text-xs" onClick={() => dismissOrder(order.id)}>
+                      Dismiss
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <div className="flex items-center justify-between mb-4">
+                    <div>
+                      <p className="text-[10px] uppercase tracking-wide text-muted-foreground font-medium">Kitchen Status</p>
+                      <h3 className="font-bold text-sm">Order #{order.id}</h3>
+                    </div>
+                    <Badge variant="secondary" className="text-[10px] capitalize">
+                      {STATUS_STEPS[Math.max(0, getStatusStepIndex(order.status))]?.label || order.status}
+                    </Badge>
+                  </div>
+                  <div className="flex items-start justify-between">
+                    {STATUS_STEPS.slice(0, 4).map((step, idx) => {
+                      const currentIdx = getStatusStepIndex(order.status);
+                      const isDone = idx < currentIdx;
+                      const isCurrent = idx === currentIdx;
+                      const Icon = step.icon;
+                      return (
+                        <div key={step.key} className="flex flex-col items-center flex-1 relative">
+                          {idx > 0 && (
+                            <div
+                              className={`absolute right-1/2 top-3 h-0.5 w-full ${
+                                isDone || isCurrent ? "bg-primary" : "bg-muted"
+                              }`}
+                            />
+                          )}
                           <div
-                            className={`absolute right-1/2 top-3 h-0.5 w-full ${
-                              isDone || isCurrent ? "bg-primary" : "bg-muted"
+                            className={`relative h-6 w-6 rounded-full flex items-center justify-center z-10 transition-colors ${
+                              isDone
+                                ? "bg-primary text-primary-foreground"
+                                : isCurrent
+                                ? "bg-primary text-primary-foreground ring-4 ring-primary/20 animate-pulse"
+                                : "bg-muted text-muted-foreground"
                             }`}
-                          />
-                        )}
-                        <div
-                          className={`relative h-6 w-6 rounded-full flex items-center justify-center z-10 transition-colors ${
-                            isDone
-                              ? "bg-primary text-primary-foreground"
-                              : isCurrent
-                              ? "bg-primary text-primary-foreground ring-4 ring-primary/20 animate-pulse"
-                              : "bg-muted text-muted-foreground"
-                          }`}
-                        >
-                          <Icon className="h-3 w-3" />
+                          >
+                            <Icon className="h-3 w-3" />
+                          </div>
+                          <span
+                            className={`text-[9px] mt-1.5 text-center leading-tight px-0.5 ${
+                              isCurrent ? "text-foreground font-semibold" : "text-muted-foreground"
+                            }`}
+                          >
+                            {step.label}
+                          </span>
                         </div>
-                        <span
-                          className={`text-[9px] mt-1.5 text-center leading-tight px-0.5 ${
-                            isCurrent ? "text-foreground font-semibold" : "text-muted-foreground"
-                          }`}
-                        >
-                          {step.label}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-                <p className="text-xs text-muted-foreground mt-3 text-center">
-                  {STATUS_STEPS[Math.max(0, getStatusStepIndex(activeOrder.status))]?.description}
-                </p>
-              </>
-            )}
-          </Card>
+                      );
+                    })}
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-3 text-center">
+                    {STATUS_STEPS[Math.max(0, getStatusStepIndex(order.status))]?.description}
+                  </p>
+                </>
+              )}
+            </Card>
+          ))}
+          <p className="text-[11px] text-center text-muted-foreground">
+            Want more? Just add items below and place another order anytime.
+          </p>
         </div>
       )}
 
