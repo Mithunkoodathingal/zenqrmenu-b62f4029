@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Check, Clock, ChefHat, Eye, Loader2, RefreshCw, XCircle, CheckCircle, Ban } from "lucide-react";
+import { Check, Clock, ChefHat, Eye, Loader2, RefreshCw, XCircle, CheckCircle, Ban, Utensils } from "lucide-react";
 import { fetchOrders, updateOrderStatus, type Order } from "@/lib/orderApi";
 import { useTables } from "@/hooks/useRestaurantData";
 import {
@@ -16,6 +16,7 @@ const statusConfig = {
   pending: { label: "New Order", color: "bg-orange-100 text-orange-700 border-orange-200", icon: Clock },
   confirmed: { label: "Confirmed", color: "bg-blue-100 text-blue-700 border-blue-200", icon: CheckCircle },
   preparing: { label: "Preparing", color: "bg-blue-100 text-blue-700 border-blue-200", icon: ChefHat },
+  ready: { label: "Ready", color: "bg-purple-100 text-purple-700 border-purple-200", icon: Utensils },
   completed: { label: "Completed", color: "bg-green-100 text-green-700 border-green-200", icon: Check },
   cancelled: { label: "Cancelled", color: "bg-red-100 text-red-700 border-red-200", icon: XCircle },
 };
