@@ -115,12 +115,54 @@ const MenuViewPage = () => {
   const totalItems = cart.reduce((s, c) => s + c.quantity, 0);
   const totalPrice = cart.reduce((s, c) => s + c.price * c.quantity, 0);
 
+  // ─── Restore active order from localStorage on mount ───
+  useEffect(() => {
+    if (!tableId) return;
+    try {
+      const raw = localStorage.getItem(ACTIVE_ORDER_KEY(tableId));
+      if (!raw) return;
+      const saved = JSON.parse(raw) as Order;
+      if (saved && saved.id) {
+        setActiveOrder(saved);
+        setShowStatus(true);
+      }
+    } catch {
+      /* ignore */
+    }
+  }, [tableId]);
+
+  // ─── Poll order status while there's an active non-completed order ───
+  useEffect(() => {
+    if (!activeOrder || !tableId) return;
+    if (activeOrder.status === "completed" || activeOrder.status === "cancelled") return;
+
+    const interval = setInterval(async () => {
+      const updated = await fetchPublicOrder(activeOrder.id);
+      if (updated) {
+        setActiveOrder(updated);
+        try {
+          localStorage.setItem(ACTIVE_ORDER_KEY(tableId), JSON.stringify(updated));
+        } catch { /* ignore */ }
+      }
+    }, 8000);
+
+    return () => clearInterval(interval);
+  }, [activeOrder, tableId]);
+
+  const clearActiveOrder = () => {
+    if (tableId) {
+      try { localStorage.removeItem(ACTIVE_ORDER_KEY(tableId)); } catch { /* ignore */ }
+    }
+    setActiveOrder(null);
+    setShowStatus(false);
+  };
+
   const placeOrder = async () => {
     if (cart.length === 0) return;
 
     setIsPlacing(true);
     try {
-      await createOrder({
+      const newOrder = await createOrder({
         restaurant: menuData.restaurant.id,
         table: Number(tableId),
         customer_name: customerName.trim() || undefined,
@@ -132,13 +174,20 @@ const MenuViewPage = () => {
         })),
       });
       setOrderPlaced(true);
+      if (newOrder && tableId) {
+        setActiveOrder(newOrder);
+        try {
+          localStorage.setItem(ACTIVE_ORDER_KEY(tableId), JSON.stringify(newOrder));
+        } catch { /* ignore */ }
+      }
       setTimeout(() => {
         setCart([]);
         setShowCart(false);
         setOrderPlaced(false);
         setCustomerName("");
         setCustomerPhone("");
-      }, 3000);
+        if (newOrder) setShowStatus(true);
+      }, 2000);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Failed to place order. Please try again.");
     } finally {
