@@ -198,7 +198,14 @@ export async function fetchRestaurantProfile(): Promise<RestaurantProfile> {
   });
   if (res.status === 401) throw new Error("LOGIN_REQUIRED");
   if (!res.ok) throw new Error("Failed to fetch restaurant profile");
-  return res.json();
+  const data = await res.json();
+  console.log("[fetchRestaurantProfile] raw:", data);
+  // Backend may return the profile directly, wrapped, or as a list
+  if (Array.isArray(data)) return data[0] ?? ({} as RestaurantProfile);
+  if (data?.restaurant) return data.restaurant;
+  if (data?.profile) return data.profile;
+  if (Array.isArray(data?.results)) return data.results[0] ?? ({} as RestaurantProfile);
+  return data;
 }
 
 export async function updateRestaurantProfile(
