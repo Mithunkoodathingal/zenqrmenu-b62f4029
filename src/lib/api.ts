@@ -199,17 +199,30 @@ export async function apiLogin(data: {
 }
 
 export async function apiLogout(): Promise<{ success: boolean }> {
-  const res = await fetch(`${BASE_URL}/api/auth/logout/`, {
-    method: "POST",
-    credentials: "include",
-  });
-  return res.json();
+  try {
+    const res = await authFetch(`${BASE_URL}/api/auth/logout/`, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+    });
+    const contentType = res.headers.get("content-type") || "";
+    if (contentType.includes("application/json")) {
+      return res.json();
+    }
+    return { success: res.ok };
+  } catch {
+    return { success: false };
+  }
 }
 
 export async function apiGetUser(): Promise<CurrentUserResponse> {
-  const res = await fetch(`${BASE_URL}/api/auth/user/`, {
+  if (!getToken()) {
+    return { authenticated: false };
+  }
+
+  const res = await authFetch(`${BASE_URL}/api/auth/user/`, {
     credentials: "include",
-    headers: { "Accept": "application/json" },
+    headers: { Accept: "application/json" },
   });
 
   if (!res.ok) {
@@ -221,5 +234,11 @@ export async function apiGetUser(): Promise<CurrentUserResponse> {
     return { authenticated: false };
   }
 
-  return res.json();
+  const data = await res.json();
+  // Backend may return user object directly or wrapped
+  if (data.user) return { authenticated: true, user: data.user };
+  if (data.username || data.email) {
+    return { authenticated: true, user: { username: data.username, email: data.email } };
+  }
+  return data;
 }
