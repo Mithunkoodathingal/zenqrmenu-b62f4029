@@ -81,7 +81,11 @@ const DashboardPage = () => {
     subscription.plan === "free" ||
     subscription.table_limit === 0
   );
-  const needsRestaurantSetup = !isLoadingProfile && restaurantProfile && !restaurantProfile.name;
+  const needsRestaurantSetup =
+    !isLoadingProfile &&
+    !!restaurantProfile &&
+    !restaurantProfile.id &&
+    !restaurantProfile.name;
   const onboardingStep: 0 | 1 | 2 = needsPlanSelection ? 1 : needsRestaurantSetup ? 2 : 0;
 
   // Restore auth from local storage or backend session on refresh

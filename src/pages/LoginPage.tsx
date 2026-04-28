@@ -9,6 +9,7 @@ import { apiLogin, apiGetUser } from "@/lib/api";
 import { setToken, setRefreshToken, setStoredUser } from "@/lib/auth";
 import { clearStoredSubscriptionStatus } from "@/hooks/useSubscription";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
+import { queryClient } from "@/App";
 
 const LoginPage = () => {
   const [username, setUsername] = useState("");
@@ -48,6 +49,9 @@ const LoginPage = () => {
 
       clearStoredSubscriptionStatus();
       setStoredUser(user);
+      // Clear cached data from any previous session so the new user's
+      // restaurant/subscription/menu data is fetched fresh.
+      queryClient.clear();
       toast({ title: "Welcome back!", description: `Logged in as ${user.email || user.username}` });
       navigate("/dashboard");
     } catch {
