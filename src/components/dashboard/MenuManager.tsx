@@ -22,7 +22,7 @@ import {
 import { useCategories, useMenuItems, useMenuMutations } from "@/hooks/useMenuData";
 import { resolveMenuImageUrl, type ApiMenuItem, type MenuItemInput } from "@/lib/menuApi";
 import { useToast } from "@/hooks/use-toast";
-import { hasActivePaidSubscription, isUnlimitedLimit, useCanAddMenuItem, useSubscription } from "@/hooks/useSubscription";
+import { hasActiveSubscription, hasActivePaidSubscription, isUnlimitedLimit, useCanAddMenuItem, useSubscription } from "@/hooks/useSubscription";
 import { useRestaurantProfile } from "@/hooks/useRestaurantData";
 import { Settings } from "lucide-react";
 
@@ -112,7 +112,9 @@ const MenuManager = ({ onNavigateToRestaurant, onFirstItemCreated }: { onNavigat
   };
 
   const handleOpenAddItem = () => {
-    if (!hasActivePaidSubscription(subscription)) {
+    if (!hasActiveSubscription(subscription)) {
+      console.log("SUBSCRIPTION", subscription);
+      console.log("HAS ACTIVE SUB", hasActiveSubscription(subscription));
       setShowSubscriptionDialog(true);
       return;
     }
