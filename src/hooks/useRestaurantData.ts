@@ -11,7 +11,7 @@ import {
 
 export function useRestaurantProfile() {
   return useQuery({
-    queryKey: ["restaurantProfile"],
+    queryKey: ["restaurant"],
     queryFn: fetchRestaurantProfile,
     retry: (count, error) => error.message !== "LOGIN_REQUIRED" && count < 2,
   });
@@ -25,7 +25,7 @@ export function useUpdateRestaurantProfile() {
       queryClient.invalidateQueries({ queryKey: ["restaurant"] });
       queryClient.invalidateQueries({ queryKey: ["restaurantProfile"] });
       queryClient.invalidateQueries({ queryKey: ["publicMenu"] });
-      await queryClient.refetchQueries({ queryKey: ["restaurantProfile"], exact: true });
+      await queryClient.refetchQueries({ queryKey: ["restaurant"], exact: true });
     },
   });
 }
