@@ -9,8 +9,8 @@ interface OnboardingWizardProps {
 }
 
 const steps = [
-  { icon: Crown, label: "Choose a Plan", description: "Pick the plan that suits your restaurant" },
   { icon: Settings, label: "Set Up Restaurant", description: "Add your restaurant details" },
+  { icon: Crown, label: "Choose a Plan", description: "Pick the plan that suits your restaurant" },
   { icon: Utensils, label: "Manage Menu", description: "Start adding your menu items" },
 ];
 
