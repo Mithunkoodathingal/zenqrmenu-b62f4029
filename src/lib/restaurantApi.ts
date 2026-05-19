@@ -190,13 +190,14 @@ function normalizePublicMenuData(data: any): PublicMenuData {
 
 export function resolveImageUrl(image?: string | null): string | undefined {
   if (!isValidImagePath(image)) {
-    if (typeof image === "string" && image.trim()) {
-      console.warn("[resolveImageUrl] rejecting non-image value:", image.trim().substring(0, 80));
+    const rawValue = typeof image === "string" ? image.trim() : "";
+    if (rawValue) {
+      console.warn("[resolveImageUrl] rejecting non-image value:", rawValue.substring(0, 80));
     }
     return undefined;
   }
 
-  const v = image.trim();
+  const v = String(image).trim();
   if (/^https?:\/\//i.test(v) || /^blob:/i.test(v) || /^data:image\//i.test(v)) return v;
   return `${BASE_URL}${v.startsWith("/") ? "" : "/"}${v}`;
 }
