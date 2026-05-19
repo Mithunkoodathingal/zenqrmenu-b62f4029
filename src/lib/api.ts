@@ -79,9 +79,6 @@ export async function fetchPlans(): Promise<Plan[]> {
 
 // Create subscription + Razorpay order
 export async function createSubscription(planId: string | number): Promise<RazorpayOrder> {
-  if (!getToken()) {
-    throw new Error("LOGIN_REQUIRED");
-  }
   const res = await authFetch(`${BASE_URL}/subscription/api/create/`, {
     method: "POST",
     credentials: "include",
