@@ -164,7 +164,7 @@ export async function apiRegister(data: {
   password1: string;
   password2: string;
 }): Promise<{ success: boolean; message?: string; errors?: Record<string, string[]> }> {
-  const res = await fetch(`${BASE_URL}/api/auth/register/`, {
+  const res = await fetch(`${BASE_URL}/api/register/`, {
     method: "POST",
     credentials: "include",
     headers: { "Content-Type": "application/json" },
