@@ -190,7 +190,7 @@ function normalizePublicMenuData(data: any): PublicMenuData {
 
 export function resolveImageUrl(image?: string | null): string | undefined {
   const rawValue = typeof image === "string" ? image.trim() : "";
-  if (!isValidImagePath(rawValue)) {
+  if (!hasValidImagePath(rawValue)) {
     if (rawValue) {
       console.warn("[resolveImageUrl] rejecting non-image value:", rawValue.substring(0, 80));
     }
@@ -212,7 +212,7 @@ function pickRestaurantPayload(data: any) {
   return data;
 }
 
-export function isValidImagePath(value: unknown): value is string {
+function hasValidImagePath(value: unknown): boolean {
   if (typeof value !== "string") return false;
   const v = value.trim();
   if (!v) return false;
@@ -233,6 +233,10 @@ export function isValidImagePath(value: unknown): value is string {
   if (v.includes("/media/")) return true;
   if (/\.(png|jpe?g|webp|gif|svg|avif)(\?.*)?$/i.test(v)) return true;
   return false;
+}
+
+export function isValidImagePath(value: unknown): value is string {
+  return hasValidImagePath(value);
 }
 
 function pickImageField(...candidates: unknown[]): string | null {
