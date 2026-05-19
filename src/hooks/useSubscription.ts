@@ -52,13 +52,22 @@ export function clearStoredSubscriptionStatus() {
   localStorage.removeItem(SUBSCRIPTION_STORAGE_KEY);
 }
 
+const DEFAULT_TABLE_LIMITS: Record<string, number> = {
+  free: 1,
+  basic: 10,
+  pro: 10,
+  standard: 20,
+  enterprise: 100,
+};
+
 export function persistPlanSubscription(plan: SubscriptionPlanSnapshot) {
   const normalizedPlan = normalizePlanName(plan.name);
+  const tableLimit = plan.table_limit ?? DEFAULT_TABLE_LIMITS[normalizedPlan] ?? 1;
   const snapshot: SubscriptionStatus = {
     plan: normalizedPlan,
-    table_limit: plan.table_limit ?? 0,
-    menu_item_limit: hasUnlimitedItems(plan.features) ? UNLIMITED_LIMIT : 0,
-    is_active: normalizedPlan !== "free",
+    table_limit: tableLimit,
+    menu_item_limit: hasUnlimitedItems(plan.features) ? UNLIMITED_LIMIT : UNLIMITED_LIMIT,
+    is_active: true,
   };
 
   persistSubscriptionStatus(snapshot);
