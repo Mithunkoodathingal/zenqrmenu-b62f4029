@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Image as ImageIcon, Loader2, Save } from "lucide-react";
 import { useRestaurantProfile, useUpdateRestaurantProfile } from "@/hooks/useRestaurantData";
-import { resolveImageUrl } from "@/lib/restaurantApi";
+import { isValidImagePath, resolveImageUrl } from "@/lib/restaurantApi";
 import { useToast } from "@/hooks/use-toast";
 
 const RestaurantSettings = ({ onSavedFirstTime }: { onSavedFirstTime?: () => void } = {}) => {
@@ -22,6 +22,7 @@ const RestaurantSettings = ({ onSavedFirstTime }: { onSavedFirstTime?: () => voi
   const [coverFile, setCoverFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string>("");
   const [coverPreview, setCoverPreview] = useState<string>("");
+  const [logoLoadFailed, setLogoLoadFailed] = useState(false);
   const [initialized, setInitialized] = useState(false);
 
   const logoInputRef = useRef<HTMLInputElement>(null);
@@ -35,12 +36,14 @@ const RestaurantSettings = ({ onSavedFirstTime }: { onSavedFirstTime?: () => voi
     setPhone(profile.phone || "");
     setLogoPreview(resolveImageUrl(profile.logo) || "");
     setCoverPreview(resolveImageUrl(profile.cover_image) || "");
+    setLogoLoadFailed(false);
     setInitialized(true);
   }, [profile, initialized]);
 
   useEffect(() => {
     if (!profile || logoFile) return;
     setLogoPreview(resolveImageUrl(profile.logo) || "");
+    setLogoLoadFailed(false);
   }, [profile?.logo, profile, logoFile]);
 
   useEffect(() => {
@@ -53,6 +56,7 @@ const RestaurantSettings = ({ onSavedFirstTime }: { onSavedFirstTime?: () => voi
     if (type === "logo") {
       setLogoFile(file);
       setLogoPreview(url);
+      setLogoLoadFailed(false);
     } else {
       setCoverFile(file);
       setCoverPreview(url);
@@ -72,10 +76,15 @@ const RestaurantSettings = ({ onSavedFirstTime }: { onSavedFirstTime?: () => voi
         if (wasEmptyBefore && updatedProfile?.name && onSavedFirstTime) {
           onSavedFirstTime();
         }
+        const nextLogoPreview = resolveImageUrl(updatedProfile.logo) || "";
+        const nextCoverPreview = resolveImageUrl(updatedProfile.cover_image) || "";
         setLogoFile(null);
         setCoverFile(null);
-        setLogoPreview(resolveImageUrl(updatedProfile.logo) || "");
-        setCoverPreview(resolveImageUrl(updatedProfile.cover_image) || "");
+        if (isValidImagePath(updatedProfile.logo)) {
+          setLogoPreview(nextLogoPreview);
+          setLogoLoadFailed(false);
+        }
+        setCoverPreview(nextCoverPreview);
         await refetchRestaurant();
       },
       onError: (err) => {
@@ -125,7 +134,7 @@ const RestaurantSettings = ({ onSavedFirstTime }: { onSavedFirstTime?: () => voi
                 className="h-20 w-20 border-2 border-dashed rounded-lg overflow-hidden cursor-pointer hover:border-primary transition-colors flex items-center justify-center"
                 onClick={() => logoInputRef.current?.click()}
               >
-                {logoPreview ? (
+                {logoPreview && !logoLoadFailed ? (
                   <img
                     key={logoPreview}
                     src={logoPreview}
@@ -133,7 +142,8 @@ const RestaurantSettings = ({ onSavedFirstTime }: { onSavedFirstTime?: () => voi
                     className="h-full w-full object-cover"
                     onError={(e) => {
                       console.error("Logo failed:", logoPreview);
-                      e.currentTarget.src = "/placeholder.svg";
+                      setLogoLoadFailed(true);
+                      e.currentTarget.removeAttribute("src");
                     }}
                   />
                 ) : (

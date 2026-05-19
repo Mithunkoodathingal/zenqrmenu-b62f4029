@@ -344,7 +344,7 @@ const MenuViewPage = () => {
         )}
         <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-background/70 via-background/25 to-transparent" />
         <div className="absolute bottom-4 left-4 sm:bottom-5 sm:left-5">
-          {restaurant.logo ? (
+          {resolveImageUrl(restaurant.logo) ? (
             <img
               key={resolveImageUrl(restaurant.logo)}
               src={resolveImageUrl(restaurant.logo)}
@@ -353,7 +353,7 @@ const MenuViewPage = () => {
               onError={(e) => {
                 const failedUrl = resolveImageUrl(restaurant.logo);
                 console.error("Logo failed:", failedUrl);
-                e.currentTarget.src = "/placeholder.svg";
+                e.currentTarget.src = "/placeholder-logo.svg";
               }}
             />
           ) : (

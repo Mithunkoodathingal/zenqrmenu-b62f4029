@@ -189,14 +189,16 @@ function normalizePublicMenuData(data: any): PublicMenuData {
 }
 
 export function resolveImageUrl(image?: string | null): string | undefined {
-  if (!image || typeof image !== "string") return undefined;
-  const v = image.trim();
-  if (!v) return undefined;
-  if (v.startsWith("<") || v.includes("<html") || v.includes("<!DOCTYPE")) {
-    console.warn("[resolveImageUrl] rejecting non-image value:", v.substring(0, 80));
+  const rawValue = typeof image === "string" ? image.trim() : "";
+  if (!hasValidImagePath(rawValue)) {
+    if (rawValue) {
+      console.warn("[resolveImageUrl] rejecting non-image value:", rawValue.substring(0, 80));
+    }
     return undefined;
   }
-  if (/^https?:\/\//i.test(v)) return v;
+
+  const v = rawValue;
+  if (/^https?:\/\//i.test(v) || /^blob:/i.test(v) || /^data:image\//i.test(v)) return v;
   return `${BASE_URL}${v.startsWith("/") ? "" : "/"}${v}`;
 }
 
@@ -210,18 +212,31 @@ function pickRestaurantPayload(data: any) {
   return data;
 }
 
-function isValidImagePath(value: unknown): value is string {
+function hasValidImagePath(value: unknown): boolean {
   if (typeof value !== "string") return false;
   const v = value.trim();
   if (!v) return false;
   // Reject HTML/text blobs
   if (v.startsWith("<") || v.includes("<html") || v.includes("<!DOCTYPE")) return false;
   if (v.length > 1000) return false;
-  // Accept absolute http(s) URLs, /media/ paths, or known image extensions
-  if (/^https?:\/\//i.test(v)) return true;
+  if (/^blob:/i.test(v) || /^data:image\//i.test(v)) return true;
+  // Accept absolute http(s) URLs only when they look like real media assets
+  if (/^https?:\/\//i.test(v)) {
+    try {
+      const parsed = new URL(v);
+      const pathname = parsed.pathname.toLowerCase();
+      return pathname.includes("/media/") || /\.(png|jpe?g|webp|gif|svg|avif)$/i.test(pathname);
+    } catch {
+      return false;
+    }
+  }
   if (v.includes("/media/")) return true;
   if (/\.(png|jpe?g|webp|gif|svg|avif)(\?.*)?$/i.test(v)) return true;
   return false;
+}
+
+export function isValidImagePath(value: unknown): value is string {
+  return hasValidImagePath(value);
 }
 
 function pickImageField(...candidates: unknown[]): string | null {
