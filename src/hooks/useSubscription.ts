@@ -137,7 +137,7 @@ export function useSubscription() {
 export function useCanAddTable(currentTableCount: number) {
   const { data, isError } = useSubscription();
   if (isError || !data) return { allowed: true, limit: UNLIMITED_LIMIT, reason: "" };
-  if (!hasActivePaidSubscription(data)) return { allowed: false, limit: 0, reason: data.error || "No active subscription. Please subscribe to a plan first." };
+  if (!hasActiveSubscription(data)) return { allowed: false, limit: 0, reason: data.error || "No active subscription. Please subscribe to a plan first." };
   if (!isUnlimitedLimit(data.table_limit) && currentTableCount >= data.table_limit) {
     return { allowed: false, limit: data.table_limit, reason: `You've reached your limit of ${data.table_limit} tables. Upgrade to add more.` };
   }
@@ -147,6 +147,6 @@ export function useCanAddTable(currentTableCount: number) {
 export function useCanAddMenuItem(_currentItemCount: number) {
   const { data, isError } = useSubscription();
   if (isError || !data) return { allowed: true, limit: UNLIMITED_LIMIT, reason: "" };
-  if (!hasActivePaidSubscription(data)) return { allowed: false, limit: 0, reason: data.error || "No active subscription. Please subscribe to a plan first." };
+  if (!hasActiveSubscription(data)) return { allowed: false, limit: 0, reason: data.error || "No active subscription. Please subscribe to a plan first." };
   return { allowed: true, limit: UNLIMITED_LIMIT, reason: "" };
 }
