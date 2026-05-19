@@ -21,9 +21,11 @@ export function useUpdateRestaurantProfile() {
   const queryClient = useQueryClient();
   return useMutation<RestaurantProfile, Error, Record<string, unknown>>({
     mutationFn: (data: Record<string, unknown>) => updateRestaurantProfile(data),
-    onSuccess: () => {
+    onSuccess: async () => {
+      queryClient.invalidateQueries({ queryKey: ["restaurant"] });
       queryClient.invalidateQueries({ queryKey: ["restaurantProfile"] });
       queryClient.invalidateQueries({ queryKey: ["publicMenu"] });
+      await queryClient.refetchQueries({ queryKey: ["restaurantProfile"], exact: true });
     },
   });
 }
