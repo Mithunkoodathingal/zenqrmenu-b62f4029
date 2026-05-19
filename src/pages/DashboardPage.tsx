@@ -73,15 +73,17 @@ const DashboardPage = () => {
   const { data: restaurantProfile, isLoading: isLoadingProfile } = useRestaurantProfile();
   const { data: subscription, isLoading: isLoadingSubscription } = useSubscription();
 
-  // Determine onboarding step
-  // User needs to pick a plan if: no subscription, inactive, free, or auto-assigned with 0 table limit
-  const needsPlanSelection = !isLoadingSubscription && !hasActiveSubscription(subscription);
-  const needsRestaurantSetup =
-    !isLoadingProfile &&
-    !!restaurantProfile &&
-    !restaurantProfile.id &&
-    !restaurantProfile.name;
-  const onboardingStep: 0 | 1 | 2 = needsPlanSelection ? 1 : needsRestaurantSetup ? 2 : 0;
+  // Onboarding order: 1) Create restaurant, 2) Choose plan, 3) Done
+  const hasRestaurant = !!restaurantProfile && !!restaurantProfile.id;
+  const hasActiveSub = hasActiveSubscription(subscription);
+  const needsRestaurantSetup = !isLoadingProfile && !hasRestaurant;
+  const needsPlanSelection = !isLoadingSubscription && hasRestaurant && !hasActiveSub;
+  const onboardingStep: 0 | 1 | 2 = needsRestaurantSetup ? 1 : needsPlanSelection ? 2 : 0;
+
+  console.log("RESTAURANT", restaurantProfile);
+  console.log("SUBSCRIPTION", subscription);
+  console.log("HAS RESTAURANT", hasRestaurant);
+  console.log("HAS ACTIVE SUB", hasActiveSub);
 
   // Restore auth from local storage or backend session on refresh
   useEffect(() => {
