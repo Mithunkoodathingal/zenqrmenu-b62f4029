@@ -197,7 +197,7 @@ export async function apiLogin(data: {
 
 export async function apiLogout(): Promise<{ success: boolean }> {
   try {
-    const res = await authFetch(`${BASE_URL}/api/auth/logout/`, {
+    const res = await authFetch(`${BASE_URL}/api/logout/`, {
       method: "POST",
       credentials: "include",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
