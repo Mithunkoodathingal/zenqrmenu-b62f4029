@@ -177,7 +177,7 @@ export async function apiLogin(data: {
   username: string;
   password: string;
 }): Promise<LoginResponse> {
-  const res = await fetch(`${BASE_URL}/api/auth/login/`, {
+  const res = await fetch(`${BASE_URL}/api/login/`, {
     method: "POST",
     credentials: "include",
     headers: { "Content-Type": "application/json" },
