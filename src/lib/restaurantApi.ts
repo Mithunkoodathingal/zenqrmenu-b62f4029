@@ -196,6 +196,18 @@ export function resolveImageUrl(image?: string | null): string | undefined {
 
 // ─── Restaurant Profile (auth required) ───
 
+function normalizeProfile(raw: any): RestaurantProfile {
+  if (!raw || typeof raw !== "object") return raw;
+  const logo = raw.logo_url ?? raw.logo ?? raw.logoUrl ?? null;
+  const cover =
+    raw.cover_image_url ??
+    raw.cover_image ??
+    raw.cover_photo ??
+    raw.cover_photo_url ??
+    null;
+  return { ...raw, logo, cover_image: cover };
+}
+
 export async function fetchRestaurantProfile(): Promise<RestaurantProfile> {
   const res = await authFetch(`${BASE_URL}/menu/api/restaurant/`, {
     headers: { Accept: "application/json" },
@@ -205,11 +217,13 @@ export async function fetchRestaurantProfile(): Promise<RestaurantProfile> {
   if (!res.ok) throw new Error("Failed to fetch restaurant profile");
   const data = await res.json();
   console.log("[fetchRestaurantProfile] raw:", data);
-  if (Array.isArray(data)) return data[0] ?? ({} as RestaurantProfile);
-  if (data?.restaurant) return data.restaurant;
-  if (data?.profile) return data.profile;
-  if (Array.isArray(data?.results)) return data.results[0] ?? ({} as RestaurantProfile);
-  return data;
+  console.log("[fetchRestaurantProfile] LOGO FIELD logo:", data?.logo, "logo_url:", data?.logo_url);
+  let picked: any = data;
+  if (Array.isArray(data)) picked = data[0] ?? {};
+  else if (data?.restaurant) picked = data.restaurant;
+  else if (data?.profile) picked = data.profile;
+  else if (Array.isArray(data?.results)) picked = data.results[0] ?? {};
+  return normalizeProfile(picked);
 }
 
 export async function updateRestaurantProfile(
