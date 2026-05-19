@@ -1,4 +1,4 @@
-import { authHeaders } from "./auth";
+import { authFetch } from "./auth";
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://api.zenqrmenu.com";
 
@@ -11,8 +11,8 @@ export interface SubscriptionStatus {
 }
 
 export async function fetchSubscriptionStatus(): Promise<SubscriptionStatus> {
-  const res = await fetch(`${BASE_URL}/menu/api/subscription/`, {
-    headers: { Accept: "application/json", ...authHeaders() },
+  const res = await authFetch(`${BASE_URL}/menu/api/subscription/`, {
+    headers: { Accept: "application/json" },
     credentials: "include",
   });
   if (res.status === 401) throw new Error("LOGIN_REQUIRED");
