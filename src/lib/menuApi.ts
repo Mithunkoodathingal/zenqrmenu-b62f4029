@@ -179,7 +179,7 @@ function buildMenuItemBody(data: Partial<MenuItemInput>) {
 // ─── Categories ───
 
 export async function fetchCategories(): Promise<ApiCategory[]> {
-  const res = await fetch(`${BASE_URL}/menu/api/categories/`, {
+  const res = await authFetch(`${BASE_URL}/menu/api/categories/`, {
     headers: { Accept: "application/json", ...authHeaders() },
     credentials: "include",
   });
@@ -189,7 +189,7 @@ export async function fetchCategories(): Promise<ApiCategory[]> {
 }
 
 export async function createCategory(name: string): Promise<ApiCategory> {
-  const res = await fetch(`${BASE_URL}/menu/api/categories/`, {
+  const res = await authFetch(`${BASE_URL}/menu/api/categories/`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "application/json", ...authHeaders() },
     credentials: "include",
@@ -201,7 +201,7 @@ export async function createCategory(name: string): Promise<ApiCategory> {
 }
 
 export async function updateCategory(id: number, data: Partial<ApiCategory>): Promise<ApiCategory> {
-  const res = await fetch(`${BASE_URL}/menu/api/categories/${id}/`, {
+  const res = await authFetch(`${BASE_URL}/menu/api/categories/${id}/`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json", Accept: "application/json", ...authHeaders() },
     credentials: "include",
@@ -213,7 +213,7 @@ export async function updateCategory(id: number, data: Partial<ApiCategory>): Pr
 }
 
 export async function deleteCategory(id: number): Promise<void> {
-  const res = await fetch(`${BASE_URL}/menu/api/categories/${id}/`, {
+  const res = await authFetch(`${BASE_URL}/menu/api/categories/${id}/`, {
     method: "DELETE",
     headers: { ...authHeaders() },
     credentials: "include",
@@ -225,7 +225,7 @@ export async function deleteCategory(id: number): Promise<void> {
 // ─── Menu Items ───
 
 export async function fetchMenuItems(): Promise<ApiMenuItem[]> {
-  const res = await fetch(`${BASE_URL}/menu/api/items/`, {
+  const res = await authFetch(`${BASE_URL}/menu/api/items/`, {
     headers: { Accept: "application/json", ...authHeaders() },
     credentials: "include",
   });
@@ -237,7 +237,7 @@ export async function fetchMenuItems(): Promise<ApiMenuItem[]> {
 
 export async function createMenuItem(data: MenuItemInput): Promise<ApiMenuItem> {
   const payload = buildMenuItemBody(data);
-  const res = await fetch(`${BASE_URL}/menu/api/items/`, {
+  const res = await authFetch(`${BASE_URL}/menu/api/items/`, {
     method: "POST",
     headers: payload.headers,
     credentials: "include",
@@ -250,7 +250,7 @@ export async function createMenuItem(data: MenuItemInput): Promise<ApiMenuItem> 
 
 export async function updateMenuItem(id: number, data: Partial<MenuItemInput>): Promise<ApiMenuItem> {
   const payload = buildMenuItemBody(data);
-  const res = await fetch(`${BASE_URL}/menu/api/items/${id}/`, {
+  const res = await authFetch(`${BASE_URL}/menu/api/items/${id}/`, {
     method: "PATCH",
     headers: payload.headers,
     credentials: "include",
@@ -262,7 +262,7 @@ export async function updateMenuItem(id: number, data: Partial<MenuItemInput>): 
 }
 
 export async function deleteMenuItem(id: number): Promise<void> {
-  const res = await fetch(`${BASE_URL}/menu/api/items/${id}/`, {
+  const res = await authFetch(`${BASE_URL}/menu/api/items/${id}/`, {
     method: "DELETE",
     headers: { ...authHeaders() },
     credentials: "include",
