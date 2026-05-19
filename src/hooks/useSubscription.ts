@@ -100,14 +100,19 @@ export function isEffectivelyUnlimited(limit: number) {
   return limit === 0 || isUnlimitedLimit(limit);
 }
 
-export function hasActivePaidSubscription(status?: SubscriptionStatus) {
+export function hasActiveSubscription(status?: SubscriptionStatus) {
   if (!status) return false;
-
   const normalizedPlan = normalizePlanName(status.plan);
-  if (!status.is_active || !normalizedPlan || normalizedPlan === "free") return false;
+  if (!status.is_active || !normalizedPlan) return false;
   if ((status.error || "").toLowerCase().includes("no subscription")) return false;
+  return true;
+}
 
-  return status.table_limit > 0 || status.menu_item_limit > 0 || isUnlimitedLimit(status.table_limit) || isUnlimitedLimit(status.menu_item_limit);
+export function hasActivePaidSubscription(status?: SubscriptionStatus) {
+  if (!hasActiveSubscription(status)) return false;
+  const normalizedPlan = normalizePlanName(status!.plan);
+  if (normalizedPlan === "free") return false;
+  return status!.table_limit > 0 || status!.menu_item_limit > 0 || isUnlimitedLimit(status!.table_limit) || isUnlimitedLimit(status!.menu_item_limit);
 }
 
 export function useSubscription() {
