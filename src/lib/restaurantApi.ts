@@ -172,8 +172,13 @@ function normalizePublicMenuData(data: any): PublicMenuData {
       id: toNumber(restaurantSource.id),
       name: restaurantSource.name?.trim() || "Restaurant",
       address: restaurantSource.address?.trim() || "",
-      logo: restaurantSource.logo ?? null,
-      cover_image: restaurantSource.cover_image ?? restaurantSource.cover_photo ?? null,
+      logo: restaurantSource.logo_url ?? restaurantSource.logo ?? restaurantSource.logoUrl ?? null,
+      cover_image:
+        restaurantSource.cover_image_url ??
+        restaurantSource.cover_image ??
+        restaurantSource.cover_photo ??
+        restaurantSource.cover_photo_url ??
+        null,
     },
     table_number: String(
       tableSource?.table_number ?? data?.table_number ?? data?.table_no ?? tableSource?.number ?? ""
