@@ -20,7 +20,7 @@ import { useRestaurantProfile } from "@/hooks/useRestaurantData";
 const PlanBadge = () => {
   const { data: subscription } = useSubscription();
   const planName = subscription?.plan || "free";
-  const isActive = hasActivePaidSubscription(subscription);
+  const isActive = hasActiveSubscription(subscription);
   const displayName = planName.charAt(0).toUpperCase() + planName.slice(1);
 
   return (
