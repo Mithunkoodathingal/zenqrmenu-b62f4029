@@ -196,6 +196,14 @@ export function resolveImageUrl(image?: string | null): string | undefined {
 
 // ─── Restaurant Profile (auth required) ───
 
+function pickRestaurantPayload(data: any) {
+  if (Array.isArray(data)) return data[0] ?? {};
+  if (data?.restaurant) return data.restaurant;
+  if (data?.profile) return data.profile;
+  if (Array.isArray(data?.results)) return data.results[0] ?? {};
+  return data;
+}
+
 function normalizeProfile(raw: any): RestaurantProfile {
   if (!raw || typeof raw !== "object") return raw;
   const logo = raw.logo_url ?? raw.logo ?? raw.logoUrl ?? null;
@@ -216,13 +224,10 @@ export async function fetchRestaurantProfile(): Promise<RestaurantProfile> {
   if (res.status === 401) throw new Error("LOGIN_REQUIRED");
   if (!res.ok) throw new Error("Failed to fetch restaurant profile");
   const data = await res.json();
-  console.log("[fetchRestaurantProfile] raw:", data);
-  console.log("[fetchRestaurantProfile] LOGO FIELD logo:", data?.logo, "logo_url:", data?.logo_url);
-  let picked: any = data;
-  if (Array.isArray(data)) picked = data[0] ?? {};
-  else if (data?.restaurant) picked = data.restaurant;
-  else if (data?.profile) picked = data.profile;
-  else if (Array.isArray(data?.results)) picked = data.results[0] ?? {};
+  const picked = pickRestaurantPayload(data);
+  console.log("FULL RESTAURANT RESPONSE", picked);
+  console.log("LOGO", picked?.logo);
+  console.log("LOGO_URL", picked?.logo_url);
   return normalizeProfile(picked);
 }
 
@@ -255,7 +260,12 @@ export async function updateRestaurantProfile(
   });
   if (res.status === 401) throw new Error("LOGIN_REQUIRED");
   if (!res.ok) throw new Error("Failed to update restaurant profile");
-  return res.json();
+  const responseData = await res.json();
+  const picked = pickRestaurantPayload(responseData);
+  console.log("FULL RESTAURANT RESPONSE", picked);
+  console.log("LOGO", picked?.logo);
+  console.log("LOGO_URL", picked?.logo_url);
+  return normalizeProfile(picked);
 }
 
 // ─── Tables (auth required) ───

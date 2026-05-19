@@ -346,9 +346,15 @@ const MenuViewPage = () => {
         <div className="absolute bottom-4 left-4 sm:bottom-5 sm:left-5">
           {restaurant.logo ? (
             <img
+              key={resolveImageUrl(restaurant.logo)}
               src={resolveImageUrl(restaurant.logo)}
               alt={restaurant.name}
               className="h-20 w-20 sm:h-24 sm:w-24 rounded-2xl object-cover border-4 border-background bg-card p-1 shadow-lg"
+              onError={(e) => {
+                const failedUrl = resolveImageUrl(restaurant.logo);
+                console.error("Logo failed:", failedUrl);
+                e.currentTarget.src = "/placeholder.svg";
+              }}
             />
           ) : (
             <div className="flex h-20 w-20 sm:h-24 sm:w-24 items-center justify-center rounded-2xl bg-primary text-primary-foreground font-bold text-2xl sm:text-3xl border-4 border-background shadow-lg">
