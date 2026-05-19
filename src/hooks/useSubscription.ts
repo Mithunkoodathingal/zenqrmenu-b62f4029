@@ -52,13 +52,22 @@ export function clearStoredSubscriptionStatus() {
   localStorage.removeItem(SUBSCRIPTION_STORAGE_KEY);
 }
 
+const DEFAULT_TABLE_LIMITS: Record<string, number> = {
+  free: 1,
+  basic: 10,
+  pro: 10,
+  standard: 20,
+  enterprise: 100,
+};
+
 export function persistPlanSubscription(plan: SubscriptionPlanSnapshot) {
   const normalizedPlan = normalizePlanName(plan.name);
+  const tableLimit = plan.table_limit ?? DEFAULT_TABLE_LIMITS[normalizedPlan] ?? 1;
   const snapshot: SubscriptionStatus = {
     plan: normalizedPlan,
-    table_limit: plan.table_limit ?? 0,
-    menu_item_limit: hasUnlimitedItems(plan.features) ? UNLIMITED_LIMIT : 0,
-    is_active: normalizedPlan !== "free",
+    table_limit: tableLimit,
+    menu_item_limit: hasUnlimitedItems(plan.features) ? UNLIMITED_LIMIT : UNLIMITED_LIMIT,
+    is_active: true,
   };
 
   persistSubscriptionStatus(snapshot);
@@ -91,14 +100,19 @@ export function isEffectivelyUnlimited(limit: number) {
   return limit === 0 || isUnlimitedLimit(limit);
 }
 
-export function hasActivePaidSubscription(status?: SubscriptionStatus) {
+export function hasActiveSubscription(status?: SubscriptionStatus) {
   if (!status) return false;
-
   const normalizedPlan = normalizePlanName(status.plan);
-  if (!status.is_active || !normalizedPlan || normalizedPlan === "free") return false;
+  if (!status.is_active || !normalizedPlan) return false;
   if ((status.error || "").toLowerCase().includes("no subscription")) return false;
+  return true;
+}
 
-  return status.table_limit > 0 || status.menu_item_limit > 0 || isUnlimitedLimit(status.table_limit) || isUnlimitedLimit(status.menu_item_limit);
+export function hasActivePaidSubscription(status?: SubscriptionStatus) {
+  if (!hasActiveSubscription(status)) return false;
+  const normalizedPlan = normalizePlanName(status!.plan);
+  if (normalizedPlan === "free") return false;
+  return status!.table_limit > 0 || status!.menu_item_limit > 0 || isUnlimitedLimit(status!.table_limit) || isUnlimitedLimit(status!.menu_item_limit);
 }
 
 export function useSubscription() {
@@ -123,7 +137,7 @@ export function useSubscription() {
 export function useCanAddTable(currentTableCount: number) {
   const { data, isError } = useSubscription();
   if (isError || !data) return { allowed: true, limit: UNLIMITED_LIMIT, reason: "" };
-  if (!hasActivePaidSubscription(data)) return { allowed: false, limit: 0, reason: data.error || "No active subscription. Please subscribe to a plan first." };
+  if (!hasActiveSubscription(data)) return { allowed: false, limit: 0, reason: data.error || "No active subscription. Please subscribe to a plan first." };
   if (!isUnlimitedLimit(data.table_limit) && currentTableCount >= data.table_limit) {
     return { allowed: false, limit: data.table_limit, reason: `You've reached your limit of ${data.table_limit} tables. Upgrade to add more.` };
   }
@@ -133,6 +147,6 @@ export function useCanAddTable(currentTableCount: number) {
 export function useCanAddMenuItem(_currentItemCount: number) {
   const { data, isError } = useSubscription();
   if (isError || !data) return { allowed: true, limit: UNLIMITED_LIMIT, reason: "" };
-  if (!hasActivePaidSubscription(data)) return { allowed: false, limit: 0, reason: data.error || "No active subscription. Please subscribe to a plan first." };
+  if (!hasActiveSubscription(data)) return { allowed: false, limit: 0, reason: data.error || "No active subscription. Please subscribe to a plan first." };
   return { allowed: true, limit: UNLIMITED_LIMIT, reason: "" };
 }
