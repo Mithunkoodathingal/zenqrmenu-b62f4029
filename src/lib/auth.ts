@@ -63,11 +63,15 @@ export async function refreshAccessToken(): Promise<boolean> {
       body: JSON.stringify({ refresh }),
     });
 
-    if (!res.ok) {
+    // Only clear tokens when the refresh token itself is explicitly rejected.
+    // Network errors, 404s, or 5xx must NOT log the user out.
+    if (res.status === 401 || res.status === 403) {
       clearToken();
       clearStoredUser();
       return false;
     }
+
+    if (!res.ok) return false;
 
     const data = await res.json();
     if (data.access) {
