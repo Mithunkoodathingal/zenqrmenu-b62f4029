@@ -248,8 +248,8 @@ export interface RestaurantTable {
 }
 
 export async function fetchTables(): Promise<RestaurantTable[]> {
-  const res = await fetch(`${BASE_URL}/menu/api/tables/`, {
-    headers: { Accept: "application/json", ...authHeaders() },
+  const res = await authFetch(`${BASE_URL}/menu/api/tables/`, {
+    headers: { Accept: "application/json" },
     credentials: "include",
   });
   if (res.status === 401) throw new Error("LOGIN_REQUIRED");
@@ -258,9 +258,9 @@ export async function fetchTables(): Promise<RestaurantTable[]> {
 }
 
 export async function createTable(tableNumber: number): Promise<RestaurantTable> {
-  const res = await fetch(`${BASE_URL}/menu/api/tables/`, {
+  const res = await authFetch(`${BASE_URL}/menu/api/tables/`, {
     method: "POST",
-    headers: { Accept: "application/json", "Content-Type": "application/json", ...authHeaders() },
+    headers: { Accept: "application/json", "Content-Type": "application/json" },
     credentials: "include",
     body: JSON.stringify({ table_number: tableNumber }),
   });
@@ -277,9 +277,9 @@ export async function createTable(tableNumber: number): Promise<RestaurantTable>
 }
 
 export async function deleteTable(tableId: number): Promise<void> {
-  const res = await fetch(`${BASE_URL}/menu/api/tables/${tableId}/`, {
+  const res = await authFetch(`${BASE_URL}/menu/api/tables/${tableId}/`, {
     method: "DELETE",
-    headers: { Accept: "application/json", ...authHeaders() },
+    headers: { Accept: "application/json" },
     credentials: "include",
   });
   if (res.status === 401) throw new Error("LOGIN_REQUIRED");
