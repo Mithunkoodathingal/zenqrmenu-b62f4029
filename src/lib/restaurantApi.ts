@@ -189,9 +189,15 @@ function normalizePublicMenuData(data: any): PublicMenuData {
 }
 
 export function resolveImageUrl(image?: string | null): string | undefined {
-  if (!image) return undefined;
-  if (/^https?:\/\//i.test(image)) return image;
-  return `${BASE_URL}${image.startsWith("/") ? "" : "/"}${image}`;
+  if (!image || typeof image !== "string") return undefined;
+  const v = image.trim();
+  if (!v) return undefined;
+  if (v.startsWith("<") || v.includes("<html") || v.includes("<!DOCTYPE")) {
+    console.warn("[resolveImageUrl] rejecting non-image value:", v.substring(0, 80));
+    return undefined;
+  }
+  if (/^https?:\/\//i.test(v)) return v;
+  return `${BASE_URL}${v.startsWith("/") ? "" : "/"}${v}`;
 }
 
 // ─── Restaurant Profile (auth required) ───
@@ -204,15 +210,37 @@ function pickRestaurantPayload(data: any) {
   return data;
 }
 
+function isValidImagePath(value: unknown): value is string {
+  if (typeof value !== "string") return false;
+  const v = value.trim();
+  if (!v) return false;
+  // Reject HTML/text blobs
+  if (v.startsWith("<") || v.includes("<html") || v.includes("<!DOCTYPE")) return false;
+  if (v.length > 1000) return false;
+  // Accept absolute http(s) URLs, /media/ paths, or known image extensions
+  if (/^https?:\/\//i.test(v)) return true;
+  if (v.includes("/media/")) return true;
+  if (/\.(png|jpe?g|webp|gif|svg|avif)(\?.*)?$/i.test(v)) return true;
+  return false;
+}
+
+function pickImageField(...candidates: unknown[]): string | null {
+  for (const c of candidates) {
+    if (isValidImagePath(c)) return c as string;
+  }
+  return null;
+}
+
 function normalizeProfile(raw: any): RestaurantProfile {
   if (!raw || typeof raw !== "object") return raw;
-  const logo = raw.logo_url ?? raw.logo ?? raw.logoUrl ?? null;
-  const cover =
-    raw.cover_image_url ??
-    raw.cover_image ??
-    raw.cover_photo ??
-    raw.cover_photo_url ??
-    null;
+  const logo = pickImageField(raw.logo_url, raw.logo, raw.logoUrl);
+  const cover = pickImageField(
+    raw.cover_image_url,
+    raw.cover_image,
+    raw.cover_photo,
+    raw.cover_photo_url,
+  );
+  console.log("[normalizeProfile] logo resolved:", logo, "cover resolved:", cover);
   return { ...raw, logo, cover_image: cover };
 }
 
