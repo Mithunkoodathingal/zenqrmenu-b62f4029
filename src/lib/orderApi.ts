@@ -148,8 +148,8 @@ export async function fetchTableOrders(tableId: number | string): Promise<Order[
 
 export async function fetchOrders(restaurantId?: number): Promise<Order[]> {
   const params = restaurantId ? `?restaurant_id=${restaurantId}` : "";
-  const res = await fetch(`${BASE_URL}/menu/api/orders/${params}`, {
-    headers: { Accept: "application/json", ...authHeaders() },
+  const res = await authFetch(`${BASE_URL}/menu/api/orders/${params}`, {
+    headers: { Accept: "application/json" },
     credentials: "include",
   });
   if (res.status === 401) throw new Error("LOGIN_REQUIRED");
@@ -161,9 +161,9 @@ export async function fetchOrders(restaurantId?: number): Promise<Order[]> {
 // ─── Dashboard: Delete order (auth required) ───
 
 export async function deleteOrder(orderId: number): Promise<void> {
-  const res = await fetch(`${BASE_URL}/menu/api/orders/${orderId}/`, {
+  const res = await authFetch(`${BASE_URL}/menu/api/orders/${orderId}/`, {
     method: "DELETE",
-    headers: { Accept: "application/json", ...authHeaders() },
+    headers: { Accept: "application/json" },
     credentials: "include",
   });
   if (!res.ok) throw new Error("Failed to delete order");
@@ -175,12 +175,11 @@ export async function updateOrderStatus(
   orderId: number,
   status: Order["status"]
 ): Promise<Order> {
-  const res = await fetch(`${BASE_URL}/menu/api/orders/${orderId}/`, {
+  const res = await authFetch(`${BASE_URL}/menu/api/orders/${orderId}/`, {
     method: "PATCH",
     headers: {
       "Content-Type": "application/json",
       Accept: "application/json",
-      ...authHeaders(),
     },
     credentials: "include",
     body: JSON.stringify({ status }),
