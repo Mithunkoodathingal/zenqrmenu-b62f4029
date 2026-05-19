@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,7 +10,7 @@ import { resolveImageUrl } from "@/lib/restaurantApi";
 import { useToast } from "@/hooks/use-toast";
 
 const RestaurantSettings = ({ onSavedFirstTime }: { onSavedFirstTime?: () => void } = {}) => {
-  const { data: profile, isLoading } = useRestaurantProfile();
+  const { data: profile, isLoading, refetch: refetchRestaurant } = useRestaurantProfile();
   const updateMutation = useUpdateRestaurantProfile();
   const { toast } = useToast();
 
@@ -27,16 +27,26 @@ const RestaurantSettings = ({ onSavedFirstTime }: { onSavedFirstTime?: () => voi
   const logoInputRef = useRef<HTMLInputElement>(null);
   const coverInputRef = useRef<HTMLInputElement>(null);
 
-  // Initialize form from profile data
-  if (profile && !initialized) {
+  useEffect(() => {
+    if (!profile || initialized) return;
     setName(profile.name || "");
     setCuisineType(profile.cuisine_type || "");
     setAddress(profile.address || "");
     setPhone(profile.phone || "");
-    if (profile.logo) setLogoPreview(resolveImageUrl(profile.logo) || "");
-    if (profile.cover_image) setCoverPreview(resolveImageUrl(profile.cover_image) || "");
+    setLogoPreview(resolveImageUrl(profile.logo) || "");
+    setCoverPreview(resolveImageUrl(profile.cover_image) || "");
     setInitialized(true);
-  }
+  }, [profile, initialized]);
+
+  useEffect(() => {
+    if (!profile || logoFile) return;
+    setLogoPreview(resolveImageUrl(profile.logo) || "");
+  }, [profile?.logo, profile, logoFile]);
+
+  useEffect(() => {
+    if (!profile || coverFile) return;
+    setCoverPreview(resolveImageUrl(profile.cover_image) || "");
+  }, [profile?.cover_image, profile, coverFile]);
 
   const handleFileSelect = (type: "logo" | "cover", file: File) => {
     const url = URL.createObjectURL(file);
@@ -57,20 +67,16 @@ const RestaurantSettings = ({ onSavedFirstTime }: { onSavedFirstTime?: () => voi
     const wasEmptyBefore = !profile?.name;
 
     updateMutation.mutate(data, {
-      onSuccess: (updatedProfile) => {
+      onSuccess: async (updatedProfile) => {
         toast({ title: "Settings saved!" });
         if (wasEmptyBefore && updatedProfile?.name && onSavedFirstTime) {
           onSavedFirstTime();
         }
         setLogoFile(null);
         setCoverFile(null);
-        // Update previews from server response so new images render immediately
-        if (updatedProfile.logo) {
-          setLogoPreview(resolveImageUrl(updatedProfile.logo) || "");
-        }
-        if (updatedProfile.cover_image) {
-          setCoverPreview(resolveImageUrl(updatedProfile.cover_image) || "");
-        }
+        setLogoPreview(resolveImageUrl(updatedProfile.logo) || "");
+        setCoverPreview(resolveImageUrl(updatedProfile.cover_image) || "");
+        await refetchRestaurant();
       },
       onError: (err) => {
         toast({ title: "Error", description: err.message, variant: "destructive" });
@@ -120,7 +126,16 @@ const RestaurantSettings = ({ onSavedFirstTime }: { onSavedFirstTime?: () => voi
                 onClick={() => logoInputRef.current?.click()}
               >
                 {logoPreview ? (
-                  <img src={logoPreview} alt="Logo" className="h-full w-full object-cover" />
+                  <img
+                    key={logoPreview}
+                    src={logoPreview}
+                    alt="Logo"
+                    className="h-full w-full object-cover"
+                    onError={(e) => {
+                      console.error("Logo failed:", logoPreview);
+                      e.currentTarget.src = "/placeholder.svg";
+                    }}
+                  />
                 ) : (
                   <ImageIcon className="h-6 w-6 text-muted-foreground" />
                 )}
