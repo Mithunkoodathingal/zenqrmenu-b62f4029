@@ -1,4 +1,4 @@
-import { authHeaders } from "./auth";
+import { authHeaders, authFetch } from "./auth";
 import { extractMenuItemType, resolveMenuItemIsVeg } from "./menuItemType";
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://api.zenqrmenu.com";
