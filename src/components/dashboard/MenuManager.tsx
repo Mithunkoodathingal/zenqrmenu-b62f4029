@@ -112,7 +112,9 @@ const MenuManager = ({ onNavigateToRestaurant, onFirstItemCreated }: { onNavigat
   };
 
   const handleOpenAddItem = () => {
-    if (!hasActivePaidSubscription(subscription)) {
+    if (!hasActiveSubscription(subscription)) {
+      console.log("SUBSCRIPTION", subscription);
+      console.log("HAS ACTIVE SUB", hasActiveSubscription(subscription));
       setShowSubscriptionDialog(true);
       return;
     }
