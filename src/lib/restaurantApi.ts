@@ -189,9 +189,15 @@ function normalizePublicMenuData(data: any): PublicMenuData {
 }
 
 export function resolveImageUrl(image?: string | null): string | undefined {
-  if (!image) return undefined;
-  if (/^https?:\/\//i.test(image)) return image;
-  return `${BASE_URL}${image.startsWith("/") ? "" : "/"}${image}`;
+  if (!image || typeof image !== "string") return undefined;
+  const v = image.trim();
+  if (!v) return undefined;
+  if (v.startsWith("<") || v.includes("<html") || v.includes("<!DOCTYPE")) {
+    console.warn("[resolveImageUrl] rejecting non-image value:", v.substring(0, 80));
+    return undefined;
+  }
+  if (/^https?:\/\//i.test(v)) return v;
+  return `${BASE_URL}${v.startsWith("/") ? "" : "/"}${v}`;
 }
 
 // ─── Restaurant Profile (auth required) ───
