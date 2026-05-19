@@ -204,15 +204,37 @@ function pickRestaurantPayload(data: any) {
   return data;
 }
 
+function isValidImagePath(value: unknown): value is string {
+  if (typeof value !== "string") return false;
+  const v = value.trim();
+  if (!v) return false;
+  // Reject HTML/text blobs
+  if (v.startsWith("<") || v.includes("<html") || v.includes("<!DOCTYPE")) return false;
+  if (v.length > 1000) return false;
+  // Accept absolute http(s) URLs, /media/ paths, or known image extensions
+  if (/^https?:\/\//i.test(v)) return true;
+  if (v.includes("/media/")) return true;
+  if (/\.(png|jpe?g|webp|gif|svg|avif)(\?.*)?$/i.test(v)) return true;
+  return false;
+}
+
+function pickImageField(...candidates: unknown[]): string | null {
+  for (const c of candidates) {
+    if (isValidImagePath(c)) return c as string;
+  }
+  return null;
+}
+
 function normalizeProfile(raw: any): RestaurantProfile {
   if (!raw || typeof raw !== "object") return raw;
-  const logo = raw.logo_url ?? raw.logo ?? raw.logoUrl ?? null;
-  const cover =
-    raw.cover_image_url ??
-    raw.cover_image ??
-    raw.cover_photo ??
-    raw.cover_photo_url ??
-    null;
+  const logo = pickImageField(raw.logo_url, raw.logo, raw.logoUrl);
+  const cover = pickImageField(
+    raw.cover_image_url,
+    raw.cover_image,
+    raw.cover_photo,
+    raw.cover_photo_url,
+  );
+  console.log("[normalizeProfile] logo resolved:", logo, "cover resolved:", cover);
   return { ...raw, logo, cover_image: cover };
 }
 
