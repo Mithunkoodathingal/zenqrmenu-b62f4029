@@ -75,12 +75,7 @@ const DashboardPage = () => {
 
   // Determine onboarding step
   // User needs to pick a plan if: no subscription, inactive, free, or auto-assigned with 0 table limit
-  const needsPlanSelection = !isLoadingSubscription && (
-    !subscription?.is_active ||
-    !subscription?.plan ||
-    subscription.plan === "free" ||
-    subscription.table_limit === 0
-  );
+  const needsPlanSelection = !isLoadingSubscription && !hasActiveSubscription(subscription);
   const needsRestaurantSetup =
     !isLoadingProfile &&
     !!restaurantProfile &&
