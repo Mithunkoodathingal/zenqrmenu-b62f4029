@@ -23,7 +23,6 @@ export function useUpdateRestaurantProfile() {
     mutationFn: (data: Record<string, unknown>) => updateRestaurantProfile(data),
     onSuccess: async () => {
       queryClient.invalidateQueries({ queryKey: ["restaurant"] });
-      queryClient.invalidateQueries({ queryKey: ["restaurantProfile"] });
       queryClient.invalidateQueries({ queryKey: ["publicMenu"] });
       await queryClient.refetchQueries({ queryKey: ["restaurant"], exact: true });
     },
