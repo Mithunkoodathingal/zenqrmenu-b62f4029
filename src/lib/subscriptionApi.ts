@@ -11,7 +11,7 @@ export interface SubscriptionStatus {
 }
 
 export async function fetchSubscriptionStatus(): Promise<SubscriptionStatus> {
-  const res = await authFetch(`${BASE_URL}/menu/api/subscription/`, {
+  const res = await authFetch(`${BASE_URL}/subscription/api/subscription/`, {
     headers: { Accept: "application/json" },
     credentials: "include",
   });
