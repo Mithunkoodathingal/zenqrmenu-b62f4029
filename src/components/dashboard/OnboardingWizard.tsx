@@ -9,8 +9,8 @@ interface OnboardingWizardProps {
 }
 
 const steps = [
-  { icon: Crown, label: "Choose a Plan", description: "Pick the plan that suits your restaurant" },
   { icon: Settings, label: "Set Up Restaurant", description: "Add your restaurant details" },
+  { icon: Crown, label: "Choose a Plan", description: "Pick the plan that suits your restaurant" },
   { icon: Utensils, label: "Manage Menu", description: "Start adding your menu items" },
 ];
 
@@ -56,21 +56,6 @@ const OnboardingWizard = ({ currentStep, onGoToRestaurant }: OnboardingWizardPro
           {currentStep === 1 && (
             <>
               <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 mx-auto mb-4">
-                <Crown className="h-8 w-8 text-primary" />
-              </div>
-              <h2 className="text-xl font-bold font-heading mb-2">Choose Your Plan</h2>
-              <p className="text-muted-foreground mb-6">
-                Select a plan to unlock tables, menu items, and premium features for your restaurant.
-              </p>
-              <Button variant="hero" size="lg" className="w-full" onClick={() => navigate("/pricing")}>
-                View Plans & Choose <ArrowRight className="ml-2 h-4 w-4" />
-              </Button>
-            </>
-          )}
-
-          {currentStep === 2 && (
-            <>
-              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 mx-auto mb-4">
                 <Settings className="h-8 w-8 text-primary" />
               </div>
               <h2 className="text-xl font-bold font-heading mb-2">Set Up Your Restaurant</h2>
@@ -79,6 +64,21 @@ const OnboardingWizard = ({ currentStep, onGoToRestaurant }: OnboardingWizardPro
               </p>
               <Button variant="hero" size="lg" className="w-full" onClick={onGoToRestaurant}>
                 Go to Restaurant Settings <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+            </>
+          )}
+
+          {currentStep === 2 && (
+            <>
+              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 mx-auto mb-4">
+                <Crown className="h-8 w-8 text-primary" />
+              </div>
+              <h2 className="text-xl font-bold font-heading mb-2">Choose Your Plan</h2>
+              <p className="text-muted-foreground mb-6">
+                Select a plan to unlock tables, menu items, and premium features for your restaurant.
+              </p>
+              <Button variant="hero" size="lg" className="w-full" onClick={() => navigate("/pricing")}>
+                View Plans & Choose <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </>
           )}
