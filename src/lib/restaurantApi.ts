@@ -278,22 +278,16 @@ export async function updateRestaurantProfile(
   data: Record<string, unknown>
 ): Promise<RestaurantProfile> {
   const headers: Record<string, string> = { Accept: "application/json" };
-  const hasFile = Object.values(data).some((v) => v instanceof File);
 
-  let body: BodyInit;
-  if (hasFile) {
-    const formData = new FormData();
-    Object.entries(data).forEach(([key, value]) => {
-      if (value === undefined) return;
-      if (value === null) { formData.append(key, ""); return; }
-      if (value instanceof File) { formData.append(key, value); return; }
-      formData.append(key, String(value));
-    });
-    body = formData;
-  } else {
-    headers["Content-Type"] = "application/json";
-    body = JSON.stringify(data);
-  }
+  // Backend uses MultiPartParser/FormParser only — always send FormData.
+  const formData = new FormData();
+  Object.entries(data).forEach(([key, value]) => {
+    if (value === undefined) return;
+    if (value === null) { formData.append(key, ""); return; }
+    if (value instanceof File || value instanceof Blob) { formData.append(key, value); return; }
+    formData.append(key, String(value));
+  });
+  const body: BodyInit = formData;
 
   const res = await authFetch(`${BASE_URL}/menu/api/restaurant/`, {
     method: "PATCH",
