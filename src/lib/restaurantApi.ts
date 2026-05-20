@@ -289,12 +289,21 @@ export async function updateRestaurantProfile(
   });
   const body: BodyInit = formData;
 
-  const res = await authFetch(`${BASE_URL}/menu/api/restaurant/`, {
+  let res = await authFetch(`${BASE_URL}/menu/api/restaurant/`, {
     method: "PATCH",
     headers,
     credentials: "include",
     body,
   });
+  // Fresh user has no restaurant yet — PATCH returns 404, fall back to POST.
+  if (res.status === 404 || res.status === 405) {
+    res = await authFetch(`${BASE_URL}/menu/api/restaurant/`, {
+      method: "POST",
+      headers,
+      credentials: "include",
+      body,
+    });
+  }
   if (res.status === 401) throw new Error("LOGIN_REQUIRED");
   if (!res.ok) throw new Error("Failed to update restaurant profile");
   const responseData = await res.json();
