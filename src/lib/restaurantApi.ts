@@ -274,44 +274,75 @@ export async function fetchRestaurantProfile(): Promise<RestaurantProfile> {
   return normalizeProfile(picked);
 }
 
-export async function updateRestaurantProfile(
-  data: Record<string, unknown>
-): Promise<RestaurantProfile> {
-  const headers: Record<string, string> = { Accept: "application/json" };
-
-  // Backend uses MultiPartParser/FormParser only — always send FormData.
+function buildRestaurantProfileFormData(data: Record<string, unknown>): FormData {
   const formData = new FormData();
+
   Object.entries(data).forEach(([key, value]) => {
     if (value === undefined) return;
-    if (value === null) { formData.append(key, ""); return; }
-    if (value instanceof File || value instanceof Blob) { formData.append(key, value); return; }
+    if (value === null) {
+      formData.append(key, "");
+      return;
+    }
+    if (value instanceof File || value instanceof Blob) {
+      formData.append(key, value);
+      return;
+    }
     formData.append(key, String(value));
   });
-  const body: BodyInit = formData;
 
-  let res = await authFetch(`${BASE_URL}/menu/api/restaurant/`, {
-    method: "PATCH",
-    headers,
+  return formData;
+}
+
+async function submitRestaurantProfile(
+  method: "PATCH" | "POST",
+  data: Record<string, unknown>
+): Promise<RestaurantProfile> {
+  const res = await authFetch(`${BASE_URL}/menu/api/restaurant/`, {
+    method,
+    headers: { Accept: "application/json" },
     credentials: "include",
-    body,
+    body: buildRestaurantProfileFormData(data),
   });
-  // Fresh user has no restaurant yet — PATCH returns 404, fall back to POST.
-  if (res.status === 404 || res.status === 405) {
-    res = await authFetch(`${BASE_URL}/menu/api/restaurant/`, {
-      method: "POST",
-      headers,
-      credentials: "include",
-      body,
-    });
-  }
+
   if (res.status === 401) throw new Error("LOGIN_REQUIRED");
-  if (!res.ok) throw new Error("Failed to update restaurant profile");
+
+  if (!res.ok) {
+    let detail = "";
+    try {
+      detail = await res.text();
+    } catch {}
+
+    const error = new Error(
+      `Failed to ${method === "POST" ? "create" : "update"} restaurant profile`
+    ) as Error & { status?: number; detail?: string };
+    error.status = res.status;
+    error.detail = detail;
+    throw error;
+  }
+
   const responseData = await res.json();
   const picked = pickRestaurantPayload(responseData);
-  console.log("FULL RESTAURANT RESPONSE", picked);
+  console.log(`[submitRestaurantProfile] ${method} success`, picked);
   console.log("LOGO", picked?.logo);
   console.log("LOGO_URL", picked?.logo_url);
   return normalizeProfile(picked);
+}
+
+export async function updateRestaurantProfile(
+  data: Record<string, unknown>
+): Promise<RestaurantProfile> {
+  try {
+    return await submitRestaurantProfile("PATCH", data);
+  } catch (error) {
+    const status = (error as { status?: number })?.status;
+
+    if (status === 404 || status === 405) {
+      console.warn(`[updateRestaurantProfile] PATCH failed with ${status}, retrying as POST`);
+      return submitRestaurantProfile("POST", data);
+    }
+
+    throw error;
+  }
 }
 
 // ─── Tables (auth required) ───
