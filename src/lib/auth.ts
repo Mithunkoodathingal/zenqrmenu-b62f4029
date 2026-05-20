@@ -51,6 +51,57 @@ export function clearStoredUser(): void {
   localStorage.removeItem(USER_KEY);
 }
 
+function cloneFormData(formData: FormData): FormData {
+  const cloned = new FormData();
+
+  formData.forEach((value, key) => {
+    if (value instanceof File) {
+      cloned.append(key, value, value.name);
+      return;
+    }
+
+    cloned.append(key, value);
+  });
+
+  return cloned;
+}
+
+function cloneRequestBody(body?: BodyInit | null): BodyInit | undefined {
+  if (body == null) return undefined;
+
+  if (typeof FormData !== "undefined" && body instanceof FormData) {
+    return cloneFormData(body);
+  }
+
+  if (body instanceof URLSearchParams) {
+    return new URLSearchParams(body);
+  }
+
+  if (body instanceof Blob) {
+    return body.slice(0, body.size, body.type);
+  }
+
+  if (typeof body === "string") return body;
+
+  if (body instanceof ArrayBuffer) {
+    return body.slice(0);
+  }
+
+  if (ArrayBuffer.isView(body)) {
+    return body.buffer.slice(body.byteOffset, body.byteOffset + body.byteLength);
+  }
+
+  return body;
+}
+
+function buildAuthFetchOptions(options: RequestInit, headers: Headers): RequestInit {
+  return {
+    ...options,
+    headers: new Headers(headers),
+    body: cloneRequestBody(options.body),
+  };
+}
+
 /** Refresh the access token using the refresh token */
 export async function refreshAccessToken(): Promise<boolean> {
   const refresh = getRefreshToken();
@@ -90,14 +141,14 @@ export async function authFetch(url: string, options: RequestInit = {}): Promise
   const token = getToken();
   if (token) headers.set("Authorization", `Bearer ${token}`);
 
-  let res = await fetch(url, { ...options, headers });
+  let res = await fetch(url, buildAuthFetchOptions(options, headers));
 
   if (res.status === 401) {
     const refreshed = await refreshAccessToken();
     if (refreshed) {
       const newToken = getToken();
       if (newToken) headers.set("Authorization", `Bearer ${newToken}`);
-      res = await fetch(url, { ...options, headers });
+      res = await fetch(url, buildAuthFetchOptions(options, headers));
     }
   }
 
