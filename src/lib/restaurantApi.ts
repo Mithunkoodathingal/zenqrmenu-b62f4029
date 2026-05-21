@@ -327,10 +327,14 @@ async function submitRestaurantProfile(
 export async function updateRestaurantProfile(
   data: Record<string, unknown>
 ): Promise<RestaurantProfile> {
+  console.log("[updateRestaurantProfile] called with keys:", Object.keys(data));
   try {
-    return await submitRestaurantProfile("PATCH", data);
+    const result = await submitRestaurantProfile("PATCH", data);
+    console.log("[updateRestaurantProfile] PATCH succeeded");
+    return result;
   } catch (error) {
     const status = (error as { status?: number })?.status;
+    console.error("[updateRestaurantProfile] PATCH threw", { status, error });
 
     if (status === 404 || status === 405) {
       console.warn(`[updateRestaurantProfile] PATCH failed with ${status}, retrying as POST`);
