@@ -322,7 +322,7 @@ const LandingPage = () => {
             Join hundreds of restaurants already using Zen Menu to serve their customers a better dining experience.
           </p>
           <Link to="/register">
-            <Button variant="hero-outline" size="lg" className="mt-8 bg-transparent border-primary-foreground text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground">
+            <Button variant="hero-outline" size="lg" className="mt-8 bg-white text-primary border-2 border-white hover:bg-primary-foreground/10 hover:text-primary-foreground">
               Get Started Free <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
           </Link>
