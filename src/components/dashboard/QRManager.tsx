@@ -68,12 +68,12 @@ const getSubtextClass = (style: QRStyle) => {
   }
 };
 
-const getDeleteClass = (style: QRStyle) => {
+const getActionClass = (style: QRStyle) => {
   switch (style) {
-    case "dark": return "text-red-400 hover:text-red-300";
-    case "instagram": return "text-white/80 hover:text-white";
-    case "gold": return "text-red-400 hover:text-red-300";
-    default: return "text-destructive";
+    case "dark": return "text-[#38BDF8] hover:text-[#7DD3FC]";
+    case "instagram": return "text-[#ee2a7b] hover:text-[#c91e64]";
+    case "gold": return "text-[#B8860B] hover:text-[#8B6508]";
+    default: return "text-primary hover:text-primary/80";
   }
 };
 
