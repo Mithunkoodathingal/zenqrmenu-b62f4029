@@ -91,10 +91,23 @@ const DashboardPage = () => {
         ? 2
         : 0;
 
+  // Self-healing: backend auto-activates the free plan on restaurant creation.
+  // If we see a restaurant but no active sub, poll subscription a few times so
+  // the "Choose a Plan" wizard doesn't get stuck on stale data.
+  const queryClient = useQueryClient();
+  useEffect(() => {
+    if (!hasRestaurant || hasActiveSub || isLoadingSubscription) return;
+    let attempts = 0;
+    const id = setInterval(() => {
+      attempts += 1;
+      queryClient.invalidateQueries({ queryKey: ["subscriptionStatus"] });
+      if (attempts >= 5) clearInterval(id);
+    }, 1500);
+    return () => clearInterval(id);
+  }, [hasRestaurant, hasActiveSub, isLoadingSubscription, queryClient]);
+
   console.log("RESTAURANT", restaurantProfile);
   console.log("SUBSCRIPTION", subscription);
-  console.log("HAS RESTAURANT", hasRestaurant);
-  console.log("HAS ACTIVE SUB", hasActiveSub);
 
   // Restore auth from local storage or backend session on refresh
   useEffect(() => {
