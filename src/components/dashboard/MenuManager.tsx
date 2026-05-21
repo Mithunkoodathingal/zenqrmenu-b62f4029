@@ -22,8 +22,10 @@ import {
 import { useCategories, useMenuItems, useMenuMutations } from "@/hooks/useMenuData";
 import { resolveMenuImageUrl, type ApiMenuItem, type MenuItemInput } from "@/lib/menuApi";
 import { useToast } from "@/hooks/use-toast";
-import { hasActiveSubscription, hasActivePaidSubscription, isUnlimitedLimit, useCanAddMenuItem, useSubscription } from "@/hooks/useSubscription";
+import { hasActiveSubscription, hasActivePaidSubscription, isUnlimitedLimit, useCanAddMenuItem, useSubscription, persistSubscriptionStatus } from "@/hooks/useSubscription";
 import { useRestaurantProfile } from "@/hooks/useRestaurantData";
+import { fetchSubscriptionStatus } from "@/lib/subscriptionApi";
+import { useQueryClient } from "@tanstack/react-query";
 import { Settings } from "lucide-react";
 
 type MenuItemFormState = {
@@ -54,8 +56,10 @@ const MenuManager = ({ onNavigateToRestaurant, onFirstItemCreated }: { onNavigat
   const { addCategory, removeCategory, addItem, editItem, removeItem } = useMenuMutations();
   const { toast } = useToast();
   const { data: subscription } = useSubscription();
+  const queryClient = useQueryClient();
   const { allowed: canAddItem, limit: itemLimit, reason: itemGateReason } = useCanAddMenuItem(items.length);
   const showItemUsage = hasActivePaidSubscription(subscription) && !isUnlimitedLimit(itemLimit);
+  const [isCheckingSubscription, setIsCheckingSubscription] = useState(false);
 
   const [expandedCats, setExpandedCats] = useState<Set<number>>(new Set());
   const [hasInitializedExpanded, setHasInitializedExpanded] = useState(false);
@@ -111,10 +115,25 @@ const MenuManager = ({ onNavigateToRestaurant, onFirstItemCreated }: { onNavigat
     });
   };
 
-  const handleOpenAddItem = () => {
-    if (!hasActiveSubscription(subscription)) {
-      console.log("SUBSCRIPTION", subscription);
-      console.log("HAS ACTIVE SUB", hasActiveSubscription(subscription));
+  const handleOpenAddItem = async () => {
+    // Re-verify subscription with backend before gating — cached state can be
+    // stale right after restaurant creation / free plan auto-activation.
+    let currentSub = subscription;
+    if (!hasActiveSubscription(currentSub)) {
+      try {
+        setIsCheckingSubscription(true);
+        const fresh = await fetchSubscriptionStatus();
+        persistSubscriptionStatus(fresh);
+        queryClient.setQueryData(["subscriptionStatus"], fresh);
+        currentSub = fresh;
+      } catch {
+        /* ignore — fall through to dialog */
+      } finally {
+        setIsCheckingSubscription(false);
+      }
+    }
+
+    if (!hasActiveSubscription(currentSub)) {
       setShowSubscriptionDialog(true);
       return;
     }
@@ -250,8 +269,8 @@ const MenuManager = ({ onNavigateToRestaurant, onFirstItemCreated }: { onNavigat
           <Button variant="outline" size="sm" onClick={() => { setShowAddItem(false); setShowAddCategory((prev) => !prev); }}>
             <Plus className="mr-1 h-4 w-4" /> Category
           </Button>
-          <Button variant="hero" size="sm" onClick={handleOpenAddItem}>
-            <Plus className="mr-1 h-4 w-4" /> Item {showItemUsage ? `(${items.length}/${itemLimit})` : ""}
+          <Button variant="hero" size="sm" onClick={handleOpenAddItem} disabled={isCheckingSubscription}>
+            {isCheckingSubscription ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Plus className="mr-1 h-4 w-4" />} Item {showItemUsage ? `(${items.length}/${itemLimit})` : ""}
           </Button>
         </div>
       </div>
