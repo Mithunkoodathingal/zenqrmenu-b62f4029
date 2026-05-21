@@ -389,12 +389,45 @@ const MenuManager = ({ onNavigateToRestaurant, onFirstItemCreated }: { onNavigat
               </p>
             </div>
           </div>
+          {isSubmittingItem && (
+            <div className="mt-4 space-y-1.5">
+              <div className="flex items-center justify-between text-xs text-muted-foreground">
+                <span className="flex items-center gap-1.5">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  {uploadStage === "optimizing" && "Optimizing image…"}
+                  {uploadStage === "uploading" && (uploadPercent !== null ? `Uploading ${uploadPercent}%` : "Uploading…")}
+                  {uploadStage === "saving" && "Finalizing…"}
+                </span>
+                {uploadStage === "uploading" && uploadPercent !== null && (
+                  <span className="tabular-nums">{uploadPercent}%</span>
+                )}
+              </div>
+              <Progress
+                value={
+                  uploadStage === "optimizing"
+                    ? 8
+                    : uploadStage === "saving"
+                    ? 100
+                    : uploadPercent ?? 0
+                }
+                className="h-1.5"
+              />
+            </div>
+          )}
           <div className="mt-4 flex gap-2">
-            <Button variant="hero" onClick={handleAddItem} disabled={addItem.isPending}>
-              {addItem.isPending ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : null}
-              Add Item
+            <Button variant="hero" onClick={handleAddItem} disabled={isSubmittingItem}>
+              {isSubmittingItem ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : null}
+              {uploadStage === "optimizing"
+                ? "Optimizing…"
+                : uploadStage === "uploading"
+                ? uploadPercent !== null
+                  ? `Uploading ${uploadPercent}%`
+                  : "Uploading…"
+                : uploadStage === "saving"
+                ? "Finalizing…"
+                : "Add Item"}
             </Button>
-            <Button variant="outline" onClick={() => setShowAddItem(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setShowAddItem(false)} disabled={isSubmittingItem}>Cancel</Button>
           </div>
         </Card>
       )}
