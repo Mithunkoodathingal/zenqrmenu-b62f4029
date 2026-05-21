@@ -113,15 +113,15 @@ export async function compressImage(file: File, opts: CompressOptions): Promise<
 export const LOGO_PRESET: CompressOptions = {
   maxWidth: 300,
   maxHeight: 300,
-  maxBytes: 100 * 1024,
+  maxBytes: 80 * 1024,
   mimeType: "image/jpeg",
-  initialQuality: 0.85,
+  initialQuality: 0.8,
 };
 
 export const COVER_PRESET: CompressOptions = {
-  maxWidth: 1200,
-  maxHeight: 1200,
-  maxBytes: 300 * 1024,
+  maxWidth: 1280,
+  maxHeight: 720,
+  maxBytes: 250 * 1024,
   mimeType: "image/jpeg",
-  initialQuality: 0.85,
+  initialQuality: 0.78,
 };
