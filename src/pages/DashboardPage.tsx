@@ -204,6 +204,7 @@ const DashboardPage = () => {
 
   return (
     <div className="min-h-screen flex">
+      <SEO title="Dashboard — ZenQR Menu" description="Manage your restaurant menus, QR codes, orders, and analytics." canonical="/dashboard" noindex />
       {/* Sidebar — fixed */}
       <aside className="w-64 border-r bg-card hidden lg:flex flex-col fixed top-0 left-0 h-screen z-40">
         <div className="p-4 border-b">
