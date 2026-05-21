@@ -1,0 +1,13 @@
+# ZenQRmenu
+
+> Digital QR code menus for restaurants. Create, manage, and share beautiful contactless menus that customers scan from their phones.
+
+ZenQRmenu helps restaurants replace paper menus with QR-code-driven digital menus. Owners sign up, build their menu in a dashboard, generate per-table QR codes, and update items in real time.
+
+## Pages
+
+- [Home](/): Product overview, features, how it works, and pricing summary.
+- [Pricing](/pricing): Subscription plans (Free, Basic, Standard, Enterprise) with features and Razorpay checkout.
+- [Contact](/contact): Email, WhatsApp, and contact form for support and sales.
+- [Sign Up](/register): Create a restaurant owner account.
+- [Log In](/login): Sign in to the dashboard.
