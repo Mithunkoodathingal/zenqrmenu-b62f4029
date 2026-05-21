@@ -16,6 +16,7 @@ import { apiGetUser, apiLogout } from "@/lib/api";
 import { fetchOrders } from "@/lib/orderApi";
 import { clearStoredSubscriptionStatus, hasActiveSubscription, hasActivePaidSubscription, useSubscription } from "@/hooks/useSubscription";
 import { useRestaurantProfile } from "@/hooks/useRestaurantData";
+import { useQueryClient } from "@tanstack/react-query";
 
 const PlanBadge = () => {
   const { data: subscription } = useSubscription();
