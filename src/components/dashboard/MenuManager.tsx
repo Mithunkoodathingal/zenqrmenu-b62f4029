@@ -56,8 +56,10 @@ const MenuManager = ({ onNavigateToRestaurant, onFirstItemCreated }: { onNavigat
   const { addCategory, removeCategory, addItem, editItem, removeItem } = useMenuMutations();
   const { toast } = useToast();
   const { data: subscription } = useSubscription();
+  const queryClient = useQueryClient();
   const { allowed: canAddItem, limit: itemLimit, reason: itemGateReason } = useCanAddMenuItem(items.length);
   const showItemUsage = hasActivePaidSubscription(subscription) && !isUnlimitedLimit(itemLimit);
+  const [isCheckingSubscription, setIsCheckingSubscription] = useState(false);
 
   const [expandedCats, setExpandedCats] = useState<Set<number>>(new Set());
   const [hasInitializedExpanded, setHasInitializedExpanded] = useState(false);
