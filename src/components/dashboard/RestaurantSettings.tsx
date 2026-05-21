@@ -26,6 +26,8 @@ const RestaurantSettings = ({ onSavedFirstTime }: { onSavedFirstTime?: () => voi
   const [coverPreview, setCoverPreview] = useState<string>("");
   const [logoLoadFailed, setLogoLoadFailed] = useState(false);
   const [initialized, setInitialized] = useState(false);
+  const [uploadPercent, setUploadPercent] = useState<number | null>(null);
+  const [isCompressing, setIsCompressing] = useState(false);
 
   const logoInputRef = useRef<HTMLInputElement>(null);
   const coverInputRef = useRef<HTMLInputElement>(null);
