@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { useCategories, useMenuItems, useMenuMutations } from "@/hooks/useMenuData";
 import { resolveMenuImageUrl, type ApiMenuItem, type MenuItemInput } from "@/lib/menuApi";
+import { compressImage, ITEM_PRESET } from "@/lib/imageCompression";
 import { useToast } from "@/hooks/use-toast";
 import { hasActiveSubscription, hasActivePaidSubscription, isUnlimitedLimit, useCanAddMenuItem, useSubscription, persistSubscriptionStatus } from "@/hooks/useSubscription";
 import { useRestaurantProfile } from "@/hooks/useRestaurantData";
