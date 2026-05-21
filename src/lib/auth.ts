@@ -51,54 +51,10 @@ export function clearStoredUser(): void {
   localStorage.removeItem(USER_KEY);
 }
 
-function cloneFormData(formData: FormData): FormData {
-  const cloned = new FormData();
-
-  formData.forEach((value, key) => {
-    if (value instanceof File) {
-      cloned.append(key, value, value.name);
-      return;
-    }
-
-    cloned.append(key, value);
-  });
-
-  return cloned;
-}
-
-function cloneRequestBody(body?: BodyInit | null): BodyInit | undefined {
-  if (body == null) return undefined;
-
-  if (typeof FormData !== "undefined" && body instanceof FormData) {
-    return cloneFormData(body);
-  }
-
-  if (body instanceof URLSearchParams) {
-    return new URLSearchParams(body);
-  }
-
-  if (body instanceof Blob) {
-    return body.slice(0, body.size, body.type);
-  }
-
-  if (typeof body === "string") return body;
-
-  if (body instanceof ArrayBuffer) {
-    return body.slice(0);
-  }
-
-  if (ArrayBuffer.isView(body)) {
-    return body.buffer.slice(body.byteOffset, body.byteOffset + body.byteLength);
-  }
-
-  return body;
-}
-
 function buildAuthFetchOptions(options: RequestInit, headers: Headers): RequestInit {
   return {
     ...options,
     headers: new Headers(headers),
-    body: cloneRequestBody(options.body),
   };
 }
 
