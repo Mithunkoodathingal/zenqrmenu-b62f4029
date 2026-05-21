@@ -67,42 +67,64 @@ const RestaurantSettings = ({ onSavedFirstTime }: { onSavedFirstTime?: () => voi
     }
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     console.log("[RestaurantSettings] handleSave clicked", {
       name, cuisineType, address, phone,
       hasLogoFile: !!logoFile,
       hasCoverFile: !!coverFile,
-      logoFileName: logoFile?.name,
-      coverFileName: coverFile?.name,
     });
+
     const data: Record<string, unknown> = { name, cuisine_type: cuisineType, address, phone };
-    if (logoFile) data.logo = logoFile;
-    if (coverFile) data.cover_image = coverFile;
+
+    if (logoFile || coverFile) {
+      setIsCompressing(true);
+      try {
+        if (logoFile) data.logo = await compressImage(logoFile, LOGO_PRESET);
+        if (coverFile) data.cover_image = await compressImage(coverFile, COVER_PRESET);
+      } catch (e) {
+        console.warn("[RestaurantSettings] compression failed, using originals", e);
+        if (logoFile) data.logo = logoFile;
+        if (coverFile) data.cover_image = coverFile;
+      } finally {
+        setIsCompressing(false);
+      }
+    }
 
     const wasEmptyBefore = !profile?.name;
-    console.log("[RestaurantSettings] calling mutation with keys:", Object.keys(data));
+    setUploadPercent(0);
 
-    updateMutation.mutate(data, {
-      onSuccess: async (updatedProfile) => {
-        toast({ title: "Settings saved!" });
-        if (wasEmptyBefore && updatedProfile?.name && onSavedFirstTime) {
-          onSavedFirstTime();
-        }
-        const nextLogoPreview = resolveImageUrl(updatedProfile.logo) || "";
-        const nextCoverPreview = resolveImageUrl(updatedProfile.cover_image) || "";
-        setLogoFile(null);
-        setCoverFile(null);
-        if (isValidImagePath(updatedProfile.logo)) {
-          setLogoPreview(nextLogoPreview);
-          setLogoLoadFailed(false);
-        }
-        setCoverPreview(nextCoverPreview);
-        await refetchRestaurant();
+    updateMutation.mutate(
+      {
+        data,
+        onProgress: ({ percent }) => {
+          if (percent !== null) setUploadPercent(percent);
+        },
       },
-      onError: (err) => {
-        toast({ title: "Error", description: err.message, variant: "destructive" });
-      },
-    });
+      {
+        onSuccess: async (updatedProfile) => {
+          setUploadPercent(100);
+          toast({ title: "Settings saved!" });
+          if (wasEmptyBefore && updatedProfile?.name && onSavedFirstTime) {
+            onSavedFirstTime();
+          }
+          const nextLogoPreview = resolveImageUrl(updatedProfile.logo) || "";
+          const nextCoverPreview = resolveImageUrl(updatedProfile.cover_image) || "";
+          setLogoFile(null);
+          setCoverFile(null);
+          if (isValidImagePath(updatedProfile.logo)) {
+            setLogoPreview(nextLogoPreview);
+            setLogoLoadFailed(false);
+          }
+          setCoverPreview(nextCoverPreview);
+          await refetchRestaurant();
+          setTimeout(() => setUploadPercent(null), 800);
+        },
+        onError: (err) => {
+          setUploadPercent(null);
+          toast({ title: "Error", description: err.message, variant: "destructive" });
+        },
+      }
+    );
   };
 
   if (isLoading) {
