@@ -114,7 +114,7 @@ const LandingPage = () => {
               transition={{ duration: 0.6 }}
             >
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold font-heading leading-tight tracking-tight">
-                Digital Menus,{" "}
+                Digital Menus,<br className="hidden lg:inline" />{" "}
                 <span className="text-gradient">Made Simple</span>
               </h1>
               <p className="mt-6 text-lg text-muted-foreground max-w-lg">

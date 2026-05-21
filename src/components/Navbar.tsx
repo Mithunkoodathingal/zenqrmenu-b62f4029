@@ -1,6 +1,7 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useState } from "react";
-import { Menu, X, QrCode } from "lucide-react";
+import { Menu, X } from "lucide-react";
+import zenLogo from "@/assets/zen-logo.png";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { getToken, clearToken, clearStoredUser } from "@/lib/auth";
@@ -41,8 +42,8 @@ const Navbar = () => {
     <nav className="sticky top-0 z-50 border-b bg-background/80 backdrop-blur-lg">
       <div className="container flex h-16 items-center justify-between">
         <Link to="/" className="flex items-center gap-2">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg gradient-primary">
-            <QrCode className="h-5 w-5 text-primary-foreground" />
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg gradient-primary p-1.5">
+            <img src={zenLogo} alt="Zen Menu" className="h-full w-full object-contain" />
           </div>
           <span className="text-xl font-bold font-heading text-gradient">zen menu</span>
         </Link>
