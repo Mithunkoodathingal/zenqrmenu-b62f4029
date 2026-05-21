@@ -163,36 +163,61 @@ const MenuManager = ({ onNavigateToRestaurant, onFirstItemCreated }: { onNavigat
     }
 
     let imageFile = newItem.imageFile;
-    if (imageFile) {
-      try {
-        imageFile = await compressImage(imageFile, ITEM_PRESET);
-      } catch (e) {
-        console.warn("Item image compression failed", e);
-      }
-    }
-
-    const payload: MenuItemInput = {
-      name: newItem.name.trim(),
-      price: Number(newItem.price),
-      description: newItem.description.trim(),
-      category: Number(newItem.category),
-      is_paused: false,
-      is_veg: newItem.is_veg ?? true,
-      ...(imageFile ? { image: imageFile } : {}),
-    };
-
-    const wasEmpty = items.length === 0;
-
-    addItem.mutate(payload, {
-      onSuccess: () => {
-        resetNewItem();
-        setShowAddItem(false);
-        setExpandedCats((prev) => new Set(prev).add(Number(payload.category)));
-        if (wasEmpty && onFirstItemCreated) {
-          onFirstItemCreated();
+    try {
+      if (imageFile) {
+        setUploadStage("optimizing");
+        setUploadPercent(null);
+        try {
+          imageFile = await compressImage(imageFile, ITEM_PRESET);
+        } catch (e) {
+          console.warn("Item image compression failed", e);
         }
-      },
-    });
+      }
+
+      const payload: MenuItemInput = {
+        name: newItem.name.trim(),
+        price: Number(newItem.price),
+        description: newItem.description.trim(),
+        category: Number(newItem.category),
+        is_paused: false,
+        is_veg: newItem.is_veg ?? true,
+        ...(imageFile ? { image: imageFile } : {}),
+      };
+
+      const wasEmpty = items.length === 0;
+
+      setUploadStage("uploading");
+      setUploadPercent(imageFile ? 0 : null);
+
+      const created = await createMenuItemWithProgress(payload, ({ percent }) => {
+        if (percent !== null) setUploadPercent(percent);
+        if (percent === 100) setUploadStage("saving");
+      });
+
+      // Refresh caches like the mutation hook would
+      queryClient.invalidateQueries({ queryKey: ["menuItems"] });
+      queryClient.invalidateQueries({ queryKey: ["publicMenu"] });
+      toast({ title: "Item added" });
+
+      resetNewItem();
+      setShowAddItem(false);
+      setExpandedCats((prev) => new Set(prev).add(Number(payload.category)));
+      if (wasEmpty && onFirstItemCreated) {
+        onFirstItemCreated();
+      }
+      // Silence unused warning — `created` is normalized server data
+      void created;
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "Failed to add item";
+      toast({
+        title: "Error",
+        description: msg === "LOGIN_REQUIRED" ? "Please log in again and retry." : msg,
+        variant: "destructive",
+      });
+    } finally {
+      setUploadStage("idle");
+      setUploadPercent(null);
+    }
   };
 
   const handleTogglePause = (item: ApiMenuItem) => {
