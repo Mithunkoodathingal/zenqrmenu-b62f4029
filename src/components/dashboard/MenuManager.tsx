@@ -152,10 +152,19 @@ const MenuManager = ({ onNavigateToRestaurant, onFirstItemCreated }: { onNavigat
     setShowAddItem(true);
   };
 
-  const handleAddItem = () => {
+  const handleAddItem = async () => {
     if (!newItem.name.trim() || !newItem.price || newItem.category === "") {
       toast({ title: "Missing required fields", description: "Name, price, and category are required.", variant: "destructive" });
       return;
+    }
+
+    let imageFile = newItem.imageFile;
+    if (imageFile) {
+      try {
+        imageFile = await compressImage(imageFile, ITEM_PRESET);
+      } catch (e) {
+        console.warn("Item image compression failed", e);
+      }
     }
 
     const payload: MenuItemInput = {
@@ -165,7 +174,7 @@ const MenuManager = ({ onNavigateToRestaurant, onFirstItemCreated }: { onNavigat
       category: Number(newItem.category),
       is_paused: false,
       is_veg: newItem.is_veg ?? true,
-      ...(newItem.imageFile ? { image: newItem.imageFile } : {}),
+      ...(imageFile ? { image: imageFile } : {}),
     };
 
     const wasEmpty = items.length === 0;
