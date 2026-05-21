@@ -338,6 +338,7 @@ const LandingPage = () => {
           </Link>
         </div>
       </section>
+      </main>
 
       <Footer />
     </div>
