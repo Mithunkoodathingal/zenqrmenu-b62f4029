@@ -349,7 +349,7 @@ const MenuViewPage = () => {
               key={resolveImageUrl(restaurant.logo)}
               src={resolveImageUrl(restaurant.logo)}
               alt={restaurant.name}
-              className="h-20 w-20 sm:h-24 sm:w-24 rounded-2xl object-cover border-4 border-background bg-card p-1 shadow-lg"
+              className="h-20 w-20 sm:h-24 sm:w-24 rounded-2xl object-cover ring-1 ring-background/70 bg-card p-1 shadow-[0_8px_24px_-6px_rgba(0,0,0,0.25)]"
               onError={(e) => {
                 const failedUrl = resolveImageUrl(restaurant.logo);
                 console.error("Logo failed:", failedUrl);
