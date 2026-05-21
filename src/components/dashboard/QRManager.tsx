@@ -246,13 +246,14 @@ const QRManager = ({ onFirstQRCreated }: { onFirstQRCreated?: () => void } = {})
               {restaurantId && (
                 <>
                   <Link to={`/menu/${table.id}`} target="_blank" className="flex-1">
-                    <Button variant="outline" size="sm" className="w-full">Preview</Button>
+                    <Button variant="outline" size="sm" className="w-full text-foreground">Preview</Button>
                   </Link>
-                  <Button variant="outline" size="sm" onClick={() => handleDownload(table.id, String(table.table_number))}>
+                  <Button variant="outline" size="sm" className="text-foreground" onClick={() => handleDownload(table.id, String(table.table_number))}>
                     <Download className="h-3.5 w-3.5" />
                   </Button>
                 </>
               )}
+
               <Button
                 variant="outline"
                 size="sm"
