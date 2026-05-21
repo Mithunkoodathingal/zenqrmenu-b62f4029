@@ -217,10 +217,19 @@ const MenuManager = ({ onNavigateToRestaurant, onFirstItemCreated }: { onNavigat
     });
   };
 
-  const saveEdit = (id: number) => {
+  const saveEdit = async (id: number) => {
     if (!editForm.name.trim() || !editForm.price || editForm.category === "") {
       toast({ title: "Missing required fields", description: "Name, price, and category are required.", variant: "destructive" });
       return;
+    }
+
+    let imageFile = editForm.imageFile;
+    if (imageFile) {
+      try {
+        imageFile = await compressImage(imageFile, ITEM_PRESET);
+      } catch (e) {
+        console.warn("Item image compression failed", e);
+      }
     }
 
     const payload: Partial<MenuItemInput> = {
@@ -229,7 +238,7 @@ const MenuManager = ({ onNavigateToRestaurant, onFirstItemCreated }: { onNavigat
       description: editForm.description.trim(),
       category: Number(editForm.category),
       is_veg: editForm.is_veg ?? true,
-      ...(editForm.imageFile ? { image: editForm.imageFile } : {}),
+      ...(imageFile ? { image: imageFile } : {}),
     };
 
     editItem.mutate(
