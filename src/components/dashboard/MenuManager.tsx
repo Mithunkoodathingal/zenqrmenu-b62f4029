@@ -20,7 +20,8 @@ import {
   X,
 } from "lucide-react";
 import { useCategories, useMenuItems, useMenuMutations } from "@/hooks/useMenuData";
-import { resolveMenuImageUrl, type ApiMenuItem, type MenuItemInput } from "@/lib/menuApi";
+import { resolveMenuImageUrl, createMenuItemWithProgress, type ApiMenuItem, type MenuItemInput } from "@/lib/menuApi";
+import { Progress } from "@/components/ui/progress";
 import { compressImage, ITEM_PRESET } from "@/lib/imageCompression";
 import { useToast } from "@/hooks/use-toast";
 import { hasActiveSubscription, hasActivePaidSubscription, isUnlimitedLimit, useCanAddMenuItem, useSubscription, persistSubscriptionStatus } from "@/hooks/useSubscription";
