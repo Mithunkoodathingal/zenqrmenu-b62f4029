@@ -35,9 +35,14 @@ export function useUpdateRestaurantProfile() {
       return updateRestaurantProfile(vars as Record<string, unknown>);
     },
     onSuccess: async () => {
-      queryClient.invalidateQueries({ queryKey: ["restaurant"] });
       queryClient.invalidateQueries({ queryKey: ["publicMenu"] });
-      await queryClient.refetchQueries({ queryKey: ["restaurant"], exact: true });
+      // Backend auto-activates the free plan on restaurant creation. Refetch both
+      // restaurant and subscription BEFORE resolving so the dashboard doesn't
+      // briefly see stale "no subscription" state and bounce to pricing.
+      await Promise.all([
+        queryClient.refetchQueries({ queryKey: ["restaurant"], exact: true }),
+        queryClient.refetchQueries({ queryKey: ["subscriptionStatus"], exact: true }),
+      ]);
     },
   });
 }
