@@ -78,7 +78,17 @@ const DashboardPage = () => {
   const hasActiveSub = hasActiveSubscription(subscription);
   const needsRestaurantSetup = !isLoadingProfile && !hasRestaurant;
   const needsPlanSelection = !isLoadingSubscription && hasRestaurant && !hasActiveSub;
-  const onboardingStep: 0 | 1 | 2 = needsRestaurantSetup ? 1 : needsPlanSelection ? 2 : 0;
+  // Wait until BOTH queries have data (or finished loading) before deciding —
+  // otherwise the freshly-activated free plan can flash as "needs plan" while
+  // the subscription query is still refetching.
+  const stillResolving = isLoadingProfile || (hasRestaurant && isLoadingSubscription);
+  const onboardingStep: 0 | 1 | 2 = stillResolving
+    ? 0
+    : needsRestaurantSetup
+      ? 1
+      : needsPlanSelection
+        ? 2
+        : 0;
 
   console.log("RESTAURANT", restaurantProfile);
   console.log("SUBSCRIPTION", subscription);
