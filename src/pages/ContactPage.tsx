@@ -450,6 +450,7 @@ const ContactPage = () => {
           </div>
         </div>
       </section>
+      </main>
 
       {/* WhatsApp Floating CTA */}
       <a
