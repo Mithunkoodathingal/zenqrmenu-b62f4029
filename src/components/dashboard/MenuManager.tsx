@@ -115,10 +115,25 @@ const MenuManager = ({ onNavigateToRestaurant, onFirstItemCreated }: { onNavigat
     });
   };
 
-  const handleOpenAddItem = () => {
-    if (!hasActiveSubscription(subscription)) {
-      console.log("SUBSCRIPTION", subscription);
-      console.log("HAS ACTIVE SUB", hasActiveSubscription(subscription));
+  const handleOpenAddItem = async () => {
+    // Re-verify subscription with backend before gating — cached state can be
+    // stale right after restaurant creation / free plan auto-activation.
+    let currentSub = subscription;
+    if (!hasActiveSubscription(currentSub)) {
+      try {
+        setIsCheckingSubscription(true);
+        const fresh = await fetchSubscriptionStatus();
+        persistSubscriptionStatus(fresh);
+        queryClient.setQueryData(["subscriptionStatus"], fresh);
+        currentSub = fresh;
+      } catch {
+        /* ignore — fall through to dialog */
+      } finally {
+        setIsCheckingSubscription(false);
+      }
+    }
+
+    if (!hasActiveSubscription(currentSub)) {
       setShowSubscriptionDialog(true);
       return;
     }
