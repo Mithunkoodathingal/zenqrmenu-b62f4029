@@ -326,7 +326,8 @@ function xhrUpload(
 
 async function submitRestaurantProfile(
   method: "PUT" | "POST",
-  data: Record<string, unknown>
+  data: Record<string, unknown>,
+  onProgress?: UploadProgressHandler
 ): Promise<RestaurantProfile> {
   const formData = buildRestaurantProfileFormData(data);
   const fdSummary: string[] = [];
@@ -338,7 +339,7 @@ async function submitRestaurantProfile(
 
   const { getToken, refreshAccessToken } = await import("./auth");
   let token = getToken();
-  let result = await xhrUpload(`${BASE_URL}/menu/api/restaurant/`, method, formData, token);
+  let result = await xhrUpload(`${BASE_URL}/menu/api/restaurant/`, method, formData, token, onProgress);
 
   if (result.status === 401) {
     console.warn("[submitRestaurantProfile] 401, refreshing and retrying");
@@ -346,7 +347,7 @@ async function submitRestaurantProfile(
     if (refreshed) {
       token = getToken();
       const retryFormData = buildRestaurantProfileFormData(data);
-      result = await xhrUpload(`${BASE_URL}/menu/api/restaurant/`, method, retryFormData, token);
+      result = await xhrUpload(`${BASE_URL}/menu/api/restaurant/`, method, retryFormData, token, onProgress);
     }
   }
 
@@ -370,11 +371,12 @@ async function submitRestaurantProfile(
 }
 
 export async function updateRestaurantProfile(
-  data: Record<string, unknown>
+  data: Record<string, unknown>,
+  onProgress?: UploadProgressHandler
 ): Promise<RestaurantProfile> {
   console.log("[updateRestaurantProfile] called with keys:", Object.keys(data));
   try {
-    const result = await submitRestaurantProfile("PUT", data);
+    const result = await submitRestaurantProfile("PUT", data, onProgress);
     console.log("[updateRestaurantProfile] PUT succeeded");
     return result;
   } catch (error) {
