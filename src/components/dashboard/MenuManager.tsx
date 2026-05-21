@@ -62,6 +62,9 @@ const MenuManager = ({ onNavigateToRestaurant, onFirstItemCreated }: { onNavigat
   const { allowed: canAddItem, limit: itemLimit, reason: itemGateReason } = useCanAddMenuItem(items.length);
   const showItemUsage = hasActivePaidSubscription(subscription) && !isUnlimitedLimit(itemLimit);
   const [isCheckingSubscription, setIsCheckingSubscription] = useState(false);
+  const [uploadStage, setUploadStage] = useState<"idle" | "optimizing" | "uploading" | "saving">("idle");
+  const [uploadPercent, setUploadPercent] = useState<number | null>(null);
+  const isSubmittingItem = uploadStage !== "idle";
 
   const [expandedCats, setExpandedCats] = useState<Set<number>>(new Set());
   const [hasInitializedExpanded, setHasInitializedExpanded] = useState(false);
