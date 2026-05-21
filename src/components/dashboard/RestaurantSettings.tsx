@@ -64,11 +64,19 @@ const RestaurantSettings = ({ onSavedFirstTime }: { onSavedFirstTime?: () => voi
   };
 
   const handleSave = () => {
+    console.log("[RestaurantSettings] handleSave clicked", {
+      name, cuisineType, address, phone,
+      hasLogoFile: !!logoFile,
+      hasCoverFile: !!coverFile,
+      logoFileName: logoFile?.name,
+      coverFileName: coverFile?.name,
+    });
     const data: Record<string, unknown> = { name, cuisine_type: cuisineType, address, phone };
     if (logoFile) data.logo = logoFile;
     if (coverFile) data.cover_image = coverFile;
 
     const wasEmptyBefore = !profile?.name;
+    console.log("[RestaurantSettings] calling mutation with keys:", Object.keys(data));
 
     updateMutation.mutate(data, {
       onSuccess: async (updatedProfile) => {
