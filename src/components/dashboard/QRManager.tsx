@@ -68,12 +68,12 @@ const getSubtextClass = (style: QRStyle) => {
   }
 };
 
-const getDeleteClass = (style: QRStyle) => {
+const getActionClass = (style: QRStyle) => {
   switch (style) {
-    case "dark": return "text-red-400 hover:text-red-300";
-    case "instagram": return "text-white/80 hover:text-white";
-    case "gold": return "text-red-400 hover:text-red-300";
-    default: return "text-destructive";
+    case "dark": return "text-[#38BDF8] hover:text-[#7DD3FC]";
+    case "instagram": return "text-[#ee2a7b] hover:text-[#c91e64]";
+    case "gold": return "text-[#B8860B] hover:text-[#8B6508]";
+    default: return "text-primary hover:text-primary/80";
   }
 };
 
@@ -246,9 +246,9 @@ const QRManager = ({ onFirstQRCreated }: { onFirstQRCreated?: () => void } = {})
               {restaurantId && (
                 <>
                   <Link to={`/menu/${table.id}`} target="_blank" className="flex-1">
-                    <Button variant="outline" size="sm" className="w-full text-foreground">Preview</Button>
+                    <Button variant="outline" size="sm" className={"w-full " + getActionClass(qrStyle)}>Preview</Button>
                   </Link>
-                  <Button variant="outline" size="sm" className="text-foreground" onClick={() => handleDownload(table.id, String(table.table_number))}>
+                  <Button variant="outline" size="sm" className={getActionClass(qrStyle)} onClick={() => handleDownload(table.id, String(table.table_number))}>
                     <Download className="h-3.5 w-3.5" />
                   </Button>
                 </>
@@ -257,7 +257,7 @@ const QRManager = ({ onFirstQRCreated }: { onFirstQRCreated?: () => void } = {})
               <Button
                 variant="outline"
                 size="sm"
-                className={getDeleteClass(qrStyle)}
+                className={getActionClass(qrStyle)}
                 disabled={deleteTableMutation.isPending}
                 onClick={() => {
                   if (confirm(`Delete Table ${table.table_number}?`)) {
