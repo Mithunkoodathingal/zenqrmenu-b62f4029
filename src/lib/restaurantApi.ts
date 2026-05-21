@@ -385,7 +385,7 @@ export async function updateRestaurantProfile(
 
     if (status === 404 || status === 405) {
       console.warn(`[updateRestaurantProfile] PUT failed with ${status}, retrying as POST`);
-      return submitRestaurantProfile("POST", data);
+      return submitRestaurantProfile("POST", data, onProgress);
     }
 
     throw error;
