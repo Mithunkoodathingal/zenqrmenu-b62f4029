@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { useCategories, useMenuItems, useMenuMutations } from "@/hooks/useMenuData";
 import { resolveMenuImageUrl, type ApiMenuItem, type MenuItemInput } from "@/lib/menuApi";
+import { compressImage, ITEM_PRESET } from "@/lib/imageCompression";
 import { useToast } from "@/hooks/use-toast";
 import { hasActiveSubscription, hasActivePaidSubscription, isUnlimitedLimit, useCanAddMenuItem, useSubscription, persistSubscriptionStatus } from "@/hooks/useSubscription";
 import { useRestaurantProfile } from "@/hooks/useRestaurantData";
@@ -151,10 +152,19 @@ const MenuManager = ({ onNavigateToRestaurant, onFirstItemCreated }: { onNavigat
     setShowAddItem(true);
   };
 
-  const handleAddItem = () => {
+  const handleAddItem = async () => {
     if (!newItem.name.trim() || !newItem.price || newItem.category === "") {
       toast({ title: "Missing required fields", description: "Name, price, and category are required.", variant: "destructive" });
       return;
+    }
+
+    let imageFile = newItem.imageFile;
+    if (imageFile) {
+      try {
+        imageFile = await compressImage(imageFile, ITEM_PRESET);
+      } catch (e) {
+        console.warn("Item image compression failed", e);
+      }
     }
 
     const payload: MenuItemInput = {
@@ -164,7 +174,7 @@ const MenuManager = ({ onNavigateToRestaurant, onFirstItemCreated }: { onNavigat
       category: Number(newItem.category),
       is_paused: false,
       is_veg: newItem.is_veg ?? true,
-      ...(newItem.imageFile ? { image: newItem.imageFile } : {}),
+      ...(imageFile ? { image: imageFile } : {}),
     };
 
     const wasEmpty = items.length === 0;
@@ -207,10 +217,19 @@ const MenuManager = ({ onNavigateToRestaurant, onFirstItemCreated }: { onNavigat
     });
   };
 
-  const saveEdit = (id: number) => {
+  const saveEdit = async (id: number) => {
     if (!editForm.name.trim() || !editForm.price || editForm.category === "") {
       toast({ title: "Missing required fields", description: "Name, price, and category are required.", variant: "destructive" });
       return;
+    }
+
+    let imageFile = editForm.imageFile;
+    if (imageFile) {
+      try {
+        imageFile = await compressImage(imageFile, ITEM_PRESET);
+      } catch (e) {
+        console.warn("Item image compression failed", e);
+      }
     }
 
     const payload: Partial<MenuItemInput> = {
@@ -219,7 +238,7 @@ const MenuManager = ({ onNavigateToRestaurant, onFirstItemCreated }: { onNavigat
       description: editForm.description.trim(),
       category: Number(editForm.category),
       is_veg: editForm.is_veg ?? true,
-      ...(editForm.imageFile ? { image: editForm.imageFile } : {}),
+      ...(imageFile ? { image: imageFile } : {}),
     };
 
     editItem.mutate(

@@ -125,3 +125,11 @@ export const COVER_PRESET: CompressOptions = {
   mimeType: "image/jpeg",
   initialQuality: 0.78,
 };
+
+export const ITEM_PRESET: CompressOptions = {
+  maxWidth: 800,
+  maxHeight: 800,
+  maxBytes: 150 * 1024,
+  mimeType: "image/jpeg",
+  initialQuality: 0.8,
+};
