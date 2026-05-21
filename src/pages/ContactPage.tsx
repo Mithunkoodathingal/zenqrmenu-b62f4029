@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Helmet } from "react-helmet-async";
+import SEO from "@/components/SEO";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -150,14 +150,17 @@ const ContactPage = () => {
 
   return (
     <div className="min-h-screen overflow-x-hidden">
-      <Helmet>
-        <title>Contact ZenQRmenu — Support & Sales</title>
-        <meta name="description" content="Get in touch with ZenQRmenu for support, sales, or partnership questions. Reach us by email, WhatsApp, or our contact form." />
-        <link rel="canonical" href="/contact" />
-        <meta property="og:title" content="Contact ZenQRmenu" />
-        <meta property="og:description" content="Email, WhatsApp, or message us for help with your digital QR menu." />
-        <meta property="og:url" content="https://zenqrmenu.lovable.app/contact" />
-      </Helmet>
+      <SEO
+        title="Contact ZenQR Menu — Support & Sales"
+        description="Get in touch with ZenQR Menu for support, sales, or partnership questions. Reach us by email, WhatsApp, or our contact form."
+        canonical="/contact"
+        schema={{
+          "@context": "https://schema.org",
+          "@type": "ContactPage",
+          name: "Contact ZenQR Menu",
+          url: "https://www.zenqrmenu.com/contact",
+        }}
+      />
       <Navbar />
       <main>
       {/* Hero */}

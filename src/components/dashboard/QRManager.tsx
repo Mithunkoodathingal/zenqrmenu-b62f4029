@@ -196,7 +196,7 @@ const QRManager = ({ onFirstQRCreated }: { onFirstQRCreated?: () => void } = {})
             >
               <div className={getQRWrapper(s.key) + " mb-1 overflow-hidden"}>
                 <StyledQRCode
-                  value="https://zenqrmenu.lovable.app"
+                  value="https://www.zenqrmenu.com"
                   size={48}
                   style={s.key}
                 />

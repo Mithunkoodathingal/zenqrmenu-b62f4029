@@ -10,9 +10,9 @@ import { clearStoredSubscriptionStatus } from "@/hooks/useSubscription";
 
 const navItems = [
   { label: "Home", path: "/" },
-  { label: "Features", path: "/#features" },
-  { label: "How It Works", path: "/#how-it-works" },
+  { label: "Features", path: "/features" },
   { label: "Pricing", path: "/pricing" },
+  { label: "About", path: "/about" },
   { label: "Contact", path: "/contact" },
 ];
 

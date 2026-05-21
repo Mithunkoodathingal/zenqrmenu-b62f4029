@@ -22,37 +22,37 @@ const Footer = () => {
           <div>
             <h4 className="font-semibold text-sm mb-3">Product</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
-              <li><Link to="/#features" className="hover:text-primary transition-colors">Features</Link></li>
-              <li><Link to="/#pricing" className="hover:text-primary transition-colors">Pricing</Link></li>
+              <li><Link to="/features" className="hover:text-primary transition-colors">Features</Link></li>
+              <li><Link to="/pricing" className="hover:text-primary transition-colors">Pricing</Link></li>
               <li><Link to="/#how-it-works" className="hover:text-primary transition-colors">How It Works</Link></li>
             </ul>
           </div>
 
           <div>
-            <h4 className="font-semibold text-sm mb-3">Account</h4>
+            <h4 className="font-semibold text-sm mb-3">Company</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
-              <li><Link to="/login" className="hover:text-primary transition-colors">Log In</Link></li>
-              <li><Link to="/register" className="hover:text-primary transition-colors">Sign Up</Link></li>
-              <li><Link to="/dashboard" className="hover:text-primary transition-colors">Dashboard</Link></li>
+              <li><Link to="/about" className="hover:text-primary transition-colors">About</Link></li>
+              <li><Link to="/contact" className="hover:text-primary transition-colors">Contact</Link></li>
+              <li><a href="https://wa.me/918921367476" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">WhatsApp</a></li>
             </ul>
           </div>
 
           <div>
-            <h4 className="font-semibold text-sm mb-3">Support</h4>
+            <h4 className="font-semibold text-sm mb-3">Legal</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
-              <li><Link to="/contact" className="hover:text-primary transition-colors">Contact Us</Link></li>
-              <li><a href="https://wa.me/918921367476" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">WhatsApp</a></li>
-              <li><a href="mailto:hello@zenqrmenu.com" className="hover:text-primary transition-colors">Email Support</a></li>
+              <li><Link to="/privacy" className="hover:text-primary transition-colors">Privacy Policy</Link></li>
+              <li><Link to="/terms" className="hover:text-primary transition-colors">Terms of Service</Link></li>
+              <li><Link to="/login" className="hover:text-primary transition-colors">Log In</Link></li>
             </ul>
           </div>
         </div>
 
         <div className="border-t mt-8 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
-          <p>© {new Date().getFullYear()} Zen Menu. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} ZenQR Menu. All rights reserved.</p>
           <div className="flex gap-4">
-            <Link to="/contact" className="hover:text-primary transition-colors">Privacy Policy</Link>
-            <Link to="/contact" className="hover:text-primary transition-colors">Terms</Link>
-            <Link to="/contact" className="hover:text-primary transition-colors">Help Center</Link>
+            <Link to="/privacy" className="hover:text-primary transition-colors">Privacy</Link>
+            <Link to="/terms" className="hover:text-primary transition-colors">Terms</Link>
+            <Link to="/contact" className="hover:text-primary transition-colors">Help</Link>
           </div>
         </div>
       </div>

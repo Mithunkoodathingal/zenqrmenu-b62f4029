@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Helmet } from "react-helmet-async";
+import SEO from "@/components/SEO";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -103,14 +103,22 @@ const LandingPage = () => {
 
   return (
     <div className="min-h-screen">
-      <Helmet>
-        <title>ZenQRmenu — Digital QR Menus for Restaurants</title>
-        <meta name="description" content="Create beautiful QR code menus for your restaurant in minutes. Go contactless, cut printing costs, and update your menu anytime from anywhere." />
-        <link rel="canonical" href="/" />
-        <meta property="og:title" content="ZenQRmenu — Digital QR Menus for Restaurants" />
-        <meta property="og:description" content="Create beautiful QR code menus for your restaurant in minutes. Go contactless and update your menu anytime." />
-        <meta property="og:url" content="https://zenqrmenu.lovable.app/" />
-      </Helmet>
+      <SEO
+        title="ZenQR Menu - Digital QR Menu Platform for Restaurants"
+        description="Create beautiful QR code menus for your restaurant in minutes. Go contactless, cut printing costs, and update your menu anytime from anywhere."
+        canonical="/"
+        keywords="QR menu, digital menu, restaurant QR, menu generator, restaurant SaaS, QR ordering, contactless menu"
+        schema={{
+          "@context": "https://schema.org",
+          "@type": "SoftwareApplication",
+          name: "ZenQR Menu",
+          applicationCategory: "BusinessApplication",
+          operatingSystem: "Web",
+          url: "https://www.zenqrmenu.com",
+          description: "Digital QR menu platform for restaurants",
+          offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
+        }}
+      />
       <Navbar />
       <main>
 
