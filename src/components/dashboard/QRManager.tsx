@@ -246,9 +246,9 @@ const QRManager = ({ onFirstQRCreated }: { onFirstQRCreated?: () => void } = {})
               {restaurantId && (
                 <>
                   <Link to={`/menu/${table.id}`} target="_blank" className="flex-1">
-                    <Button variant="outline" size="sm" className="w-full text-foreground">Preview</Button>
+                    <Button variant="outline" size="sm" className={"w-full " + getActionClass(qrStyle)}>Preview</Button>
                   </Link>
-                  <Button variant="outline" size="sm" className="text-foreground" onClick={() => handleDownload(table.id, String(table.table_number))}>
+                  <Button variant="outline" size="sm" className={getActionClass(qrStyle)} onClick={() => handleDownload(table.id, String(table.table_number))}>
                     <Download className="h-3.5 w-3.5" />
                   </Button>
                 </>
@@ -257,7 +257,7 @@ const QRManager = ({ onFirstQRCreated }: { onFirstQRCreated?: () => void } = {})
               <Button
                 variant="outline"
                 size="sm"
-                className={getDeleteClass(qrStyle)}
+                className={getActionClass(qrStyle)}
                 disabled={deleteTableMutation.isPending}
                 onClick={() => {
                   if (confirm(`Delete Table ${table.table_number}?`)) {
