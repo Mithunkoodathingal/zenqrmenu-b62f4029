@@ -158,6 +158,8 @@ const LandingPage = () => {
                 width={1024}
                 height={768}
                 className="rounded-2xl shadow-elevated"
+                // @ts-expect-error fetchpriority is valid HTML
+                fetchpriority="high"
               />
             </motion.div>
           </div>
