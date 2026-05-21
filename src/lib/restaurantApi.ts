@@ -293,12 +293,25 @@ async function submitRestaurantProfile(
   method: "PATCH" | "POST",
   data: Record<string, unknown>
 ): Promise<RestaurantProfile> {
-  const res = await authFetch(`${BASE_URL}/menu/api/restaurant/`, {
-    method,
-    headers: { Accept: "application/json" },
-    credentials: "include",
-    body: buildRestaurantProfileFormData(data),
-  });
+  const formData = buildRestaurantProfileFormData(data);
+  const fdKeys: string[] = [];
+  formData.forEach((_v, k) => fdKeys.push(k));
+  console.log(`[submitRestaurantProfile] sending ${method} with FormData keys:`, fdKeys);
+
+  let res: Response;
+  try {
+    res = await authFetch(`${BASE_URL}/menu/api/restaurant/`, {
+      method,
+      headers: { Accept: "application/json" },
+      credentials: "include",
+      body: formData,
+    });
+  } catch (networkErr) {
+    console.error(`[submitRestaurantProfile] ${method} network error:`, networkErr);
+    throw networkErr;
+  }
+
+  console.log(`[submitRestaurantProfile] ${method} response status:`, res.status);
 
   if (res.status === 401) throw new Error("LOGIN_REQUIRED");
 
