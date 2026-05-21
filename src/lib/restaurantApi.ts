@@ -289,11 +289,18 @@ function buildRestaurantProfileFormData(data: Record<string, unknown>): FormData
   return formData;
 }
 
+export type UploadProgressHandler = (info: {
+  loaded: number;
+  total: number;
+  percent: number | null;
+}) => void;
+
 function xhrUpload(
   url: string,
   method: "PUT" | "POST",
   formData: FormData,
-  token: string | null
+  token: string | null,
+  onProgress?: UploadProgressHandler
 ): Promise<{ status: number; body: string }> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
@@ -303,19 +310,10 @@ function xhrUpload(
     xhr.withCredentials = true;
 
     xhr.upload.onprogress = (e) => {
-      if (e.lengthComputable) {
-        console.log(
-          `[xhrUpload] progress ${e.loaded}/${e.total} bytes (${Math.round(
-            (e.loaded / e.total) * 100
-          )}%)`
-        );
-      } else {
-        console.log(`[xhrUpload] progress ${e.loaded} bytes (total unknown)`);
-      }
+      const percent = e.lengthComputable ? Math.round((e.loaded / e.total) * 100) : null;
+      onProgress?.({ loaded: e.loaded, total: e.total, percent });
     };
-    xhr.upload.onload = () => console.log("[xhrUpload] upload stream finished");
-    xhr.upload.onerror = () => console.error("[xhrUpload] upload stream error");
-    xhr.upload.onabort = () => console.warn("[xhrUpload] upload stream aborted");
+    xhr.upload.onload = () => onProgress?.({ loaded: 1, total: 1, percent: 100 });
 
     xhr.onload = () => resolve({ status: xhr.status, body: xhr.responseText });
     xhr.onerror = () => reject(new Error("Network error during upload"));
@@ -328,7 +326,8 @@ function xhrUpload(
 
 async function submitRestaurantProfile(
   method: "PUT" | "POST",
-  data: Record<string, unknown>
+  data: Record<string, unknown>,
+  onProgress?: UploadProgressHandler
 ): Promise<RestaurantProfile> {
   const formData = buildRestaurantProfileFormData(data);
   const fdSummary: string[] = [];
@@ -340,7 +339,7 @@ async function submitRestaurantProfile(
 
   const { getToken, refreshAccessToken } = await import("./auth");
   let token = getToken();
-  let result = await xhrUpload(`${BASE_URL}/menu/api/restaurant/`, method, formData, token);
+  let result = await xhrUpload(`${BASE_URL}/menu/api/restaurant/`, method, formData, token, onProgress);
 
   if (result.status === 401) {
     console.warn("[submitRestaurantProfile] 401, refreshing and retrying");
@@ -348,7 +347,7 @@ async function submitRestaurantProfile(
     if (refreshed) {
       token = getToken();
       const retryFormData = buildRestaurantProfileFormData(data);
-      result = await xhrUpload(`${BASE_URL}/menu/api/restaurant/`, method, retryFormData, token);
+      result = await xhrUpload(`${BASE_URL}/menu/api/restaurant/`, method, retryFormData, token, onProgress);
     }
   }
 
@@ -372,11 +371,12 @@ async function submitRestaurantProfile(
 }
 
 export async function updateRestaurantProfile(
-  data: Record<string, unknown>
+  data: Record<string, unknown>,
+  onProgress?: UploadProgressHandler
 ): Promise<RestaurantProfile> {
   console.log("[updateRestaurantProfile] called with keys:", Object.keys(data));
   try {
-    const result = await submitRestaurantProfile("PUT", data);
+    const result = await submitRestaurantProfile("PUT", data, onProgress);
     console.log("[updateRestaurantProfile] PUT succeeded");
     return result;
   } catch (error) {
@@ -385,7 +385,7 @@ export async function updateRestaurantProfile(
 
     if (status === 404 || status === 405) {
       console.warn(`[updateRestaurantProfile] PUT failed with ${status}, retrying as POST`);
-      return submitRestaurantProfile("POST", data);
+      return submitRestaurantProfile("POST", data, onProgress);
     }
 
     throw error;

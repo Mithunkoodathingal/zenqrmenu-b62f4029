@@ -4,9 +4,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Progress } from "@/components/ui/progress";
 import { Image as ImageIcon, Loader2, Save } from "lucide-react";
 import { useRestaurantProfile, useUpdateRestaurantProfile } from "@/hooks/useRestaurantData";
 import { isValidImagePath, resolveImageUrl } from "@/lib/restaurantApi";
+import { compressImage, LOGO_PRESET, COVER_PRESET } from "@/lib/imageCompression";
 import { useToast } from "@/hooks/use-toast";
 
 const RestaurantSettings = ({ onSavedFirstTime }: { onSavedFirstTime?: () => void } = {}) => {
@@ -24,6 +26,8 @@ const RestaurantSettings = ({ onSavedFirstTime }: { onSavedFirstTime?: () => voi
   const [coverPreview, setCoverPreview] = useState<string>("");
   const [logoLoadFailed, setLogoLoadFailed] = useState(false);
   const [initialized, setInitialized] = useState(false);
+  const [uploadPercent, setUploadPercent] = useState<number | null>(null);
+  const [isCompressing, setIsCompressing] = useState(false);
 
   const logoInputRef = useRef<HTMLInputElement>(null);
   const coverInputRef = useRef<HTMLInputElement>(null);
@@ -63,42 +67,64 @@ const RestaurantSettings = ({ onSavedFirstTime }: { onSavedFirstTime?: () => voi
     }
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     console.log("[RestaurantSettings] handleSave clicked", {
       name, cuisineType, address, phone,
       hasLogoFile: !!logoFile,
       hasCoverFile: !!coverFile,
-      logoFileName: logoFile?.name,
-      coverFileName: coverFile?.name,
     });
+
     const data: Record<string, unknown> = { name, cuisine_type: cuisineType, address, phone };
-    if (logoFile) data.logo = logoFile;
-    if (coverFile) data.cover_image = coverFile;
+
+    if (logoFile || coverFile) {
+      setIsCompressing(true);
+      try {
+        if (logoFile) data.logo = await compressImage(logoFile, LOGO_PRESET);
+        if (coverFile) data.cover_image = await compressImage(coverFile, COVER_PRESET);
+      } catch (e) {
+        console.warn("[RestaurantSettings] compression failed, using originals", e);
+        if (logoFile) data.logo = logoFile;
+        if (coverFile) data.cover_image = coverFile;
+      } finally {
+        setIsCompressing(false);
+      }
+    }
 
     const wasEmptyBefore = !profile?.name;
-    console.log("[RestaurantSettings] calling mutation with keys:", Object.keys(data));
+    setUploadPercent(0);
 
-    updateMutation.mutate(data, {
-      onSuccess: async (updatedProfile) => {
-        toast({ title: "Settings saved!" });
-        if (wasEmptyBefore && updatedProfile?.name && onSavedFirstTime) {
-          onSavedFirstTime();
-        }
-        const nextLogoPreview = resolveImageUrl(updatedProfile.logo) || "";
-        const nextCoverPreview = resolveImageUrl(updatedProfile.cover_image) || "";
-        setLogoFile(null);
-        setCoverFile(null);
-        if (isValidImagePath(updatedProfile.logo)) {
-          setLogoPreview(nextLogoPreview);
-          setLogoLoadFailed(false);
-        }
-        setCoverPreview(nextCoverPreview);
-        await refetchRestaurant();
+    updateMutation.mutate(
+      {
+        data,
+        onProgress: ({ percent }) => {
+          if (percent !== null) setUploadPercent(percent);
+        },
       },
-      onError: (err) => {
-        toast({ title: "Error", description: err.message, variant: "destructive" });
-      },
-    });
+      {
+        onSuccess: async (updatedProfile) => {
+          setUploadPercent(100);
+          toast({ title: "Settings saved!" });
+          if (wasEmptyBefore && updatedProfile?.name && onSavedFirstTime) {
+            onSavedFirstTime();
+          }
+          const nextLogoPreview = resolveImageUrl(updatedProfile.logo) || "";
+          const nextCoverPreview = resolveImageUrl(updatedProfile.cover_image) || "";
+          setLogoFile(null);
+          setCoverFile(null);
+          if (isValidImagePath(updatedProfile.logo)) {
+            setLogoPreview(nextLogoPreview);
+            setLogoLoadFailed(false);
+          }
+          setCoverPreview(nextCoverPreview);
+          await refetchRestaurant();
+          setTimeout(() => setUploadPercent(null), 800);
+        },
+        onError: (err) => {
+          setUploadPercent(null);
+          toast({ title: "Error", description: err.message, variant: "destructive" });
+        },
+      }
+    );
   };
 
   if (isLoading) {
@@ -178,10 +204,28 @@ const RestaurantSettings = ({ onSavedFirstTime }: { onSavedFirstTime?: () => voi
             <Label>Phone Number</Label>
             <Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+91 9876543210" className="mt-1" />
           </div>
-          <Button variant="hero" className="w-full" onClick={handleSave} disabled={updateMutation.isPending}>
-            {updateMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Save className="h-4 w-4 mr-2" />}
-            Save Changes
+          <Button
+            variant="hero"
+            className="w-full"
+            onClick={handleSave}
+            disabled={updateMutation.isPending || isCompressing}
+          >
+            {isCompressing || updateMutation.isPending ? (
+              <Loader2 className="h-4 w-4 animate-spin mr-2" />
+            ) : (
+              <Save className="h-4 w-4 mr-2" />
+            )}
+            {isCompressing
+              ? "Optimizing images..."
+              : updateMutation.isPending
+              ? uploadPercent !== null
+                ? `Uploading ${uploadPercent}%`
+                : "Uploading..."
+              : "Save Changes"}
           </Button>
+          {(updateMutation.isPending || uploadPercent !== null) && !isCompressing && (
+            <Progress value={uploadPercent ?? 0} className="h-2" />
+          )}
         </div>
       </Card>
     </div>

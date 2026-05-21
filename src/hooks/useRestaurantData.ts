@@ -17,10 +17,23 @@ export function useRestaurantProfile() {
   });
 }
 
+export type UpdateRestaurantVars = {
+  data: Record<string, unknown>;
+  onProgress?: (info: { loaded: number; total: number; percent: number | null }) => void;
+};
+
 export function useUpdateRestaurantProfile() {
   const queryClient = useQueryClient();
-  return useMutation<RestaurantProfile, Error, Record<string, unknown>>({
-    mutationFn: (data: Record<string, unknown>) => updateRestaurantProfile(data),
+  return useMutation<RestaurantProfile, Error, UpdateRestaurantVars | Record<string, unknown>>({
+    mutationFn: (vars) => {
+      const isWrapped =
+        vars && typeof vars === "object" && "data" in vars && typeof (vars as UpdateRestaurantVars).data === "object";
+      if (isWrapped) {
+        const { data, onProgress } = vars as UpdateRestaurantVars;
+        return updateRestaurantProfile(data, onProgress);
+      }
+      return updateRestaurantProfile(vars as Record<string, unknown>);
+    },
     onSuccess: async () => {
       queryClient.invalidateQueries({ queryKey: ["restaurant"] });
       queryClient.invalidateQueries({ queryKey: ["publicMenu"] });
