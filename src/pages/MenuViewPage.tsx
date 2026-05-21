@@ -357,7 +357,7 @@ const MenuViewPage = () => {
               }}
             />
           ) : (
-            <div className="flex h-20 w-20 sm:h-24 sm:w-24 items-center justify-center rounded-2xl bg-primary text-primary-foreground font-bold text-2xl sm:text-3xl border-4 border-background shadow-lg">
+            <div className="flex h-20 w-20 sm:h-24 sm:w-24 items-center justify-center rounded-2xl bg-primary text-primary-foreground font-bold text-2xl sm:text-3xl ring-1 ring-background/70 shadow-[0_8px_24px_-6px_rgba(0,0,0,0.25)]">
               {restaurant.name.charAt(0)}
             </div>
           )}
