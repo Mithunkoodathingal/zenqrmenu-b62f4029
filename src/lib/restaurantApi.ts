@@ -289,51 +289,85 @@ function buildRestaurantProfileFormData(data: Record<string, unknown>): FormData
   return formData;
 }
 
+function xhrUpload(
+  url: string,
+  method: "PUT" | "POST",
+  formData: FormData,
+  token: string | null
+): Promise<{ status: number; body: string }> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open(method, url, true);
+    xhr.setRequestHeader("Accept", "application/json");
+    if (token) xhr.setRequestHeader("Authorization", `Bearer ${token}`);
+    xhr.withCredentials = true;
+
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) {
+        console.log(
+          `[xhrUpload] progress ${e.loaded}/${e.total} bytes (${Math.round(
+            (e.loaded / e.total) * 100
+          )}%)`
+        );
+      } else {
+        console.log(`[xhrUpload] progress ${e.loaded} bytes (total unknown)`);
+      }
+    };
+    xhr.upload.onload = () => console.log("[xhrUpload] upload stream finished");
+    xhr.upload.onerror = () => console.error("[xhrUpload] upload stream error");
+    xhr.upload.onabort = () => console.warn("[xhrUpload] upload stream aborted");
+
+    xhr.onload = () => resolve({ status: xhr.status, body: xhr.responseText });
+    xhr.onerror = () => reject(new Error("Network error during upload"));
+    xhr.ontimeout = () => reject(new Error("Upload timed out"));
+    xhr.timeout = 120000;
+
+    xhr.send(formData);
+  });
+}
+
 async function submitRestaurantProfile(
   method: "PUT" | "POST",
   data: Record<string, unknown>
 ): Promise<RestaurantProfile> {
   const formData = buildRestaurantProfileFormData(data);
-  const fdKeys: string[] = [];
-  formData.forEach((_v, k) => fdKeys.push(k));
-  console.log(`[submitRestaurantProfile] sending ${method} with FormData keys:`, fdKeys);
+  const fdSummary: string[] = [];
+  formData.forEach((v, k) => {
+    if (v instanceof File) fdSummary.push(`${k}=File(${v.name},${v.size}B,${v.type})`);
+    else fdSummary.push(`${k}=${String(v).slice(0, 40)}`);
+  });
+  console.log(`[submitRestaurantProfile] sending ${method} via XHR:`, fdSummary);
 
-  let res: Response;
-  try {
-    res = await authFetch(`${BASE_URL}/menu/api/restaurant/`, {
-      method,
-      headers: { Accept: "application/json" },
-      credentials: "include",
-      body: formData,
-    });
-  } catch (networkErr) {
-    console.error(`[submitRestaurantProfile] ${method} network error:`, networkErr);
-    throw networkErr;
+  const { getToken, refreshAccessToken } = await import("./auth");
+  let token = getToken();
+  let result = await xhrUpload(`${BASE_URL}/menu/api/restaurant/`, method, formData, token);
+
+  if (result.status === 401) {
+    console.warn("[submitRestaurantProfile] 401, refreshing and retrying");
+    const refreshed = await refreshAccessToken();
+    if (refreshed) {
+      token = getToken();
+      const retryFormData = buildRestaurantProfileFormData(data);
+      result = await xhrUpload(`${BASE_URL}/menu/api/restaurant/`, method, retryFormData, token);
+    }
   }
 
-  console.log(`[submitRestaurantProfile] ${method} response status:`, res.status);
+  console.log(`[submitRestaurantProfile] ${method} response status:`, result.status);
 
-  if (res.status === 401) throw new Error("LOGIN_REQUIRED");
+  if (result.status === 401) throw new Error("LOGIN_REQUIRED");
 
-  if (!res.ok) {
-    let detail = "";
-    try {
-      detail = await res.text();
-    } catch {}
-
+  if (result.status < 200 || result.status >= 300) {
     const error = new Error(
       `Failed to ${method === "POST" ? "create" : "update"} restaurant profile`
     ) as Error & { status?: number; detail?: string };
-    error.status = res.status;
-    error.detail = detail;
+    error.status = result.status;
+    error.detail = result.body;
     throw error;
   }
 
-  const responseData = await res.json();
+  const responseData = JSON.parse(result.body);
   const picked = pickRestaurantPayload(responseData);
   console.log(`[submitRestaurantProfile] ${method} success`, picked);
-  console.log("LOGO", picked?.logo);
-  console.log("LOGO_URL", picked?.logo_url);
   return normalizeProfile(picked);
 }
 
