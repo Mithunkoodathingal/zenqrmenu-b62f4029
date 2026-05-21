@@ -269,8 +269,8 @@ const MenuManager = ({ onNavigateToRestaurant, onFirstItemCreated }: { onNavigat
           <Button variant="outline" size="sm" onClick={() => { setShowAddItem(false); setShowAddCategory((prev) => !prev); }}>
             <Plus className="mr-1 h-4 w-4" /> Category
           </Button>
-          <Button variant="hero" size="sm" onClick={handleOpenAddItem}>
-            <Plus className="mr-1 h-4 w-4" /> Item {showItemUsage ? `(${items.length}/${itemLimit})` : ""}
+          <Button variant="hero" size="sm" onClick={handleOpenAddItem} disabled={isCheckingSubscription}>
+            {isCheckingSubscription ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Plus className="mr-1 h-4 w-4" />} Item {showItemUsage ? `(${items.length}/${itemLimit})` : ""}
           </Button>
         </div>
       </div>
