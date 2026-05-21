@@ -10,15 +10,34 @@ export interface CompressOptions {
   minQuality?: number;
 }
 
-function loadImage(file: File): Promise<HTMLImageElement> {
+async function decodeImage(file: File): Promise<{ width: number; height: number; draw: (ctx: CanvasRenderingContext2D, w: number, h: number) => void; close?: () => void }> {
+  // Prefer createImageBitmap — it decodes off the main thread and is dramatically
+  // faster than HTMLImageElement for multi-MB phone photos.
+  if (typeof createImageBitmap === "function") {
+    try {
+      const bitmap = await createImageBitmap(file);
+      return {
+        width: bitmap.width,
+        height: bitmap.height,
+        draw: (ctx, w, h) => ctx.drawImage(bitmap, 0, 0, w, h),
+        close: () => bitmap.close(),
+      };
+    } catch (e) {
+      // Fall through to HTMLImageElement (e.g. HEIC in browsers without bitmap support)
+    }
+  }
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
-      URL.revokeObjectURL(url);
-      resolve(img);
+      resolve({
+        width: img.naturalWidth,
+        height: img.naturalHeight,
+        draw: (ctx, w, h) => ctx.drawImage(img, 0, 0, w, h),
+        close: () => URL.revokeObjectURL(url),
+      });
     };
-    img.onerror = (e) => {
+    img.onerror = () => {
       URL.revokeObjectURL(url);
       reject(new Error("Failed to decode image"));
     };
