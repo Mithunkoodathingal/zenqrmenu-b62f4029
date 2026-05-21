@@ -290,7 +290,7 @@ function buildRestaurantProfileFormData(data: Record<string, unknown>): FormData
 }
 
 async function submitRestaurantProfile(
-  method: "PATCH" | "POST",
+  method: "PUT" | "POST",
   data: Record<string, unknown>
 ): Promise<RestaurantProfile> {
   const formData = buildRestaurantProfileFormData(data);
