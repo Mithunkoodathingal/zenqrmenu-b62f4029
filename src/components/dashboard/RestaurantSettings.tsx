@@ -4,9 +4,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Progress } from "@/components/ui/progress";
 import { Image as ImageIcon, Loader2, Save } from "lucide-react";
 import { useRestaurantProfile, useUpdateRestaurantProfile } from "@/hooks/useRestaurantData";
 import { isValidImagePath, resolveImageUrl } from "@/lib/restaurantApi";
+import { compressImage, LOGO_PRESET, COVER_PRESET } from "@/lib/imageCompression";
 import { useToast } from "@/hooks/use-toast";
 
 const RestaurantSettings = ({ onSavedFirstTime }: { onSavedFirstTime?: () => void } = {}) => {
