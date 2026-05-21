@@ -289,11 +289,18 @@ function buildRestaurantProfileFormData(data: Record<string, unknown>): FormData
   return formData;
 }
 
+export type UploadProgressHandler = (info: {
+  loaded: number;
+  total: number;
+  percent: number | null;
+}) => void;
+
 function xhrUpload(
   url: string,
   method: "PUT" | "POST",
   formData: FormData,
-  token: string | null
+  token: string | null,
+  onProgress?: UploadProgressHandler
 ): Promise<{ status: number; body: string }> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
@@ -303,19 +310,10 @@ function xhrUpload(
     xhr.withCredentials = true;
 
     xhr.upload.onprogress = (e) => {
-      if (e.lengthComputable) {
-        console.log(
-          `[xhrUpload] progress ${e.loaded}/${e.total} bytes (${Math.round(
-            (e.loaded / e.total) * 100
-          )}%)`
-        );
-      } else {
-        console.log(`[xhrUpload] progress ${e.loaded} bytes (total unknown)`);
-      }
+      const percent = e.lengthComputable ? Math.round((e.loaded / e.total) * 100) : null;
+      onProgress?.({ loaded: e.loaded, total: e.total, percent });
     };
-    xhr.upload.onload = () => console.log("[xhrUpload] upload stream finished");
-    xhr.upload.onerror = () => console.error("[xhrUpload] upload stream error");
-    xhr.upload.onabort = () => console.warn("[xhrUpload] upload stream aborted");
+    xhr.upload.onload = () => onProgress?.({ loaded: 1, total: 1, percent: 100 });
 
     xhr.onload = () => resolve({ status: xhr.status, body: xhr.responseText });
     xhr.onerror = () => reject(new Error("Network error during upload"));
