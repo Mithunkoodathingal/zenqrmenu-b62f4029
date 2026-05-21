@@ -64,30 +64,34 @@ export async function compressImage(file: File, opts: CompressOptions): Promise<
     return file;
   }
 
-  let img: HTMLImageElement;
+  let decoded: Awaited<ReturnType<typeof decodeImage>>;
   try {
-    img = await loadImage(file);
+    decoded = await decodeImage(file);
   } catch (e) {
     console.warn("[compressImage] decode failed, uploading original", e);
     return file;
   }
 
   const mime = opts.mimeType || "image/jpeg";
-  const ratio = Math.min(opts.maxWidth / img.width, opts.maxHeight / img.height, 1);
-  const targetW = Math.max(1, Math.round(img.width * ratio));
-  const targetH = Math.max(1, Math.round(img.height * ratio));
+  const ratio = Math.min(opts.maxWidth / decoded.width, opts.maxHeight / decoded.height, 1);
+  const targetW = Math.max(1, Math.round(decoded.width * ratio));
+  const targetH = Math.max(1, Math.round(decoded.height * ratio));
 
   const canvas = document.createElement("canvas");
   canvas.width = targetW;
   canvas.height = targetH;
   const ctx = canvas.getContext("2d");
-  if (!ctx) return file;
+  if (!ctx) {
+    decoded.close?.();
+    return file;
+  }
   // White background for JPEG (handles PNG transparency)
   if (mime === "image/jpeg") {
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, targetW, targetH);
   }
-  ctx.drawImage(img, 0, 0, targetW, targetH);
+  decoded.draw(ctx, targetW, targetH);
+  decoded.close?.();
 
   let quality = opts.initialQuality ?? 0.85;
   const minQ = opts.minQuality ?? 0.5;
