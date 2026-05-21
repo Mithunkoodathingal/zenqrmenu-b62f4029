@@ -248,6 +248,59 @@ export async function createMenuItem(data: MenuItemInput): Promise<ApiMenuItem> 
   return normalizeMenuItem((await res.json()) as RawApiMenuItem);
 }
 
+export type UploadProgressHandler = (info: {
+  loaded: number;
+  total: number;
+  percent: number | null;
+}) => void;
+
+export async function createMenuItemWithProgress(
+  data: MenuItemInput,
+  onProgress?: UploadProgressHandler,
+): Promise<ApiMenuItem> {
+  const payload = buildMenuItemBody(data);
+  if (!(payload.body instanceof FormData)) {
+    return createMenuItem(data);
+  }
+
+  const { getToken, refreshAccessToken } = await import("./auth");
+  const url = `${BASE_URL}/menu/api/items/`;
+
+  const send = (token: string | null) =>
+    new Promise<{ status: number; body: string }>((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open("POST", url, true);
+      xhr.setRequestHeader("Accept", "application/json");
+      if (token) xhr.setRequestHeader("Authorization", `Bearer ${token}`);
+      xhr.withCredentials = true;
+      xhr.upload.onprogress = (e) => {
+        const percent = e.lengthComputable ? Math.round((e.loaded / e.total) * 100) : null;
+        onProgress?.({ loaded: e.loaded, total: e.total, percent });
+      };
+      xhr.upload.onload = () => onProgress?.({ loaded: 1, total: 1, percent: 100 });
+      xhr.onload = () => resolve({ status: xhr.status, body: xhr.responseText });
+      xhr.onerror = () => reject(new Error("Network error during upload"));
+      xhr.ontimeout = () => reject(new Error("Upload timed out"));
+      xhr.timeout = 120000;
+      xhr.send(payload.body as FormData);
+    });
+
+  let token = getToken();
+  let result = await send(token);
+  if (result.status === 401) {
+    const refreshed = await refreshAccessToken();
+    if (refreshed) {
+      token = getToken();
+      result = await send(token);
+    }
+  }
+  if (result.status === 401) throw new Error("LOGIN_REQUIRED");
+  if (result.status < 200 || result.status >= 300) {
+    throw new Error((result.body || "").slice(0, 200) || "Failed to create menu item");
+  }
+  return normalizeMenuItem(JSON.parse(result.body) as RawApiMenuItem);
+}
+
 export async function updateMenuItem(id: number, data: Partial<MenuItemInput>): Promise<ApiMenuItem> {
   const payload = buildMenuItemBody(data);
   const res = await authFetch(`${BASE_URL}/menu/api/items/${id}/`, {

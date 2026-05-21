@@ -20,7 +20,8 @@ import {
   X,
 } from "lucide-react";
 import { useCategories, useMenuItems, useMenuMutations } from "@/hooks/useMenuData";
-import { resolveMenuImageUrl, type ApiMenuItem, type MenuItemInput } from "@/lib/menuApi";
+import { resolveMenuImageUrl, createMenuItemWithProgress, type ApiMenuItem, type MenuItemInput } from "@/lib/menuApi";
+import { Progress } from "@/components/ui/progress";
 import { compressImage, ITEM_PRESET } from "@/lib/imageCompression";
 import { useToast } from "@/hooks/use-toast";
 import { hasActiveSubscription, hasActivePaidSubscription, isUnlimitedLimit, useCanAddMenuItem, useSubscription, persistSubscriptionStatus } from "@/hooks/useSubscription";
@@ -61,6 +62,9 @@ const MenuManager = ({ onNavigateToRestaurant, onFirstItemCreated }: { onNavigat
   const { allowed: canAddItem, limit: itemLimit, reason: itemGateReason } = useCanAddMenuItem(items.length);
   const showItemUsage = hasActivePaidSubscription(subscription) && !isUnlimitedLimit(itemLimit);
   const [isCheckingSubscription, setIsCheckingSubscription] = useState(false);
+  const [uploadStage, setUploadStage] = useState<"idle" | "optimizing" | "uploading" | "saving">("idle");
+  const [uploadPercent, setUploadPercent] = useState<number | null>(null);
+  const isSubmittingItem = uploadStage !== "idle";
 
   const [expandedCats, setExpandedCats] = useState<Set<number>>(new Set());
   const [hasInitializedExpanded, setHasInitializedExpanded] = useState(false);
@@ -159,36 +163,61 @@ const MenuManager = ({ onNavigateToRestaurant, onFirstItemCreated }: { onNavigat
     }
 
     let imageFile = newItem.imageFile;
-    if (imageFile) {
-      try {
-        imageFile = await compressImage(imageFile, ITEM_PRESET);
-      } catch (e) {
-        console.warn("Item image compression failed", e);
-      }
-    }
-
-    const payload: MenuItemInput = {
-      name: newItem.name.trim(),
-      price: Number(newItem.price),
-      description: newItem.description.trim(),
-      category: Number(newItem.category),
-      is_paused: false,
-      is_veg: newItem.is_veg ?? true,
-      ...(imageFile ? { image: imageFile } : {}),
-    };
-
-    const wasEmpty = items.length === 0;
-
-    addItem.mutate(payload, {
-      onSuccess: () => {
-        resetNewItem();
-        setShowAddItem(false);
-        setExpandedCats((prev) => new Set(prev).add(Number(payload.category)));
-        if (wasEmpty && onFirstItemCreated) {
-          onFirstItemCreated();
+    try {
+      if (imageFile) {
+        setUploadStage("optimizing");
+        setUploadPercent(null);
+        try {
+          imageFile = await compressImage(imageFile, ITEM_PRESET);
+        } catch (e) {
+          console.warn("Item image compression failed", e);
         }
-      },
-    });
+      }
+
+      const payload: MenuItemInput = {
+        name: newItem.name.trim(),
+        price: Number(newItem.price),
+        description: newItem.description.trim(),
+        category: Number(newItem.category),
+        is_paused: false,
+        is_veg: newItem.is_veg ?? true,
+        ...(imageFile ? { image: imageFile } : {}),
+      };
+
+      const wasEmpty = items.length === 0;
+
+      setUploadStage("uploading");
+      setUploadPercent(imageFile ? 0 : null);
+
+      const created = await createMenuItemWithProgress(payload, ({ percent }) => {
+        if (percent !== null) setUploadPercent(percent);
+        if (percent === 100) setUploadStage("saving");
+      });
+
+      // Refresh caches like the mutation hook would
+      queryClient.invalidateQueries({ queryKey: ["menuItems"] });
+      queryClient.invalidateQueries({ queryKey: ["publicMenu"] });
+      toast({ title: "Item added" });
+
+      resetNewItem();
+      setShowAddItem(false);
+      setExpandedCats((prev) => new Set(prev).add(Number(payload.category)));
+      if (wasEmpty && onFirstItemCreated) {
+        onFirstItemCreated();
+      }
+      // Silence unused warning — `created` is normalized server data
+      void created;
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "Failed to add item";
+      toast({
+        title: "Error",
+        description: msg === "LOGIN_REQUIRED" ? "Please log in again and retry." : msg,
+        variant: "destructive",
+      });
+    } finally {
+      setUploadStage("idle");
+      setUploadPercent(null);
+    }
   };
 
   const handleTogglePause = (item: ApiMenuItem) => {
@@ -360,12 +389,45 @@ const MenuManager = ({ onNavigateToRestaurant, onFirstItemCreated }: { onNavigat
               </p>
             </div>
           </div>
+          {isSubmittingItem && (
+            <div className="mt-4 space-y-1.5">
+              <div className="flex items-center justify-between text-xs text-muted-foreground">
+                <span className="flex items-center gap-1.5">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  {uploadStage === "optimizing" && "Optimizing image…"}
+                  {uploadStage === "uploading" && (uploadPercent !== null ? `Uploading ${uploadPercent}%` : "Uploading…")}
+                  {uploadStage === "saving" && "Finalizing…"}
+                </span>
+                {uploadStage === "uploading" && uploadPercent !== null && (
+                  <span className="tabular-nums">{uploadPercent}%</span>
+                )}
+              </div>
+              <Progress
+                value={
+                  uploadStage === "optimizing"
+                    ? 8
+                    : uploadStage === "saving"
+                    ? 100
+                    : uploadPercent ?? 0
+                }
+                className="h-1.5"
+              />
+            </div>
+          )}
           <div className="mt-4 flex gap-2">
-            <Button variant="hero" onClick={handleAddItem} disabled={addItem.isPending}>
-              {addItem.isPending ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : null}
-              Add Item
+            <Button variant="hero" onClick={handleAddItem} disabled={isSubmittingItem}>
+              {isSubmittingItem ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : null}
+              {uploadStage === "optimizing"
+                ? "Optimizing…"
+                : uploadStage === "uploading"
+                ? uploadPercent !== null
+                  ? `Uploading ${uploadPercent}%`
+                  : "Uploading…"
+                : uploadStage === "saving"
+                ? "Finalizing…"
+                : "Add Item"}
             </Button>
-            <Button variant="outline" onClick={() => setShowAddItem(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setShowAddItem(false)} disabled={isSubmittingItem}>Cancel</Button>
           </div>
         </Card>
       )}
