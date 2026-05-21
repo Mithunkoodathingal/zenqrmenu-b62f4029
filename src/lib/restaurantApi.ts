@@ -342,15 +342,15 @@ export async function updateRestaurantProfile(
 ): Promise<RestaurantProfile> {
   console.log("[updateRestaurantProfile] called with keys:", Object.keys(data));
   try {
-    const result = await submitRestaurantProfile("PATCH", data);
-    console.log("[updateRestaurantProfile] PATCH succeeded");
+    const result = await submitRestaurantProfile("PUT", data);
+    console.log("[updateRestaurantProfile] PUT succeeded");
     return result;
   } catch (error) {
     const status = (error as { status?: number })?.status;
-    console.error("[updateRestaurantProfile] PATCH threw", { status, error });
+    console.error("[updateRestaurantProfile] PUT threw", { status, error });
 
     if (status === 404 || status === 405) {
-      console.warn(`[updateRestaurantProfile] PATCH failed with ${status}, retrying as POST`);
+      console.warn(`[updateRestaurantProfile] PUT failed with ${status}, retrying as POST`);
       return submitRestaurantProfile("POST", data);
     }
 
