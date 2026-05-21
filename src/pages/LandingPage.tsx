@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Helmet } from "react-helmet-async";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -102,7 +103,16 @@ const LandingPage = () => {
 
   return (
     <div className="min-h-screen">
+      <Helmet>
+        <title>ZenQRmenu — Digital QR Menus for Restaurants</title>
+        <meta name="description" content="Create beautiful QR code menus for your restaurant in minutes. Go contactless, cut printing costs, and update your menu anytime from anywhere." />
+        <link rel="canonical" href="/" />
+        <meta property="og:title" content="ZenQRmenu — Digital QR Menus for Restaurants" />
+        <meta property="og:description" content="Create beautiful QR code menus for your restaurant in minutes. Go contactless and update your menu anytime." />
+        <meta property="og:url" content="https://zenqrmenu.lovable.app/" />
+      </Helmet>
       <Navbar />
+      <main>
 
       {/* Hero */}
       <section className="gradient-hero">
@@ -148,6 +158,8 @@ const LandingPage = () => {
                 width={1024}
                 height={768}
                 className="rounded-2xl shadow-elevated"
+                // @ts-expect-error fetchpriority is valid HTML
+                fetchpriority="high"
               />
             </motion.div>
           </div>
@@ -328,6 +340,7 @@ const LandingPage = () => {
           </Link>
         </div>
       </section>
+      </main>
 
       <Footer />
     </div>

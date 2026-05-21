@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
+import { Helmet } from "react-helmet-async";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -196,6 +197,14 @@ const PricingPage = () => {
 
   return (
     <div className="min-h-screen flex flex-col">
+      <Helmet>
+        <title>Pricing — ZenQRmenu Plans for Restaurants</title>
+        <meta name="description" content="Simple pricing for ZenQRmenu digital menus. Start free, then choose Basic, Standard, or Enterprise plans with unlimited scans and QR codes." />
+        <link rel="canonical" href="/pricing" />
+        <meta property="og:title" content="Pricing — ZenQRmenu" />
+        <meta property="og:description" content="Free, Basic, Standard, and Enterprise plans for restaurants. Unlimited scans and QR codes from ₹100/month." />
+        <meta property="og:url" content="https://zenqrmenu.lovable.app/pricing" />
+      </Helmet>
       <Navbar />
       <main className="flex-1 py-20 lg:py-28">
         <div className="container">
