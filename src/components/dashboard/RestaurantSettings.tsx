@@ -204,10 +204,28 @@ const RestaurantSettings = ({ onSavedFirstTime }: { onSavedFirstTime?: () => voi
             <Label>Phone Number</Label>
             <Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+91 9876543210" className="mt-1" />
           </div>
-          <Button variant="hero" className="w-full" onClick={handleSave} disabled={updateMutation.isPending}>
-            {updateMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Save className="h-4 w-4 mr-2" />}
-            Save Changes
+          <Button
+            variant="hero"
+            className="w-full"
+            onClick={handleSave}
+            disabled={updateMutation.isPending || isCompressing}
+          >
+            {isCompressing || updateMutation.isPending ? (
+              <Loader2 className="h-4 w-4 animate-spin mr-2" />
+            ) : (
+              <Save className="h-4 w-4 mr-2" />
+            )}
+            {isCompressing
+              ? "Optimizing images..."
+              : updateMutation.isPending
+              ? uploadPercent !== null
+                ? `Uploading ${uploadPercent}%`
+                : "Uploading..."
+              : "Save Changes"}
           </Button>
+          {(updateMutation.isPending || uploadPercent !== null) && !isCompressing && (
+            <Progress value={uploadPercent ?? 0} className="h-2" />
+          )}
         </div>
       </Card>
     </div>
