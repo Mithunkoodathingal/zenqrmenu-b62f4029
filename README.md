@@ -1,3 +1,10 @@
-# Welcome to your Lovable project
+# ZenQR Menu
 
-TODO: Document your project here
+Digital QR menu platform for restaurants. Frontend (React + Vite + TypeScript + Tailwind) for [zenqrmenu.com](https://www.zenqrmenu.com).
+
+## Development
+
+```sh
+bun install
+bun run dev
+```
