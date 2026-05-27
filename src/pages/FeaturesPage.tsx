@@ -1,7 +1,7 @@
 import SEO from "@/components/SEO";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { QrCode, Utensils, BarChart3, Smartphone, Palette, Shield, Zap, ChefHat, BellRing } from "lucide-react";
+import { QrCode, Utensils, BarChart3, Smartphone, Palette, Shield, Zap, ChefHat, BellRing, Languages, CreditCard, Headset } from "lucide-react";
 
 const features = [
   { icon: QrCode, title: "Custom QR Codes", desc: "Generate styled, branded QR codes per table or location." },
@@ -13,6 +13,9 @@ const features = [
   { icon: Zap, title: "Instant Updates", desc: "Change a price, and customers see it on the next scan." },
   { icon: ChefHat, title: "Real-Time Kitchen Workflow", desc: "Give your kitchen a live, organized view of every order — from received to ready." },
   { icon: BellRing, title: "Live Order Tracking", desc: "Keep diners engaged with an app-like experience that shows their order status in real time." },
+  { icon: Languages, title: "Multi-Language Menus", desc: "Serve global diners with menus that adapt to their preferred language instantly." },
+  { icon: CreditCard, title: "Seamless Payments", desc: "Accept secure online payments through Razorpay — UPI, cards, and wallets supported." },
+  { icon: Headset, title: "Free Onboarding & Support", desc: "We set up your menu, QR codes, and branding for free — plus dedicated support whenever you need." },
 ];
 
 const FeaturesPage = () => (
