@@ -1,5 +1,5 @@
 {
-  "name": "Zen QR Menu",
+  "name": "ZenQR Menu",
   "short_name": "ZenQR",
   "icons": [
     { "src": "/android-chrome-192x192.png", "sizes": "192x192", "type": "image/png" },
