@@ -1,7 +1,7 @@
 import SEO from "@/components/SEO";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { QrCode, Utensils, BarChart3, Smartphone, Palette, Shield, Zap, Globe } from "lucide-react";
+import { QrCode, Utensils, BarChart3, Smartphone, Palette, Shield, Zap, ChefHat, BellRing } from "lucide-react";
 
 const features = [
   { icon: QrCode, title: "Custom QR Codes", desc: "Generate styled, branded QR codes per table or location." },
@@ -11,7 +11,8 @@ const features = [
   { icon: Palette, title: "Brand Customization", desc: "Match your restaurant's colors, logo, and identity." },
   { icon: Shield, title: "Secure & Reliable", desc: "Enterprise-grade hosting with daily backups." },
   { icon: Zap, title: "Instant Updates", desc: "Change a price, and customers see it on the next scan." },
-  { icon: Globe, title: "Multi-Language Ready", desc: "Serve diners in their preferred language." },
+  { icon: ChefHat, title: "Real-Time Kitchen Workflow", desc: "Give your kitchen a live, organized view of every order — from received to ready." },
+  { icon: BellRing, title: "Live Order Tracking", desc: "Keep diners engaged with an app-like experience that shows their order status in real time." },
 ];
 
 const FeaturesPage = () => (
