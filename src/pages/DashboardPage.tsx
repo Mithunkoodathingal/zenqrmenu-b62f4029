@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import zenLogo from "@/assets/zen-logo.png";
 import SEO from "@/components/SEO";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import AnalyticsDashboard from "@/components/dashboard/AnalyticsDashboard";
