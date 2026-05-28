@@ -16,9 +16,15 @@ export interface Plan {
 
 // Normalize backend plan data
 export function normalizePlan(plan: Plan): Plan & { features: string[] } {
-  const features = typeof plan.features === "string"
-    ? plan.features.split(/\r?\n|,/).map((f) => f.trim()).filter(Boolean)
-    : plan.features;
+  const rawFeatures = Array.isArray(plan.features)
+    ? plan.features
+    : typeof plan.features === "string"
+      ? [plan.features]
+      : [];
+  const features = rawFeatures
+    .flatMap((f) => String(f).split(/\r?\n|,/))
+    .map((f) => f.trim())
+    .filter(Boolean);
   return {
     ...plan,
     features,
