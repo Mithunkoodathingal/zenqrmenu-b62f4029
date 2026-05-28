@@ -25,6 +25,7 @@ export function normalizePlan(plan: Plan): Plan & { features: string[] } {
     .flatMap((f) => String(f).split(/\r?\n|,/))
     .map((f) => f.trim())
     .filter(Boolean);
+  return {
     ...plan,
     features,
     period: plan.period || (plan.duration_days === 30 ? "/month" : plan.duration_days ? `/${plan.duration_days} days` : "/month"),
