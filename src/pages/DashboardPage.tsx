@@ -209,10 +209,10 @@ const DashboardPage = () => {
       <aside className="w-64 border-r bg-card hidden lg:flex flex-col fixed top-0 left-0 h-screen z-40">
         <div className="p-4 border-b">
           <Link to="/" className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg gradient-primary">
-              <QrCode className="h-4 w-4 text-primary-foreground" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg gradient-primary p-1.5">
+              <img src={zenLogo} alt="Zen Menu" className="h-full w-full object-contain" />
             </div>
-            <span className="text-lg font-bold font-heading text-gradient">zen menu</span>
+            <span className="text-xl font-bold font-heading text-gradient">zen menu</span>
           </Link>
         </div>
         <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
