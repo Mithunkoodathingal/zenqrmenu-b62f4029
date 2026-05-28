@@ -7,5 +7,5 @@
   ],
   "theme_color": "#f47d1f",
   "background_color": "#ffffff",
-  "display": "standalone"
+  "display": "browser"
 }
