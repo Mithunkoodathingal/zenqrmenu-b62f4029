@@ -52,12 +52,12 @@ const RegisterPage = () => {
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <Link to="/" className="inline-flex items-center gap-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg gradient-primary">
-              <QrCode className="h-6 w-6 text-primary-foreground" />
-            </div>
             <div className="flex h-10 w-10 items-center justify-center rounded-lg gradient-primary p-1.5">
               <img src={zenLogo} alt="Zen Menu" className="h-full w-full object-contain" />
             </div>
+            <span className="text-2xl font-bold font-heading text-gradient">zen menu</span>
+          </Link>
+        </div>
         <div className="bg-card rounded-xl shadow-elevated p-8 border">
           <h1 className="text-2xl font-bold font-heading text-center text-primary mb-6">Create Account</h1>
 

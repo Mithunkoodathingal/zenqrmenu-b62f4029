@@ -67,9 +67,10 @@ const LoginPage = () => {
     <div className="min-h-screen gradient-hero flex items-center justify-center p-4">
       <SEO title="Log In — ZenQR Menu" description="Log in to your ZenQR Menu dashboard to manage your digital menus and QR codes." canonical="/login" noindex />
       <div className="w-full max-w-md">
+        <div className="text-center mb-8">
+          <Link to="/" className="inline-flex items-center gap-2">
             <div className="flex h-10 w-10 items-center justify-center rounded-lg gradient-primary p-1.5">
               <img src={zenLogo} alt="Zen Menu" className="h-full w-full object-contain" />
-            </div>
             </div>
             <span className="text-2xl font-bold font-heading text-gradient">zen menu</span>
           </Link>
