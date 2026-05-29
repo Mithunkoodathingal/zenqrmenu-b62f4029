@@ -4,7 +4,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { QrCode, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import zenLogo from "@/assets/zen-logo.png";
 import { useToast } from "@/hooks/use-toast";
 import { apiRegister } from "@/lib/api";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
@@ -54,10 +55,9 @@ const RegisterPage = () => {
             <div className="flex h-10 w-10 items-center justify-center rounded-lg gradient-primary">
               <QrCode className="h-6 w-6 text-primary-foreground" />
             </div>
-            <span className="text-2xl font-bold font-heading text-gradient">zen menu</span>
-          </Link>
-        </div>
-
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg gradient-primary p-1.5">
+              <img src={zenLogo} alt="Zen Menu" className="h-full w-full object-contain" />
+            </div>
         <div className="bg-card rounded-xl shadow-elevated p-8 border">
           <h1 className="text-2xl font-bold font-heading text-center text-primary mb-6">Create Account</h1>
 
