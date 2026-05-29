@@ -4,7 +4,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { QrCode, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import zenLogo from "@/assets/zen-logo.png";
 import { useToast } from "@/hooks/use-toast";
 import { apiLogin, apiGetUser } from "@/lib/api";
 import { setToken, setRefreshToken, setStoredUser } from "@/lib/auth";
@@ -68,8 +69,8 @@ const LoginPage = () => {
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <Link to="/" className="inline-flex items-center gap-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg gradient-primary">
-              <QrCode className="h-6 w-6 text-primary-foreground" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg gradient-primary p-1.5">
+              <img src={zenLogo} alt="Zen Menu" className="h-full w-full object-contain" />
             </div>
             <span className="text-2xl font-bold font-heading text-gradient">zen menu</span>
           </Link>
