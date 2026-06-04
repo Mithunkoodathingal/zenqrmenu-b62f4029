@@ -1,6 +1,7 @@
 import SEO from "@/components/SEO";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import ScrollToTop from "@/components/ScrollToTop";
 
 const CancellationPolicyPage = () => (
   <div className="min-h-screen flex flex-col">
@@ -46,6 +47,7 @@ const CancellationPolicyPage = () => (
         </p>
       </article>
     </main>
+    <ScrollToTop />
     <Footer />
   </div>
 );
