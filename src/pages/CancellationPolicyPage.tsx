@@ -47,6 +47,7 @@ const CancellationPolicyPage = () => (
         </p>
       </article>
     </main>
+    <ScrollToTop />
     <Footer />
   </div>
 );

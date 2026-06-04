@@ -48,6 +48,7 @@ const RefundPolicyPage = () => (
         </p>
       </article>
     </main>
+    <ScrollToTop />
     <Footer />
   </div>
 );
