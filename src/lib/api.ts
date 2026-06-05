@@ -130,7 +130,7 @@ export async function verifyPayment(data: PaymentVerification): Promise<{ succes
 // ─── Auth ───
 
 export async function apiResendVerification(email: string): Promise<{ success?: boolean; message?: string; error?: string }> {
-  const res = await fetch(`${BASE_URL}/api/auth/resend-verification/`, {
+  const res = await fetch(`${BASE_URL}/api/resend-verification/`, {
     method: "POST",
     credentials: "include",
     headers: { "Content-Type": "application/json" },
@@ -140,7 +140,7 @@ export async function apiResendVerification(email: string): Promise<{ success?: 
 }
 
 export async function apiPasswordReset(email: string): Promise<{ success?: boolean; message?: string; error?: string }> {
-  const res = await fetch(`${BASE_URL}/api/auth/password/reset/`, {
+  const res = await fetch(`${BASE_URL}/api/password/reset/`, {
     method: "POST",
     credentials: "include",
     headers: { "Content-Type": "application/json" },
@@ -155,7 +155,7 @@ export async function apiPasswordResetConfirm(data: {
   new_password1: string;
   new_password2: string;
 }): Promise<{ success?: boolean; message?: string; error?: string; errors?: Record<string, string[]> }> {
-  const res = await fetch(`${BASE_URL}/api/auth/password/reset/confirm/`, {
+  const res = await fetch(`${BASE_URL}/api/password/reset/confirm/`, {
     method: "POST",
     credentials: "include",
     headers: { "Content-Type": "application/json" },
