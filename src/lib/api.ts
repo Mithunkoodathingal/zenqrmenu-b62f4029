@@ -155,7 +155,7 @@ export async function apiPasswordResetConfirm(data: {
   new_password1: string;
   new_password2: string;
 }): Promise<{ success?: boolean; message?: string; error?: string; errors?: Record<string, string[]> }> {
-  const res = await fetch(`${BASE_URL}/api/auth/password/reset/confirm/`, {
+  const res = await fetch(`${BASE_URL}/api/password/reset/confirm/`, {
     method: "POST",
     credentials: "include",
     headers: { "Content-Type": "application/json" },
