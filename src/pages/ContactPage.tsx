@@ -91,6 +91,30 @@ const fadeUp = {
 };
 
 const ContactPage = () => {
+  const { t } = useTranslation();
+  const contactMethods = contactMethodConfig.map((m) => {
+    const base = `pages.contact.methods.${m.key}` as const;
+    return {
+      icon: m.icon,
+      href: m.href,
+      title: t(`${base}T`),
+      description: t(`${base}D`),
+      detail: "detail" in m ? m.detail : t(`${base}Detail`),
+    };
+  });
+  const faqs = [
+    { q: "How quickly can I set up Zen Menu?", a: "You can have your digital menu live in under 10 minutes. Just sign up, add your items, generate QR codes, and you're ready!" },
+    { q: "Is there a free plan available?", a: "Yes! Our free plan lets you create 1 restaurant with up to 20 menu items and 5 QR codes — no credit card required." },
+    { q: "Can I update my menu in real-time?", a: "Absolutely. Any changes you make are reflected instantly on your digital menu. No reprinting needed." },
+    { q: "Do my customers need to install an app?", a: "No! Customers simply scan the QR code with their phone camera and the menu opens in their browser — no app required." },
+    { q: "What payment methods do you accept?", a: "We accept all major payment methods through Razorpay — UPI, credit/debit cards, net banking, and wallets." },
+    { q: "How do I get support?", a: "Reach us via WhatsApp for the fastest response, or email us at hello@zenqrmenu.com. We typically respond within a few hours." },
+  ];
+  const testimonials = [
+    { name: "Rajesh Kumar", restaurant: "Spice Garden, Bangalore", text: "Zen Menu transformed how we serve our customers. Setup took 5 minutes and our diners love the digital menu!", rating: 5 },
+    { name: "Priya Nair", restaurant: "Kerala Kitchen, Kochi", text: "We saved thousands on printing costs and can update our menu in real-time. Highly recommended!", rating: 5 },
+    { name: "Amit Sharma", restaurant: "The Urban Plate, Mumbai", text: "The QR code system is seamless. Our customers scan and order without any hassle. Great product!", rating: 5 },
+  ];
   const [form, setForm] = useState({
     name: "",
     email: "",
