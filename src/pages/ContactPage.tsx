@@ -85,7 +85,7 @@ const ContactPage = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.name.trim() || !form.email.trim() || !form.message.trim()) {
-      toast.error("Please fill in all required fields");
+      toast.error(t("pages.contact.requiredFields"));
       return;
     }
     setSending(true);
@@ -94,9 +94,9 @@ const ContactPage = () => {
       const text = `*New Contact from Zen Menu Website*\n\n*Name:* ${form.name}\n*Email:* ${form.email}\n*Phone:* ${form.phone || "N/A"}\n*Restaurant:* ${form.restaurant || "N/A"}\n*Message:* ${form.message}`;
       window.open(`${WHATSAPP_LINK}?text=${encodeURIComponent(text)}`, "_blank");
       setSent(true);
-      toast.success("Opening WhatsApp to send your message!");
+      toast.success(t("pages.contact.openingWa"));
     } catch {
-      toast.error("Something went wrong. Please try again.");
+      toast.error(t("pages.contact.failed"));
     } finally {
       setSending(false);
     }
