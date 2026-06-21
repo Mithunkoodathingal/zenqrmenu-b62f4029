@@ -646,7 +646,7 @@ const MenuViewPage = () => {
             >
               <div className="max-w-lg mx-auto p-5">
                 <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-lg font-bold font-heading">Your Order</h2>
+                  <h2 className="text-lg font-bold font-heading">{t("pages.menuView.yourOrder")}</h2>
                   <Button size="icon" variant="ghost" onClick={() => setShowCart(false)}><X className="h-5 w-5" /></Button>
                 </div>
                 {orderPlaced ? (
@@ -654,8 +654,8 @@ const MenuViewPage = () => {
                     <div className="h-16 w-16 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
                       <Send className="h-8 w-8 text-green-600" />
                     </div>
-                    <h3 className="text-xl font-bold mb-1">Order Placed!</h3>
-                    <p className="text-muted-foreground text-sm">Your order has been sent to the kitchen</p>
+                    <h3 className="text-xl font-bold mb-1">{t("pages.menuView.orderPlaced")}</h3>
+                    <p className="text-muted-foreground text-sm">{t("pages.menuView.orderPlacedSub")}</p>
                   </motion.div>
                 ) : (
                   <>
