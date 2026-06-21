@@ -473,11 +473,14 @@ const MenuViewPage = () => {
                 <>
                   <div className="flex items-center justify-between mb-4">
                     <div>
-                      <p className="text-[10px] uppercase tracking-wide text-muted-foreground font-medium">Kitchen Status</p>
-                      <h3 className="font-bold text-sm">Order #{order.id}</h3>
+                      <p className="text-[10px] uppercase tracking-wide text-muted-foreground font-medium">{t("pages.menuView.kitchenStatus")}</p>
+                      <h3 className="font-bold text-sm">{t("pages.menuView.orderHash")}{order.id}</h3>
                     </div>
                     <Badge variant="secondary" className="text-[10px] capitalize">
-                      {STATUS_STEPS[Math.max(0, getStatusStepIndex(order.status))]?.label || order.status}
+                      {(() => {
+                        const step = STATUS_STEPS[Math.max(0, getStatusStepIndex(order.status))];
+                        return step ? t(`pages.menuView.${step.labelKey}`) : order.status;
+                      })()}
                     </Badge>
                   </div>
                   <div className="flex items-start justify-between">
@@ -511,14 +514,17 @@ const MenuViewPage = () => {
                               isCurrent ? "text-foreground font-semibold" : "text-muted-foreground"
                             }`}
                           >
-                            {step.label}
+                            {t(`pages.menuView.${step.labelKey}`)}
                           </span>
                         </div>
                       );
                     })}
                   </div>
                   <p className="text-xs text-muted-foreground mt-3 text-center">
-                    {STATUS_STEPS[Math.max(0, getStatusStepIndex(order.status))]?.description}
+                    {(() => {
+                      const step = STATUS_STEPS[Math.max(0, getStatusStepIndex(order.status))];
+                      return step ? t(`pages.menuView.${step.descKey}`) : "";
+                    })()}
                   </p>
                 </>
               )}
