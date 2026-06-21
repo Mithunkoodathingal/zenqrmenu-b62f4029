@@ -16,11 +16,11 @@ import { toast } from "sonner";
 const ACTIVE_ORDER_KEY = (tableId: string) => `zenqr_active_order_${tableId}`;
 
 const STATUS_STEPS = [
-  { key: "pending", label: "Order Received", icon: Clock, description: "Waiting for the kitchen to confirm" },
-  { key: "confirmed", label: "Confirmed", icon: CheckCircle2, description: "Kitchen has confirmed your order" },
-  { key: "preparing", label: "Preparing", icon: ChefHat, description: "Your food is being prepared" },
-  { key: "ready", label: "Ready for Delivery", icon: Utensils, description: "Your food is on its way to your table" },
-  { key: "completed", label: "Completed", icon: PartyPopper, description: "Enjoy! Table is ready for the next order" },
+  { key: "pending", labelKey: "stReceived", descKey: "stReceivedD", icon: Clock },
+  { key: "confirmed", labelKey: "stConfirmed", descKey: "stConfirmedD", icon: CheckCircle2 },
+  { key: "preparing", labelKey: "stPreparing", descKey: "stPreparingD", icon: ChefHat },
+  { key: "ready", labelKey: "stReady", descKey: "stReadyD", icon: Utensils },
+  { key: "completed", labelKey: "stCompleted", descKey: "stCompletedD", icon: PartyPopper },
 ] as const;
 
 function getStatusStepIndex(status: string): number {
