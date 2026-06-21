@@ -575,7 +575,7 @@ const MenuViewPage = () => {
                             <button
                               onClick={() => toggleDesc(item.id)}
                               className="shrink-0 mt-0.5 text-primary hover:text-primary/80 transition-colors"
-                              aria-label={expandedItems.has(item.id) ? "Show less" : "Read more"}
+                              aria-label={expandedItems.has(item.id) ? t("pages.menuView.dismiss") : t("pages.menuView.add")}
                             >
                               {expandedItems.has(item.id) ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
                             </button>
