@@ -531,7 +531,7 @@ const MenuViewPage = () => {
             </Card>
           ))}
           <p className="text-[11px] text-center text-muted-foreground">
-            Want more? Just add items below and place another order anytime.
+            {t("pages.menuView.wantMore")}
           </p>
         </div>
       )}
