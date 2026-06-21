@@ -680,23 +680,23 @@ const MenuViewPage = () => {
 
                     {/* Customer Details (optional) */}
                     <div className="space-y-3 mb-4 p-3 bg-muted/50 rounded-lg">
-                      <p className="text-xs text-muted-foreground font-medium">Optional Details</p>
+                      <p className="text-xs text-muted-foreground font-medium">{t("pages.menuView.optionalDetails")}</p>
                       <div className="grid grid-cols-2 gap-3">
                         <div>
-                          <Label htmlFor="customer-name" className="text-xs">Name</Label>
+                          <Label htmlFor="customer-name" className="text-xs">{t("pages.menuView.name")}</Label>
                           <Input
                             id="customer-name"
-                            placeholder="Your name"
+                            placeholder={t("pages.menuView.yourName")}
                             value={customerName}
                             onChange={(e) => setCustomerName(e.target.value)}
                             className="h-8 text-sm"
                           />
                         </div>
                         <div>
-                          <Label htmlFor="customer-phone" className="text-xs">Phone</Label>
+                          <Label htmlFor="customer-phone" className="text-xs">{t("pages.menuView.phone")}</Label>
                           <Input
                             id="customer-phone"
-                            placeholder="Phone number"
+                            placeholder={t("pages.menuView.phoneNumber")}
                             value={customerPhone}
                             onChange={(e) => setCustomerPhone(e.target.value)}
                             className="h-8 text-sm"
