@@ -540,7 +540,7 @@ const MenuViewPage = () => {
       <main className="max-w-lg mx-auto px-4 py-4 pb-24">
         <div className="space-y-3">
           {filteredItems.length === 0 && (
-            <p className="text-center text-muted-foreground py-8 text-sm">No items in this category.</p>
+            <p className="text-center text-muted-foreground py-8 text-sm">{t("pages.menuView.noItems")}</p>
           )}
           {filteredItems.map((item) => {
             const qty = getItemQty(item.id);
