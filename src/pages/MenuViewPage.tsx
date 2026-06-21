@@ -373,11 +373,11 @@ const MenuViewPage = () => {
             <div>
               <h1 className="text-lg font-bold font-heading">{restaurant.name}</h1>
               <p className="text-xs text-muted-foreground -mt-0.5 line-clamp-1">
-                {restaurant.address?.split(",")[0]?.trim() || `Table ${tableLabel}`}
+                {restaurant.address?.split(",")[0]?.trim() || `${t("pages.menuView.table")} ${tableLabel}`}
               </p>
             </div>
             <Badge variant="outline" className="text-xs font-medium">
-              Table {tableLabel}
+              {t("pages.menuView.table")} {tableLabel}
             </Badge>
           </div>
         </div>
