@@ -305,17 +305,17 @@ const ContactPage = () => {
             className="text-center max-w-2xl mx-auto mb-12"
           >
             <h2 className="text-3xl md:text-4xl font-bold font-heading">
-              Trusted by <span className="text-gradient">Restaurant Owners</span>
+              {t("pages.contact.testT1")} <span className="text-gradient">{t("pages.contact.testT2")}</span>
             </h2>
             <p className="mt-4 text-muted-foreground text-lg">
-              See what our customers have to say about Zen Menu.
+              {t("pages.contact.testSub")}
             </p>
           </motion.div>
 
           <div className="grid md:grid-cols-3 gap-6">
-            {testimonials.map((t, i) => (
+            {testimonials.map((item, i) => (
               <motion.div
-                key={t.name}
+                key={item.name}
                 initial="hidden"
                 whileInView="visible"
                 viewport={{ once: true }}
@@ -324,14 +324,14 @@ const ContactPage = () => {
                 className="rounded-xl border bg-card p-6 shadow-card"
               >
                 <div className="flex gap-1 mb-3">
-                  {Array.from({ length: t.rating }).map((_, j) => (
+                  {Array.from({ length: item.rating }).map((_, j) => (
                     <Star key={j} className="h-4 w-4 fill-primary text-primary" />
                   ))}
                 </div>
-                <p className="text-sm text-muted-foreground mb-4 italic">"{t.text}"</p>
+                <p className="text-sm text-muted-foreground mb-4 italic">"{item.text}"</p>
                 <div>
-                  <p className="font-semibold text-sm">{t.name}</p>
-                  <p className="text-xs text-muted-foreground">{t.restaurant}</p>
+                  <p className="font-semibold text-sm">{item.name}</p>
+                  <p className="text-xs text-muted-foreground">{item.restaurant}</p>
                 </div>
               </motion.div>
             ))}
