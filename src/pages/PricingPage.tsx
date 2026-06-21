@@ -290,7 +290,7 @@ const PricingPage = () => {
                         {plan.table_limit && (
                           <li className="flex items-start gap-2.5 text-sm">
                             <Check className="h-4 w-4 text-primary mt-0.5 shrink-0" />
-                            <span className="text-muted-foreground">Up to {plan.table_limit} tables</span>
+                            <span className="text-muted-foreground">{t("pages.pricing.upTo")} {plan.table_limit} {t("pages.pricing.tables")}</span>
                           </li>
                         )}
                         {plan.features.map((f) => (
