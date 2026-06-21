@@ -595,7 +595,7 @@ const MenuViewPage = () => {
                           className="border-primary text-primary hover:bg-primary hover:text-primary-foreground font-semibold px-5"
                           onClick={() => addToCart(item)}
                         >
-                          ADD
+                          {t("pages.menuView.add")}
                         </Button>
                       ) : (
                         <div className="flex items-center gap-2 bg-primary rounded-lg px-1">
