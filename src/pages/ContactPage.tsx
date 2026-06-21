@@ -389,9 +389,9 @@ const ContactPage = () => {
             className="text-center mb-8"
           >
             <h2 className="text-3xl font-bold font-heading">
-              Find <span className="text-gradient">Us</span>
+              {t("pages.contact.mapT1")} <span className="text-gradient">{t("pages.contact.mapT2")}</span>
             </h2>
-            <p className="mt-2 text-muted-foreground">Gokulam, Mysore, Karnataka, India</p>
+            <p className="mt-2 text-muted-foreground">{t("pages.contact.mapSub")}</p>
           </motion.div>
           <div className="rounded-xl overflow-hidden shadow-card border">
             <iframe
