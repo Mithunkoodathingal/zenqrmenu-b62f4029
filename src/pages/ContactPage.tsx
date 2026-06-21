@@ -251,13 +251,13 @@ const ContactPage = () => {
             >
               <div className="rounded-xl border bg-card p-8 shadow-card">
                 <h3 className="text-2xl font-bold font-heading mb-3">
-                  Book a <span className="text-gradient">Free Demo</span>
+                  {t("pages.contact.demoT1")} <span className="text-gradient">{t("pages.contact.demoT2")}</span>
                 </h3>
                 <p className="text-muted-foreground mb-6">
-                  See Zen Menu in action! We'll walk you through the platform and show you how easy it is to digitize your restaurant menu.
+                  {t("pages.contact.demoSub")}
                 </p>
                 <ul className="space-y-3 mb-6">
-                  {["Personalized walkthrough", "Setup assistance included", "No commitment required", "Takes just 15 minutes"].map((item) => (
+                  {[t("pages.contact.demoFeat1"), t("pages.contact.demoFeat2"), t("pages.contact.demoFeat3"), t("pages.contact.demoFeat4")].map((item) => (
                     <li key={item} className="flex items-center gap-3 text-sm">
                       <CheckCircle2 className="h-5 w-5 text-primary flex-shrink-0" />
                       <span>{item}</span>
@@ -266,19 +266,19 @@ const ContactPage = () => {
                 </ul>
                 <a href={`${WHATSAPP_LINK}?text=${encodeURIComponent("Hi! I'd like to book a free demo of Zen Menu for my restaurant.")}`} target="_blank" rel="noopener noreferrer">
                   <Button variant="hero" className="w-full" size="lg">
-                    <MessageCircle className="mr-2 h-5 w-5" /> Book Free Demo on WhatsApp
+                    <MessageCircle className="mr-2 h-5 w-5" /> {t("pages.contact.demoBtn")}
                   </Button>
                 </a>
               </div>
 
               <div className="rounded-xl border bg-card p-8 shadow-card">
-                <h3 className="text-lg font-bold mb-4">Why Restaurants Choose Us</h3>
+                <h3 className="text-lg font-bold mb-4">{t("pages.contact.whyTitle")}</h3>
                 <div className="grid grid-cols-2 gap-4">
                   {[
-                    { icon: Users, label: "100+ Restaurants", sub: "Trust Zen Menu" },
-                    { icon: Clock, label: "< 10 Minutes", sub: "To go live" },
-                    { icon: Star, label: "4.9/5 Rating", sub: "Customer satisfaction" },
-                    { icon: CheckCircle2, label: "99.9% Uptime", sub: "Always available" },
+                    { icon: Users, label: t("pages.contact.stat1L"), sub: t("pages.contact.stat1S") },
+                    { icon: Clock, label: t("pages.contact.stat2L"), sub: t("pages.contact.stat2S") },
+                    { icon: Star, label: t("pages.contact.stat3L"), sub: t("pages.contact.stat3S") },
+                    { icon: CheckCircle2, label: t("pages.contact.stat4L"), sub: t("pages.contact.stat4S") },
                   ].map((stat) => (
                     <div key={stat.label} className="text-center p-3">
                       <stat.icon className="h-6 w-6 text-primary mx-auto mb-2" />
