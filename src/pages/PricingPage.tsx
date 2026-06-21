@@ -216,10 +216,10 @@ const PricingPage = () => {
             className="text-center max-w-2xl mx-auto mb-16"
           >
             <h1 className="text-3xl md:text-5xl font-extrabold font-heading">
-              Simple, <span className="text-gradient">Transparent Pricing</span>
+              {t("pages.pricing.title1")} <span className="text-gradient">{t("pages.pricing.title2")}</span>
             </h1>
             <p className="mt-4 text-muted-foreground text-lg">
-              Start free and upgrade as your business grows. No hidden fees, cancel anytime.
+              {t("pages.pricing.sub")}
             </p>
           </motion.div>
 
