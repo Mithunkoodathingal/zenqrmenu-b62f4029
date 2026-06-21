@@ -1,6 +1,7 @@
 import { useState } from "react";
 import SEO from "@/components/SEO";
 import { Link, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,6 +12,7 @@ import { apiRegister } from "@/lib/api";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
 
 const RegisterPage = () => {
+  const { t } = useTranslation();
   const [form, setForm] = useState({ username: "", email: "", password1: "", password2: "" });
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string[]>>({});
@@ -59,44 +61,44 @@ const RegisterPage = () => {
           </Link>
         </div>
         <div className="bg-card rounded-xl shadow-elevated p-8 border">
-          <h1 className="text-2xl font-bold font-heading text-center text-primary mb-6">Create Account</h1>
+          <h1 className="text-2xl font-bold font-heading text-center text-primary mb-6">{t("auth.createAccount")}</h1>
 
           <GoogleSignInButton />
 
           <div className="relative my-4">
             <div className="absolute inset-0 flex items-center"><span className="w-full border-t" /></div>
-            <div className="relative flex justify-center text-xs uppercase"><span className="bg-card px-2 text-muted-foreground">or</span></div>
+            <div className="relative flex justify-center text-xs uppercase"><span className="bg-card px-2 text-muted-foreground">{t("auth.or")}</span></div>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <Label htmlFor="username">Username</Label>
+              <Label htmlFor="username">{t("auth.username")}</Label>
               <Input id="username" value={form.username} onChange={(e) => update("username", e.target.value)} placeholder="johndoe" className="mt-1" required />
               {errors.username?.map((e) => <p key={e} className="text-destructive text-xs mt-1">{e}</p>)}
             </div>
             <div>
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">{t("auth.email")}</Label>
               <Input id="email" type="email" value={form.email} onChange={(e) => update("email", e.target.value)} placeholder="you@restaurant.com" className="mt-1" required />
               {errors.email?.map((e) => <p key={e} className="text-destructive text-xs mt-1">{e}</p>)}
             </div>
             <div>
-              <Label htmlFor="password1">Password</Label>
+              <Label htmlFor="password1">{t("auth.password")}</Label>
               <Input id="password1" type="password" value={form.password1} onChange={(e) => update("password1", e.target.value)} placeholder="••••••••" className="mt-1" required />
               {errors.password1?.map((e) => <p key={e} className="text-destructive text-xs mt-1">{e}</p>)}
             </div>
             <div>
-              <Label htmlFor="password2">Confirm Password</Label>
+              <Label htmlFor="password2">{t("auth.confirmPassword")}</Label>
               <Input id="password2" type="password" value={form.password2} onChange={(e) => update("password2", e.target.value)} placeholder="••••••••" className="mt-1" required />
               {errors.password2?.map((e) => <p key={e} className="text-destructive text-xs mt-1">{e}</p>)}
             </div>
             <Button variant="hero" className="w-full" type="submit" disabled={loading}>
-              {loading ? <><Loader2 className="h-4 w-4 animate-spin mr-2" /> Creating...</> : "Create Account"}
+              {loading ? <><Loader2 className="h-4 w-4 animate-spin mr-2" /> {t("auth.creating")}</> : t("auth.createAccount")}
             </Button>
           </form>
 
           <p className="mt-6 text-center text-sm text-muted-foreground">
-            Already have an account?{" "}
-            <Link to="/login" className="text-primary font-semibold hover:underline">Log In</Link>
+            {t("auth.haveAccount")}{" "}
+            <Link to="/login" className="text-primary font-semibold hover:underline">{t("auth.loginLink")}</Link>
           </p>
         </div>
       </div>

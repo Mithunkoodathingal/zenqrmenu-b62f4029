@@ -1,8 +1,10 @@
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { QrCode, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const EmailVerifiedPage = () => {
+  const { t } = useTranslation();
   return (
     <div className="min-h-screen gradient-hero flex items-center justify-center p-4">
       <div className="w-full max-w-md">
@@ -20,13 +22,13 @@ const EmailVerifiedPage = () => {
             <CheckCircle2 className="h-8 w-8 text-primary" />
           </div>
 
-          <h1 className="text-2xl font-bold font-heading text-primary mb-2">Email Verified!</h1>
+          <h1 className="text-2xl font-bold font-heading text-primary mb-2">{t("auth.emailVerified")}</h1>
           <p className="text-muted-foreground mb-6">
-            Your email has been successfully verified. You can now log in to your account.
+            {t("auth.emailVerifiedSub")}
           </p>
 
           <Button variant="hero" className="w-full" asChild>
-            <Link to="/login">Continue to Login</Link>
+            <Link to="/login">{t("auth.continueLogin")}</Link>
           </Button>
         </div>
       </div>
