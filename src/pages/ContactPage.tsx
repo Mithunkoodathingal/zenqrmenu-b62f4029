@@ -351,7 +351,7 @@ const ContactPage = () => {
             className="text-center mb-12"
           >
             <h2 className="text-3xl md:text-4xl font-bold font-heading">
-              Frequently Asked <span className="text-gradient">Questions</span>
+              {t("pages.contact.faqT1")} <span className="text-gradient">{t("pages.contact.faqT2")}</span>
             </h2>
           </motion.div>
 
