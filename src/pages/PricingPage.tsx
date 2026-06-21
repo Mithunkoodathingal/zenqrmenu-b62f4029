@@ -344,7 +344,7 @@ const PricingPage = () => {
             className="mt-20 text-center max-w-2xl mx-auto"
           >
             <p className="text-sm text-muted-foreground">
-              🔒 Payments secured by Razorpay • Cancel anytime • No hidden charges
+              {t("pages.pricing.secured")}
             </p>
           </motion.div>
         </div>
