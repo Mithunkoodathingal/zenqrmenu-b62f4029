@@ -96,6 +96,7 @@ const fadeUp = {
 };
 
 const PricingPage = () => {
+  const { t } = useTranslation();
   const [plans, setPlans] = useState<Plan[]>(fallbackPlans);
   const [loading, setLoading] = useState(true);
   const [payingPlanId, setPayingPlanId] = useState<string | number | null>(null);
