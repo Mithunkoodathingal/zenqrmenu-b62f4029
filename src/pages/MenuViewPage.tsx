@@ -78,6 +78,7 @@ type CartItem = {
 };
 
 const MenuViewPage = () => {
+  const { t } = useTranslation();
   const { tableId: routeTableId } = useParams();
   const [searchParams] = useSearchParams();
   const tableId = routeTableId || searchParams.get("table") || "";
