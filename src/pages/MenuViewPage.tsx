@@ -664,7 +664,7 @@ const MenuViewPage = () => {
                         <div key={item.id} className="flex items-center justify-between py-2 border-b last:border-0">
                           <div>
                             <p className="font-medium text-sm">{item.name}</p>
-                            <p className="text-xs text-muted-foreground">₹{item.price} each</p>
+                            <p className="text-xs text-muted-foreground">₹{item.price} {t("pages.menuView.each")}</p>
                           </div>
                           <div className="flex items-center gap-3">
                             <div className="flex items-center gap-1.5 bg-muted rounded-lg px-1">
