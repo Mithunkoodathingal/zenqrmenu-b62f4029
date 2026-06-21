@@ -408,7 +408,7 @@ const MenuViewPage = () => {
                   : "bg-muted text-muted-foreground hover:bg-muted/80"
               }`}
             >
-              All
+              {t("pages.menuView.all")}
             </button>
             {categories.map((cat) => (
               <button
