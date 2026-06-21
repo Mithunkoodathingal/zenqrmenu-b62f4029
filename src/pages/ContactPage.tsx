@@ -190,51 +190,51 @@ const ContactPage = () => {
               custom={0}
             >
               <h2 className="text-3xl font-bold font-heading mb-2">
-                Send Us a <span className="text-gradient">Message</span>
+                {t("pages.contact.sendT1")} <span className="text-gradient">{t("pages.contact.sendT2")}</span>
               </h2>
               <p className="text-muted-foreground mb-8">
-                Fill in the form and we'll get back to you within 24 hours.
+                {t("pages.contact.sendSub")}
               </p>
 
               {sent ? (
                 <div className="rounded-xl border bg-card p-8 text-center">
                   <CheckCircle2 className="h-16 w-16 text-primary mx-auto mb-4" />
-                  <h3 className="text-xl font-bold mb-2">Message Sent!</h3>
+                  <h3 className="text-xl font-bold mb-2">{t("pages.contact.sent")}</h3>
                   <p className="text-muted-foreground mb-4">
-                    Thank you for reaching out. We'll get back to you shortly.
+                    {t("pages.contact.sentBody")}
                   </p>
                   <Button variant="hero-outline" onClick={() => setSent(false)}>
-                    Send Another Message
+                    {t("pages.contact.sendAnother")}
                   </Button>
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-5 rounded-xl border bg-card p-6 md:p-8 shadow-card">
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="name">Name *</Label>
-                      <Input id="name" name="name" placeholder="Your name" value={form.name} onChange={handleChange} required maxLength={100} />
+                      <Label htmlFor="name">{t("pages.contact.fName")}</Label>
+                      <Input id="name" name="name" placeholder={t("pages.contact.fNamePh")} value={form.name} onChange={handleChange} required maxLength={100} />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="email">Email *</Label>
-                      <Input id="email" name="email" type="email" placeholder="you@example.com" value={form.email} onChange={handleChange} required maxLength={255} />
+                      <Label htmlFor="email">{t("pages.contact.fEmail")}</Label>
+                      <Input id="email" name="email" type="email" placeholder={t("pages.contact.fEmailPh")} value={form.email} onChange={handleChange} required maxLength={255} />
                     </div>
                   </div>
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="phone">Phone (optional)</Label>
-                      <Input id="phone" name="phone" type="tel" placeholder="+91-XXXXXXXXXX" value={form.phone} onChange={handleChange} maxLength={20} />
+                      <Label htmlFor="phone">{t("pages.contact.fPhone")}</Label>
+                      <Input id="phone" name="phone" type="tel" placeholder={t("pages.contact.fPhonePh")} value={form.phone} onChange={handleChange} maxLength={20} />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="restaurant">Restaurant Name</Label>
-                      <Input id="restaurant" name="restaurant" placeholder="Your restaurant" value={form.restaurant} onChange={handleChange} maxLength={100} />
+                      <Label htmlFor="restaurant">{t("pages.contact.fRest")}</Label>
+                      <Input id="restaurant" name="restaurant" placeholder={t("pages.contact.fRestPh")} value={form.restaurant} onChange={handleChange} maxLength={100} />
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="message">Message / Requirement *</Label>
-                    <Textarea id="message" name="message" placeholder="Tell us what you're looking for..." value={form.message} onChange={handleChange} required maxLength={1000} rows={4} />
+                    <Label htmlFor="message">{t("pages.contact.fMsg")}</Label>
+                    <Textarea id="message" name="message" placeholder={t("pages.contact.fMsgPh")} value={form.message} onChange={handleChange} required maxLength={1000} rows={4} />
                   </div>
                   <Button type="submit" variant="hero" className="w-full" disabled={sending}>
-                    {sending ? "Sending..." : <><Send className="mr-2 h-4 w-4" /> Send Message</>}
+                    {sending ? t("pages.contact.sending") : <><Send className="mr-2 h-4 w-4" /> {t("pages.contact.sendBtn")}</>}
                   </Button>
                 </form>
               )}
