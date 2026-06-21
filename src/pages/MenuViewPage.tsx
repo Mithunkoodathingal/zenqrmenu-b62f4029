@@ -295,8 +295,8 @@ const MenuViewPage = () => {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
         <Card className="p-8 text-center max-w-sm">
-          <h2 className="text-lg font-bold mb-2">Invalid Menu Link</h2>
-          <p className="text-sm text-muted-foreground">This QR code or link is missing the restaurant identifier. Please scan a valid QR code.</p>
+          <h2 className="text-lg font-bold mb-2">{t("pages.menuView.invalidLink")}</h2>
+          <p className="text-sm text-muted-foreground">{t("pages.menuView.invalidLinkBody")}</p>
         </Card>
       </div>
     );
@@ -314,11 +314,11 @@ const MenuViewPage = () => {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
         <Card className="p-8 text-center max-w-sm">
-          <h2 className="text-lg font-bold mb-2">Menu Not Found</h2>
+          <h2 className="text-lg font-bold mb-2">{t("pages.menuView.menuNotFound")}</h2>
           <p className="text-sm text-muted-foreground">
-            {error instanceof Error ? error.message : "Could not load the menu. The restaurant may not exist or the link is invalid."}
+            {error instanceof Error ? error.message : t("pages.menuView.menuLoadFail")}
           </p>
-          <p className="text-xs text-muted-foreground mt-3">Table ID: {tableId}</p>
+          <p className="text-xs text-muted-foreground mt-3">{t("pages.menuView.tableId")}: {tableId}</p>
         </Card>
       </div>
     );
