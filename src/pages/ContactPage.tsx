@@ -26,36 +26,12 @@ import { toast } from "sonner";
 const WHATSAPP_NUMBER = "918921367476";
 const WHATSAPP_LINK = `https://wa.me/${WHATSAPP_NUMBER}`;
 
-const contactMethods = [
-  {
-    icon: Mail,
-    title: "Email Us",
-    detail: "hello@zenqrmenu.com",
-    description: "For support & sales enquiries",
-    href: "mailto:hello@zenqrmenu.com",
-  },
-  {
-    icon: Phone,
-    title: "WhatsApp Only",
-    detail: "+91-8921367476",
-    description: "Quick replies, Mon–Sat 10am–7pm",
-    href: WHATSAPP_LINK,
-  },
-  {
-    icon: MessageCircle,
-    title: "Live Chat",
-    detail: "Chat on WhatsApp",
-    description: "Instant support via WhatsApp",
-    href: `${WHATSAPP_LINK}?text=${encodeURIComponent("Hi, I'd like to know more about Zen Menu!")}`,
-  },
-  {
-    icon: MapPin,
-    title: "Office Address",
-    detail: "Gokulam, Mysore",
-    description: "Karnataka, India",
-    href: "https://maps.google.com/?q=Gokulam,Mysore,Karnataka,India",
-  },
-];
+const contactMethodConfig = [
+  { icon: Mail, key: "email", detail: "hello@zenqrmenu.com", href: "mailto:hello@zenqrmenu.com" },
+  { icon: Phone, key: "wa", detail: "+91-8921367476", href: WHATSAPP_LINK },
+  { icon: MessageCircle, key: "chat", href: `${WHATSAPP_LINK}?text=${encodeURIComponent("Hi, I'd like to know more about Zen Menu!")}` },
+  { icon: MapPin, key: "map", href: "https://maps.google.com/?q=Gokulam,Mysore,Karnataka,India" },
+] as const;
 
 const testimonials = [
   {
