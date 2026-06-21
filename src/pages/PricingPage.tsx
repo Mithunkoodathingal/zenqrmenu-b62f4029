@@ -310,22 +310,22 @@ const PricingPage = () => {
                         {isPaying ? (
                           <>
                             <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                            Processing...
+                            {t("pages.pricing.processing")}
                           </>
                         ) : isCurrentPlan ? (
-                          "✓ Active Plan"
+                          t("pages.pricing.activePlan")
                         ) : isLower ? (
-                          "Current Plan is Higher"
+                          t("pages.pricing.currentHigher")
                         ) : plan.name === "Free" && !activePlan && !isLoggedIn ? (
-                          "Start Free"
+                          t("pages.pricing.startFree")
                         ) : plan.name === "Enterprise" && plan.price === 0 ? (
-                          "Contact Us"
+                          t("pages.pricing.contactUs")
                         ) : activePlan ? (
-                          "Upgrade"
+                          t("pages.pricing.upgrade")
                         ) : isLoggedIn ? (
-                          "Subscribe"
+                          t("pages.pricing.subscribe")
                         ) : (
-                          "Subscribe Now"
+                          t("pages.pricing.subscribeNow")
                         )}
                       </Button>
                     </Card>
