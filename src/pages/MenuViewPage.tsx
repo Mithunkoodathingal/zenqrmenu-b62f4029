@@ -706,7 +706,7 @@ const MenuViewPage = () => {
                     </div>
 
                     <div className="flex items-center justify-between py-3 border-t font-bold">
-                      <span>Total</span>
+                      <span>{t("pages.menuView.total")}</span>
                       <span>₹{totalPrice}</span>
                     </div>
                     <Button
@@ -716,9 +716,9 @@ const MenuViewPage = () => {
                       disabled={isPlacing}
                     >
                       {isPlacing ? (
-                        <><Loader2 className="h-5 w-5 mr-2 animate-spin" /> Placing Order...</>
+                        <><Loader2 className="h-5 w-5 mr-2 animate-spin" /> {t("pages.menuView.placing")}</>
                       ) : (
-                        <><Send className="h-5 w-5 mr-2" /> Place Order</>
+                        <><Send className="h-5 w-5 mr-2" /> {t("pages.menuView.placeOrder")}</>
                       )}
                     </Button>
                   </>
