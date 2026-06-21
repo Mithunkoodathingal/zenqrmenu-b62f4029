@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { QrCode, MailCheck, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { apiResendVerification } from "@/lib/api";
 
 const VerifyEmailPage = () => {
+  const { t } = useTranslation();
   const location = useLocation();
   const email = (location.state as { email?: string })?.email || "";
   const [resending, setResending] = useState(false);
@@ -48,21 +50,21 @@ const VerifyEmailPage = () => {
             <MailCheck className="h-8 w-8 text-primary" />
           </div>
 
-          <h1 className="text-2xl font-bold font-heading text-primary mb-2">Check Your Email</h1>
+          <h1 className="text-2xl font-bold font-heading text-primary mb-2">{t("auth.checkEmail")}</h1>
 
           <p className="text-muted-foreground mb-2">
-            We've sent a verification link to
+            {t("auth.sentTo")}
           </p>
           {email && (
             <p className="font-semibold text-foreground mb-4">{email}</p>
           )}
           <p className="text-muted-foreground text-sm mb-6">
-            Please click the link in the email to verify your account. Once verified, you can log in.
+            {t("auth.checkEmailSub")}
           </p>
 
           <div className="space-y-3">
             <Button variant="hero" className="w-full" asChild>
-              <Link to="/login">Go to Login</Link>
+              <Link to="/login">{t("auth.goToLogin")}</Link>
             </Button>
             <Button
               variant="outline"
@@ -70,10 +72,10 @@ const VerifyEmailPage = () => {
               onClick={handleResend}
               disabled={resending || !email}
             >
-              {resending ? <><Loader2 className="h-4 w-4 animate-spin mr-2" /> Resending...</> : "Resend Verification Email"}
+              {resending ? <><Loader2 className="h-4 w-4 animate-spin mr-2" /> {t("auth.resending")}</> : t("auth.resend")}
             </Button>
             <p className="text-xs text-muted-foreground">
-              Didn't receive the email? Check your spam folder or click resend above.
+              {t("auth.resentSpam")}
             </p>
           </div>
         </div>

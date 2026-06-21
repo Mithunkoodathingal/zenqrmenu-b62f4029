@@ -1,5 +1,6 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Menu, X } from "lucide-react";
 import zenLogo from "@/assets/zen-logo.png";
 import { Button } from "@/components/ui/button";
@@ -7,20 +8,22 @@ import { cn } from "@/lib/utils";
 import { getToken, clearToken, clearStoredUser } from "@/lib/auth";
 import { apiLogout } from "@/lib/api";
 import { clearStoredSubscriptionStatus } from "@/hooks/useSubscription";
-
-const navItems = [
-  { label: "Home", path: "/" },
-  { label: "Features", path: "/features" },
-  { label: "Pricing", path: "/pricing" },
-  { label: "About", path: "/about" },
-  { label: "Contact", path: "/contact" },
-];
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 const Navbar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const isLoggedIn = !!getToken();
+
+  const navItems = [
+    { label: t("nav.home"), path: "/" },
+    { label: t("nav.features"), path: "/features" },
+    { label: t("nav.pricing"), path: "/pricing" },
+    { label: t("nav.about"), path: "/about" },
+    { label: t("nav.contact"), path: "/contact" },
+  ];
 
   const scrollToSection = (hash: string) => {
     setMobileOpen(false);
@@ -40,8 +43,8 @@ const Navbar = () => {
 
   return (
     <nav className="sticky top-0 z-50 border-b bg-background/80 backdrop-blur-lg">
-      <div className="container flex h-16 items-center justify-between">
-        <Link to="/" className="flex items-center gap-2">
+      <div className="container flex h-16 items-center justify-between gap-2">
+        <Link to="/" className="flex items-center gap-2 shrink-0">
           <div className="flex h-9 w-9 items-center justify-center rounded-lg gradient-primary p-1.5">
             <img src={zenLogo} alt="Zen Menu" className="h-full w-full object-contain" />
           </div>
@@ -51,54 +54,51 @@ const Navbar = () => {
         {/* Desktop nav */}
         <div className="hidden md:flex items-center gap-8">
           {navItems.map((item) => (
-            <button
-              key={item.label}
-              onClick={() => {
-                if (item.path.includes("#")) {
-                  scrollToSection(item.path.replace("/", ""));
-                }
-              }}
+            <Link
+              key={item.path}
+              to={item.path}
               className={cn(
                 "text-sm font-medium text-muted-foreground hover:text-primary transition-colors",
                 location.pathname === item.path && "text-primary"
               )}
             >
-              {item.path.includes("#") ? (
-                item.label
-              ) : (
-                <Link to={item.path}>{item.label}</Link>
-              )}
-            </button>
+              {item.label}
+            </Link>
           ))}
         </div>
 
-        <div className="hidden md:flex items-center gap-3">
+        <div className="hidden md:flex items-center gap-2">
+          <LanguageSwitcher />
           {isLoggedIn ? (
             <>
               <Link to="/dashboard">
-                <Button variant="ghost" size="sm">Dashboard</Button>
+                <Button variant="ghost" size="sm">{t("nav.dashboard")}</Button>
               </Link>
-              <Button variant="hero" size="sm" onClick={handleLogout}>Log Out</Button>
+              <Button variant="hero" size="sm" onClick={handleLogout}>{t("nav.logout")}</Button>
             </>
           ) : (
             <>
               <Link to="/login">
-                <Button variant="ghost" size="sm">Log In</Button>
+                <Button variant="ghost" size="sm">{t("nav.login")}</Button>
               </Link>
               <Link to="/register">
-                <Button variant="hero" size="sm">Get Started Free</Button>
+                <Button variant="hero" size="sm">{t("nav.getStarted")}</Button>
               </Link>
             </>
           )}
         </div>
 
         {/* Mobile toggle */}
-        <button
-          className="md:hidden p-2 text-foreground"
-          onClick={() => setMobileOpen(!mobileOpen)}
-        >
-          {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-        </button>
+        <div className="md:hidden flex items-center gap-1">
+          <LanguageSwitcher variant="icon" />
+          <button
+            className="p-2 text-foreground"
+            onClick={() => setMobileOpen(!mobileOpen)}
+            aria-label="Menu"
+          >
+            {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          </button>
+        </div>
       </div>
 
       {/* Mobile menu */}
@@ -106,37 +106,30 @@ const Navbar = () => {
         <div className="md:hidden border-t bg-background animate-fade-in">
           <div className="container py-4 flex flex-col gap-3">
             {navItems.map((item) => (
-              <button
-                key={item.label}
-                onClick={() => {
-                  if (item.path.includes("#")) {
-                    scrollToSection(item.path.replace("/", ""));
-                  }
-                }}
-                className="text-sm font-medium text-muted-foreground hover:text-primary py-2 text-left"
+              <Link
+                key={item.path}
+                to={item.path}
+                onClick={() => setMobileOpen(false)}
+                className="text-sm font-medium text-muted-foreground hover:text-primary py-2"
               >
-                {item.path.includes("#") ? (
-                  item.label
-                ) : (
-                  <Link to={item.path} onClick={() => setMobileOpen(false)}>{item.label}</Link>
-                )}
-              </button>
+                {item.label}
+              </Link>
             ))}
             <div className="flex gap-3 pt-2">
               {isLoggedIn ? (
                 <>
                   <Link to="/dashboard" className="flex-1" onClick={() => setMobileOpen(false)}>
-                    <Button variant="outline" className="w-full">Dashboard</Button>
+                    <Button variant="outline" className="w-full">{t("nav.dashboard")}</Button>
                   </Link>
-                  <Button variant="hero" className="flex-1" onClick={handleLogout}>Log Out</Button>
+                  <Button variant="hero" className="flex-1" onClick={handleLogout}>{t("nav.logout")}</Button>
                 </>
               ) : (
                 <>
-                  <Link to="/login" className="flex-1">
-                    <Button variant="outline" className="w-full">Log In</Button>
+                  <Link to="/login" className="flex-1" onClick={() => setMobileOpen(false)}>
+                    <Button variant="outline" className="w-full">{t("nav.login")}</Button>
                   </Link>
-                  <Link to="/register" className="flex-1">
-                    <Button variant="hero" className="w-full">Get Started</Button>
+                  <Link to="/register" className="flex-1" onClick={() => setMobileOpen(false)}>
+                    <Button variant="hero" className="w-full">{t("nav.getStarted")}</Button>
                   </Link>
                 </>
               )}

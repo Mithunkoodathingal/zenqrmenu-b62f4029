@@ -1,6 +1,7 @@
 import { useState } from "react";
 import SEO from "@/components/SEO";
 import { Link, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -19,6 +20,7 @@ const LoginPage = () => {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { t } = useTranslation();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,7 +35,7 @@ const LoginPage = () => {
       }
 
       if (res.error) {
-        toast({ title: "Login Failed", description: res.error, variant: "destructive" });
+        toast({ title: t("auth.loginFailed"), description: res.error, variant: "destructive" });
         return;
       }
 
@@ -54,10 +56,10 @@ const LoginPage = () => {
       // Clear cached data from any previous session so the new user's
       // restaurant/subscription/menu data is fetched fresh.
       queryClient.clear();
-      toast({ title: "Welcome back!", description: `Logged in as ${user.email || user.username}` });
+      toast({ title: t("auth.welcomeBack"), description: `${user.email || user.username}` });
       navigate("/dashboard");
     } catch {
-      toast({ title: "Error", description: "Could not connect to server.", variant: "destructive" });
+      toast({ title: t("common.error"), description: t("common.serverError"), variant: "destructive" });
     } finally {
       setLoading(false);
     }
@@ -77,18 +79,18 @@ const LoginPage = () => {
         </div>
 
         <div className="bg-card rounded-xl shadow-elevated p-8 border">
-          <h1 className="text-2xl font-bold font-heading text-center text-primary mb-6">Log In</h1>
+          <h1 className="text-2xl font-bold font-heading text-center text-primary mb-6">{t("auth.login")}</h1>
 
           <GoogleSignInButton />
 
           <div className="relative my-4">
             <div className="absolute inset-0 flex items-center"><span className="w-full border-t" /></div>
-            <div className="relative flex justify-center text-xs uppercase"><span className="bg-card px-2 text-muted-foreground">or</span></div>
+            <div className="relative flex justify-center text-xs uppercase"><span className="bg-card px-2 text-muted-foreground">{t("auth.or")}</span></div>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <Label htmlFor="username">Username or Email</Label>
+              <Label htmlFor="username">{t("auth.usernameOrEmail")}</Label>
               <Input
                 id="username"
                 type="text"
@@ -100,7 +102,7 @@ const LoginPage = () => {
               />
             </div>
             <div>
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">{t("auth.password")}</Label>
               <Input
                 id="password"
                 type="password"
@@ -112,17 +114,17 @@ const LoginPage = () => {
               />
             </div>
             <Button variant="hero" className="w-full" type="submit" disabled={loading}>
-              {loading ? <><Loader2 className="h-4 w-4 animate-spin mr-2" /> Logging in...</> : "Log In"}
+              {loading ? <><Loader2 className="h-4 w-4 animate-spin mr-2" /> {t("auth.loggingIn")}</> : t("auth.login")}
             </Button>
           </form>
 
           <div className="mt-4 text-center">
-            <Link to="/forgot-password" className="text-sm text-primary hover:underline">Forgot password?</Link>
+            <Link to="/forgot-password" className="text-sm text-primary hover:underline">{t("auth.forgot")}</Link>
           </div>
 
           <p className="mt-6 text-center text-sm text-muted-foreground">
-            Don't have an account?{" "}
-            <Link to="/register" className="text-primary font-semibold hover:underline">Sign Up</Link>
+            {t("auth.noAccount")}{" "}
+            <Link to="/register" className="text-primary font-semibold hover:underline">{t("auth.signupLink")}</Link>
           </p>
         </div>
       </div>
