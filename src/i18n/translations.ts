@@ -38,6 +38,47 @@ type Dict = {
   auth: { login: string; loggingIn: string; signup: string; createAccount: string; creating: string; usernameOrEmail: string; username: string; email: string; password: string; confirmPassword: string; or: string; forgot: string; noAccount: string; haveAccount: string; signupLink: string; loginLink: string; welcomeBack: string; loginFailed: string; checkEmail: string; checkEmailSub: string; sentTo: string; goToLogin: string; resend: string; resending: string; resentSpam: string; emailVerified: string; emailVerifiedSub: string; continueLogin: string };
   menu: { loading: string; empty: string; addToCart: string; viewCart: string };
   common: { error: string; serverError: string };
+  // Page-level strings. Optional so existing language dicts remain valid;
+  // missing keys cleanly fall back to English via i18next fallbackLng.
+  pages?: PagesDict;
+};
+
+type FeatureItem = { t: string; d: string };
+type PagesDict = {
+  about: { title1: string; title2: string; hero: string; storyTitle: string; storyBody: string; believeTitle: string; believeBody: string; cta: string };
+  features: { title1: string; title2: string; sub: string; items: Record<"qr"|"menuMgmt"|"mobile"|"analytics"|"brand"|"secure"|"instant"|"kitchen"|"tracking"|"multi"|"payments"|"support", FeatureItem> };
+  pricing: { title1: string; title2: string; sub: string; secured: string; processing: string; activePlan: string; currentHigher: string; startFree: string; contactUs: string; upgrade: string; subscribe: string; subscribeNow: string; currentPlan: string; mostPopular: string; upTo: string; tables: string };
+  contact: {
+    heroT1: string; heroT2: string; heroSub: string; chatWa: string; sendMsgBtn: string;
+    methods: { emailT: string; emailD: string; waT: string; waD: string; chatT: string; chatD: string; chatDetail: string; mapT: string; mapD: string; mapDetail: string };
+    sendT1: string; sendT2: string; sendSub: string; sent: string; sentBody: string; sendAnother: string;
+    fName: string; fEmail: string; fPhone: string; fRest: string; fMsg: string;
+    fNamePh: string; fEmailPh: string; fPhonePh: string; fRestPh: string; fMsgPh: string;
+    sending: string; sendBtn: string;
+    demoT1: string; demoT2: string; demoSub: string; demoFeat1: string; demoFeat2: string; demoFeat3: string; demoFeat4: string; demoBtn: string;
+    whyTitle: string; stat1L: string; stat1S: string; stat2L: string; stat2S: string; stat3L: string; stat3S: string; stat4L: string; stat4S: string;
+    testT1: string; testT2: string; testSub: string;
+    faqT1: string; faqT2: string;
+    mapT1: string; mapT2: string; mapSub: string;
+    requiredFields: string; openingWa: string; failed: string;
+  };
+  privacy: { title: string; updated: string; s1T: string; s1B: string; s2T: string; s2B: string; s3T: string; s3B: string; s4T: string; s4B: string; s5T: string; s5B: string };
+  terms: { title: string; updated: string; s1T: string; s1B: string; s2T: string; s2B: string; s3T: string; s3B: string; s4T: string; s4B: string; s5T: string; s5B: string; s6T: string; s6B: string };
+  refund: { title: string; updated: string; intro: string; s1T: string; s1B: string; s2T: string; s2B: string; s3T: string; s3B: string; s4T: string; s4B: string; s5T: string; s5B: string };
+  cancellation: { title: string; updated: string; intro: string; s1T: string; s1B: string; s2T: string; s2B: string; s2L1: string; s2L2: string; s2L3: string; s3T: string; s3B: string; s4T: string; s4B: string };
+  menuView: {
+    invalidLink: string; invalidLinkBody: string; menuNotFound: string; menuLoadFail: string;
+    tableId: string; table: string; all: string; noItems: string; add: string; viewCart: string;
+    itemsOne: string; itemsOther: string;
+    yourOrder: string; orderPlaced: string; orderPlacedSub: string; each: string;
+    optionalDetails: string; name: string; phone: string; yourName: string; phoneNumber: string;
+    total: string; placing: string; placeOrder: string;
+    kitchenStatus: string; orderHash: string; wantMore: string; dismiss: string;
+    completedTitle: string; completedSub: string; cancelledTitle: string; cancelledSub: string;
+    stReceived: string; stReceivedD: string; stConfirmed: string; stConfirmedD: string;
+    stPreparing: string; stPreparingD: string; stReady: string; stReadyD: string;
+    stCompleted: string; stCompletedD: string;
+  };
 };
 
 const en: Dict = {
@@ -47,6 +88,137 @@ const en: Dict = {
   auth: { login: "Log In", loggingIn: "Logging in...", signup: "Sign Up", createAccount: "Create Account", creating: "Creating...", usernameOrEmail: "Username or Email", username: "Username", email: "Email", password: "Password", confirmPassword: "Confirm Password", or: "or", forgot: "Forgot password?", noAccount: "Don't have an account?", haveAccount: "Already have an account?", signupLink: "Sign Up", loginLink: "Log In", welcomeBack: "Welcome back!", loginFailed: "Login Failed", checkEmail: "Check Your Email", checkEmailSub: "Please click the link in the email to verify your account. Once verified, you can log in.", sentTo: "We've sent a verification link to", goToLogin: "Go to Login", resend: "Resend Verification Email", resending: "Resending...", resentSpam: "Didn't receive the email? Check your spam folder or click resend above.", emailVerified: "Email Verified!", emailVerifiedSub: "Your email has been successfully verified. You can now log in to your account.", continueLogin: "Continue to Login" },
   menu: { loading: "Loading menu...", empty: "No items available.", addToCart: "Add to cart", viewCart: "View cart" },
   common: { error: "Error", serverError: "Could not connect to server." },
+  pages: {
+    about: {
+      title1: "About", title2: "ZenQR Menu",
+      hero: "We're on a mission to modernize how restaurants present their menus — making dining contactless, fast, and beautiful for every guest.",
+      storyTitle: "Our Story",
+      storyBody: "ZenQR Menu was built to solve a simple problem: paper menus are expensive, slow to update, and unhygienic. We give restaurants a single dashboard to manage menus, generate QR codes per table, and update prices in real time.",
+      believeTitle: "What We Believe",
+      believeBody: "Great technology should be invisible. Diners scan, browse, and order — no apps, no logins, no friction. Restaurant owners get powerful tools without the complexity.",
+      cta: "Start Free Today",
+    },
+    features: {
+      title1: "Everything Your", title2: "Restaurant Needs",
+      sub: "A complete digital menu platform — from QR generation to analytics — in one easy dashboard.",
+      items: {
+        qr: { t: "Custom QR Codes", d: "Generate styled, branded QR codes per table or location." },
+        menuMgmt: { t: "Menu Management", d: "Add categories, items, prices, and photos in real time." },
+        mobile: { t: "Mobile-First Menus", d: "Beautiful, fast-loading menus optimized for any phone." },
+        analytics: { t: "Analytics", d: "Track scans, views, and the most popular items." },
+        brand: { t: "Brand Customization", d: "Match your restaurant's colors, logo, and identity." },
+        secure: { t: "Secure & Reliable", d: "Enterprise-grade hosting with daily backups." },
+        instant: { t: "Instant Updates", d: "Change a price, and customers see it on the next scan." },
+        kitchen: { t: "Real-Time Kitchen Workflow", d: "Give your kitchen a live, organized view of every order — from received to ready." },
+        tracking: { t: "Live Order Tracking", d: "Keep diners engaged with an app-like experience that shows their order status in real time." },
+        multi: { t: "Multi-Language Menus", d: "Serve global diners with menus that adapt to their preferred language instantly." },
+        payments: { t: "Seamless Payments", d: "Accept secure online payments through Razorpay — UPI, cards, and wallets supported." },
+        support: { t: "Free Onboarding & Support", d: "We set up your menu, QR codes, and branding for free — plus dedicated support whenever you need." },
+      },
+    },
+    pricing: {
+      title1: "Simple,", title2: "Transparent Pricing",
+      sub: "Start free and upgrade as your business grows. No hidden fees, cancel anytime.",
+      secured: "🔒 Payments secured by Razorpay • Cancel anytime • No hidden charges",
+      processing: "Processing...", activePlan: "✓ Active Plan", currentHigher: "Current Plan is Higher",
+      startFree: "Start Free", contactUs: "Contact Us", upgrade: "Upgrade", subscribe: "Subscribe", subscribeNow: "Subscribe Now",
+      currentPlan: "Current Plan", mostPopular: "Most Popular", upTo: "Up to", tables: "tables",
+    },
+    contact: {
+      heroT1: "Let's", heroT2: "Get in Touch",
+      heroSub: "Have questions? Want a demo? We'd love to hear from you. Reach out and we'll respond within hours.",
+      chatWa: "Chat on WhatsApp", sendMsgBtn: "Send a Message",
+      methods: {
+        emailT: "Email Us", emailD: "For support & sales enquiries",
+        waT: "WhatsApp Only", waD: "Quick replies, Mon–Sat 10am–7pm",
+        chatT: "Live Chat", chatD: "Instant support via WhatsApp", chatDetail: "Chat on WhatsApp",
+        mapT: "Office Address", mapD: "Karnataka, India", mapDetail: "Gokulam, Mysore",
+      },
+      sendT1: "Send Us a", sendT2: "Message",
+      sendSub: "Fill in the form and we'll get back to you within 24 hours.",
+      sent: "Message Sent!", sentBody: "Thank you for reaching out. We'll get back to you shortly.",
+      sendAnother: "Send Another Message",
+      fName: "Name *", fEmail: "Email *", fPhone: "Phone (optional)", fRest: "Restaurant Name", fMsg: "Message / Requirement *",
+      fNamePh: "Your name", fEmailPh: "you@example.com", fPhonePh: "+91-XXXXXXXXXX", fRestPh: "Your restaurant", fMsgPh: "Tell us what you're looking for...",
+      sending: "Sending...", sendBtn: "Send Message",
+      demoT1: "Book a", demoT2: "Free Demo",
+      demoSub: "See Zen Menu in action! We'll walk you through the platform and show you how easy it is to digitize your restaurant menu.",
+      demoFeat1: "Personalized walkthrough", demoFeat2: "Setup assistance included",
+      demoFeat3: "No commitment required", demoFeat4: "Takes just 15 minutes",
+      demoBtn: "Book Free Demo on WhatsApp",
+      whyTitle: "Why Restaurants Choose Us",
+      stat1L: "100+ Restaurants", stat1S: "Trust Zen Menu",
+      stat2L: "< 10 Minutes", stat2S: "To go live",
+      stat3L: "4.9/5 Rating", stat3S: "Customer satisfaction",
+      stat4L: "99.9% Uptime", stat4S: "Always available",
+      testT1: "Trusted by", testT2: "Restaurant Owners",
+      testSub: "See what our customers have to say about Zen Menu.",
+      faqT1: "Frequently Asked", faqT2: "Questions",
+      mapT1: "Find", mapT2: "Us", mapSub: "Gokulam, Mysore, Karnataka, India",
+      requiredFields: "Please fill in all required fields",
+      openingWa: "Opening WhatsApp to send your message!",
+      failed: "Something went wrong. Please try again.",
+    },
+    privacy: {
+      title: "Privacy Policy", updated: "Last updated: May 2026",
+      s1T: "1. Information We Collect", s1B: "We collect account details (name, email, restaurant info) and menu data you provide. We collect anonymous analytics on menu scans and views.",
+      s2T: "2. How We Use Your Data", s2B: "To deliver the service, send transactional emails, process payments via Razorpay, and improve our product.",
+      s3T: "3. Data Sharing", s3B: "We never sell your data. We share data only with processors required to run the service (hosting, payments, email).",
+      s4T: "4. Your Rights", s4B: "You may request data export or account deletion any time at hello@zenqrmenu.com.",
+      s5T: "5. Contact", s5B: "Questions? Email hello@zenqrmenu.com.",
+    },
+    terms: {
+      title: "Terms of Service", updated: "Last updated: May 2026",
+      s1T: "1. Acceptance", s1B: "By using ZenQR Menu, you agree to these terms.",
+      s2T: "2. Subscriptions", s2B: "Paid plans renew monthly via Razorpay. Cancel any time from your dashboard.",
+      s3T: "3. Acceptable Use", s3B: "Don't use the service for unlawful content or attempt to disrupt the platform.",
+      s4T: "4. Refunds", s4B: "Refund requests within 7 days of a charge are reviewed case-by-case.",
+      s5T: "5. Liability", s5B: "Service is provided \"as is\". We're not liable for indirect damages.",
+      s6T: "6. Contact", s6B: "For questions, email hello@zenqrmenu.com.",
+    },
+    refund: {
+      title: "Refund Policy", updated: "Last updated: May 2026",
+      intro: "At ZenQR Menu, we strive to provide reliable digital menu and restaurant management services. This Refund Policy outlines the circumstances under which refunds may be granted.",
+      s1T: "1. Subscription Payments", s1B: "All subscription fees paid for ZenQR Menu plans are generally non-refundable once the subscription has been activated.",
+      s2T: "2. Duplicate Payments", s2B: "If you are charged multiple times for the same subscription due to a technical error, the duplicate payment will be refunded after verification.",
+      s3T: "3. Service Unavailability", s3B: "In the event of prolonged service unavailability caused solely by ZenQR Menu, you may contact our support team for review and possible compensation or refund.",
+      s4T: "4. Cancellation of Subscription", s4B: "Cancelling a subscription will prevent future renewals but will not automatically result in a refund for the current billing period.",
+      s5T: "5. Contact Us", s5B: "For refund-related queries, please email us at",
+    },
+    cancellation: {
+      title: "Cancellation Policy", updated: "Last updated: May 2026",
+      intro: "This Cancellation Policy explains how you may cancel your ZenQR Menu subscription and what to expect after cancellation.",
+      s1T: "1. Subscription Cancellation", s1B: "You may cancel your subscription at any time through your account dashboard or by contacting our support team.",
+      s2T: "2. Effect of Cancellation", s2B: "Upon cancellation:",
+      s2L1: "No future billing will occur.",
+      s2L2: "Existing subscription benefits remain active until the end of the current billing cycle.",
+      s2L3: "Access to premium features will expire after the subscription period ends.",
+      s3T: "3. No Partial Refunds", s3B: "ZenQR Menu does not provide partial refunds for unused portions of subscription periods unless required by law.",
+      s4T: "4. Contact Information", s4B: "For cancellation assistance, please email us at",
+    },
+    menuView: {
+      invalidLink: "Invalid Menu Link",
+      invalidLinkBody: "This QR code or link is missing the restaurant identifier. Please scan a valid QR code.",
+      menuNotFound: "Menu Not Found",
+      menuLoadFail: "Could not load the menu. The restaurant may not exist or the link is invalid.",
+      tableId: "Table ID", table: "Table", all: "All", noItems: "No items in this category.",
+      add: "ADD", viewCart: "View Cart →",
+      itemsOne: "item", itemsOther: "items",
+      yourOrder: "Your Order", orderPlaced: "Order Placed!", orderPlacedSub: "Your order has been sent to the kitchen",
+      each: "each", optionalDetails: "Optional Details", name: "Name", phone: "Phone",
+      yourName: "Your name", phoneNumber: "Phone number",
+      total: "Total", placing: "Placing Order...", placeOrder: "Place Order",
+      kitchenStatus: "Kitchen Status", orderHash: "Order #", wantMore: "Want more? Just add items below and place another order anytime.",
+      dismiss: "Dismiss",
+      completedTitle: "Completed", completedSub: "Enjoy your meal! You can keep ordering anytime from the menu below.",
+      cancelledTitle: "Cancelled", cancelledSub: "Please speak to staff if you need help.",
+      stReceived: "Order Received", stReceivedD: "Waiting for the kitchen to confirm",
+      stConfirmed: "Confirmed", stConfirmedD: "Kitchen has confirmed your order",
+      stPreparing: "Preparing", stPreparingD: "Your food is being prepared",
+      stReady: "Ready for Delivery", stReadyD: "Your food is on its way to your table",
+      stCompleted: "Completed", stCompletedD: "Enjoy! Table is ready for the next order",
+    },
+  },
 };
 
 const hi: Dict = {
@@ -56,6 +228,137 @@ const hi: Dict = {
   auth: { login: "लॉग इन", loggingIn: "लॉग इन हो रहा है...", signup: "साइन अप", createAccount: "खाता बनाएं", creating: "बनाया जा रहा है...", usernameOrEmail: "यूज़रनेम या ईमेल", username: "यूज़रनेम", email: "ईमेल", password: "पासवर्ड", confirmPassword: "पासवर्ड की पुष्टि करें", or: "या", forgot: "पासवर्ड भूल गए?", noAccount: "खाता नहीं है?", haveAccount: "पहले से खाता है?", signupLink: "साइन अप करें", loginLink: "लॉग इन करें", welcomeBack: "वापसी पर स्वागत है!", loginFailed: "लॉग इन विफल", checkEmail: "अपना ईमेल देखें", checkEmailSub: "कृपया अपना खाता सत्यापित करने के लिए ईमेल में लिंक पर क्लिक करें। सत्यापित होने के बाद, आप लॉग इन कर सकते हैं।", sentTo: "हमने सत्यापन लिंक भेजा है", goToLogin: "लॉग इन पर जाएं", resend: "सत्यापन ईमेल पुनः भेजें", resending: "पुनः भेजा जा रहा है...", resentSpam: "ईमेल नहीं मिला? अपना स्पैम फ़ोल्डर देखें या ऊपर पुनः भेजें पर क्लिक करें।", emailVerified: "ईमेल सत्यापित!", emailVerifiedSub: "आपका ईमेल सफलतापूर्वक सत्यापित हो गया है। अब आप अपने खाते में लॉग इन कर सकते हैं।", continueLogin: "लॉग इन पर जारी रखें" },
   menu: { loading: "मेनू लोड हो रहा है...", empty: "कोई आइटम उपलब्ध नहीं।", addToCart: "कार्ट में जोड़ें", viewCart: "कार्ट देखें" },
   common: { error: "त्रुटि", serverError: "सर्वर से कनेक्ट नहीं हो सका।" },
+  pages: {
+    about: {
+      title1: "हमारे बारे में", title2: "ZenQR Menu",
+      hero: "हम रेस्तरां के मेनू प्रस्तुत करने के तरीके को आधुनिक बनाने के मिशन पर हैं — हर मेहमान के लिए डाइनिंग को संपर्क रहित, तेज़ और सुंदर बनाते हैं।",
+      storyTitle: "हमारी कहानी",
+      storyBody: "ZenQR Menu एक सरल समस्या को हल करने के लिए बनाया गया था: कागज़ के मेनू महंगे, अपडेट करने में धीमे और अस्वच्छ होते हैं। हम रेस्तरांओं को मेनू प्रबंधन, हर टेबल के लिए QR कोड बनाने और रीयल-टाइम में कीमतें अपडेट करने के लिए एक डैशबोर्ड देते हैं।",
+      believeTitle: "हम क्या मानते हैं",
+      believeBody: "बेहतरीन तकनीक अदृश्य होनी चाहिए। मेहमान स्कैन करें, ब्राउज़ करें और ऑर्डर करें — कोई ऐप नहीं, कोई लॉगिन नहीं, कोई परेशानी नहीं।",
+      cta: "आज ही मुफ़्त शुरू करें",
+    },
+    features: {
+      title1: "आपके रेस्तरां के लिए", title2: "सब कुछ",
+      sub: "QR जनरेशन से एनालिटिक्स तक — एक आसान डैशबोर्ड में पूरा डिजिटल मेनू प्लेटफ़ॉर्म।",
+      items: {
+        qr: { t: "कस्टम QR कोड", d: "हर टेबल या स्थान के लिए ब्रांडेड QR कोड बनाएं।" },
+        menuMgmt: { t: "मेनू प्रबंधन", d: "रीयल-टाइम में श्रेणियाँ, आइटम, कीमतें और फ़ोटो जोड़ें।" },
+        mobile: { t: "मोबाइल-फ़र्स्ट मेनू", d: "किसी भी फ़ोन के लिए अनुकूलित सुंदर, तेज़ मेनू।" },
+        analytics: { t: "एनालिटिक्स", d: "स्कैन, व्यूज़ और लोकप्रिय आइटम ट्रैक करें।" },
+        brand: { t: "ब्रांड कस्टमाइज़ेशन", d: "अपने रेस्तरां के रंग, लोगो और पहचान से मेल खाएं।" },
+        secure: { t: "सुरक्षित और विश्वसनीय", d: "दैनिक बैकअप के साथ एंटरप्राइज़-ग्रेड होस्टिंग।" },
+        instant: { t: "तुरंत अपडेट", d: "कीमत बदलें, अगले स्कैन पर ग्राहकों को दिखेगी।" },
+        kitchen: { t: "रीयल-टाइम किचन वर्कफ़्लो", d: "हर ऑर्डर का लाइव व्यू — मिलने से तैयार होने तक।" },
+        tracking: { t: "लाइव ऑर्डर ट्रैकिंग", d: "ऐप जैसा अनुभव जो रीयल-टाइम में ऑर्डर स्टेटस दिखाता है।" },
+        multi: { t: "बहु-भाषा मेनू", d: "वैश्विक मेहमानों को पसंदीदा भाषा में मेनू दें।" },
+        payments: { t: "सहज भुगतान", d: "Razorpay के माध्यम से UPI, कार्ड और वॉलेट स्वीकारें।" },
+        support: { t: "मुफ़्त ऑनबोर्डिंग और सहायता", d: "हम आपका मेनू, QR और ब्रांडिंग मुफ़्त में सेट करते हैं।" },
+      },
+    },
+    pricing: {
+      title1: "सरल,", title2: "पारदर्शी मूल्य",
+      sub: "मुफ़्त शुरू करें और अपने व्यवसाय के बढ़ने के साथ अपग्रेड करें। कोई छिपी फीस नहीं, कभी भी रद्द करें।",
+      secured: "🔒 भुगतान Razorpay द्वारा सुरक्षित • कभी भी रद्द करें • कोई छिपा शुल्क नहीं",
+      processing: "प्रोसेसिंग...", activePlan: "✓ सक्रिय योजना", currentHigher: "मौजूदा योजना अधिक है",
+      startFree: "मुफ़्त शुरू करें", contactUs: "संपर्क करें", upgrade: "अपग्रेड", subscribe: "सदस्यता लें", subscribeNow: "अभी सदस्यता लें",
+      currentPlan: "वर्तमान योजना", mostPopular: "सबसे लोकप्रिय", upTo: "तक", tables: "टेबल",
+    },
+    contact: {
+      heroT1: "आइए", heroT2: "संपर्क में रहें",
+      heroSub: "प्रश्न हैं? डेमो चाहिए? हमसे संपर्क करें, हम घंटों में जवाब देंगे।",
+      chatWa: "व्हाट्सएप पर चैट", sendMsgBtn: "संदेश भेजें",
+      methods: {
+        emailT: "ईमेल करें", emailD: "सहायता और बिक्री पूछताछ के लिए",
+        waT: "केवल व्हाट्सएप", waD: "त्वरित जवाब, सोम–शनि सुबह 10 बजे–शाम 7 बजे",
+        chatT: "लाइव चैट", chatD: "व्हाट्सएप के माध्यम से तुरंत सहायता", chatDetail: "व्हाट्सएप पर चैट",
+        mapT: "कार्यालय पता", mapD: "कर्नाटक, भारत", mapDetail: "गोकुलम, मैसूर",
+      },
+      sendT1: "हमें भेजें", sendT2: "संदेश",
+      sendSub: "फॉर्म भरें और हम 24 घंटे में जवाब देंगे।",
+      sent: "संदेश भेजा गया!", sentBody: "संपर्क करने के लिए धन्यवाद। हम जल्द ही जवाब देंगे।",
+      sendAnother: "एक और संदेश भेजें",
+      fName: "नाम *", fEmail: "ईमेल *", fPhone: "फ़ोन (वैकल्पिक)", fRest: "रेस्तरां का नाम", fMsg: "संदेश / आवश्यकता *",
+      fNamePh: "आपका नाम", fEmailPh: "you@example.com", fPhonePh: "+91-XXXXXXXXXX", fRestPh: "आपका रेस्तरां", fMsgPh: "हमें बताएं कि आप क्या ढूंढ रहे हैं...",
+      sending: "भेज रहा है...", sendBtn: "संदेश भेजें",
+      demoT1: "बुक करें", demoT2: "मुफ़्त डेमो",
+      demoSub: "Zen Menu को एक्शन में देखें! हम आपको प्लेटफ़ॉर्म दिखाएंगे।",
+      demoFeat1: "व्यक्तिगत वॉकथ्रू", demoFeat2: "सेटअप सहायता शामिल",
+      demoFeat3: "कोई प्रतिबद्धता नहीं", demoFeat4: "केवल 15 मिनट लगते हैं",
+      demoBtn: "व्हाट्सएप पर मुफ़्त डेमो बुक करें",
+      whyTitle: "रेस्तरां हमें क्यों चुनते हैं",
+      stat1L: "100+ रेस्तरां", stat1S: "Zen Menu पर भरोसा",
+      stat2L: "< 10 मिनट", stat2S: "लाइव होने के लिए",
+      stat3L: "4.9/5 रेटिंग", stat3S: "ग्राहक संतुष्टि",
+      stat4L: "99.9% अपटाइम", stat4S: "हमेशा उपलब्ध",
+      testT1: "विश्वास", testT2: "रेस्तरां मालिकों का",
+      testSub: "हमारे ग्राहक Zen Menu के बारे में क्या कहते हैं।",
+      faqT1: "अक्सर पूछे जाने वाले", faqT2: "प्रश्न",
+      mapT1: "हमें", mapT2: "खोजें", mapSub: "गोकुलम, मैसूर, कर्नाटक, भारत",
+      requiredFields: "कृपया सभी आवश्यक फ़ील्ड भरें",
+      openingWa: "आपका संदेश भेजने के लिए व्हाट्सएप खुल रहा है!",
+      failed: "कुछ गड़बड़ हो गई। कृपया पुनः प्रयास करें।",
+    },
+    privacy: {
+      title: "गोपनीयता नीति", updated: "अंतिम अपडेट: मई 2026",
+      s1T: "1. हम कौन सी जानकारी एकत्र करते हैं", s1B: "हम आपकी खाता जानकारी (नाम, ईमेल, रेस्तरां विवरण) और आपका मेनू डेटा एकत्र करते हैं। हम मेनू स्कैन और व्यूज़ पर अनाम एनालिटिक्स एकत्र करते हैं।",
+      s2T: "2. हम आपके डेटा का उपयोग कैसे करते हैं", s2B: "सेवा प्रदान करने, लेन-देन संबंधी ईमेल भेजने, Razorpay के माध्यम से भुगतान संसाधित करने और हमारे उत्पाद को बेहतर बनाने के लिए।",
+      s3T: "3. डेटा साझाकरण", s3B: "हम आपका डेटा कभी नहीं बेचते। हम सेवा चलाने के लिए आवश्यक प्रोसेसर के साथ ही डेटा साझा करते हैं।",
+      s4T: "4. आपके अधिकार", s4B: "आप hello@zenqrmenu.com पर कभी भी डेटा निर्यात या खाता हटाने का अनुरोध कर सकते हैं।",
+      s5T: "5. संपर्क", s5B: "प्रश्न? hello@zenqrmenu.com पर ईमेल करें।",
+    },
+    terms: {
+      title: "सेवा की शर्तें", updated: "अंतिम अपडेट: मई 2026",
+      s1T: "1. स्वीकृति", s1B: "ZenQR Menu का उपयोग करके आप इन शर्तों से सहमत हैं।",
+      s2T: "2. सदस्यताएँ", s2B: "भुगतान योजनाएँ Razorpay के माध्यम से मासिक नवीनीकृत होती हैं। डैशबोर्ड से कभी भी रद्द करें।",
+      s3T: "3. स्वीकार्य उपयोग", s3B: "सेवा का अवैध सामग्री के लिए उपयोग न करें या प्लेटफ़ॉर्म को बाधित करने का प्रयास न करें।",
+      s4T: "4. रिफ़ंड", s4B: "शुल्क के 7 दिनों के भीतर रिफ़ंड अनुरोध केस-दर-केस आधार पर समीक्षा किए जाते हैं।",
+      s5T: "5. दायित्व", s5B: "सेवा \"जैसी है\" प्रदान की जाती है। हम अप्रत्यक्ष क्षति के लिए ज़िम्मेदार नहीं हैं।",
+      s6T: "6. संपर्क", s6B: "प्रश्नों के लिए, hello@zenqrmenu.com पर ईमेल करें।",
+    },
+    refund: {
+      title: "रिफ़ंड नीति", updated: "अंतिम अपडेट: मई 2026",
+      intro: "ZenQR Menu पर, हम विश्वसनीय डिजिटल मेनू और रेस्तरां प्रबंधन सेवाएँ प्रदान करने का प्रयास करते हैं। यह रिफ़ंड नीति उन परिस्थितियों को रेखांकित करती है जिनके तहत रिफ़ंड दिए जा सकते हैं।",
+      s1T: "1. सदस्यता भुगतान", s1B: "ZenQR Menu योजनाओं के लिए भुगतान की गई सभी सदस्यता शुल्क सदस्यता सक्रिय होने के बाद आम तौर पर वापस नहीं की जाती हैं।",
+      s2T: "2. डुप्लिकेट भुगतान", s2B: "यदि तकनीकी त्रुटि के कारण आपसे एक ही सदस्यता के लिए कई बार शुल्क लिया जाता है, तो सत्यापन के बाद डुप्लिकेट भुगतान वापस किया जाएगा।",
+      s3T: "3. सेवा अनुपलब्धता", s3B: "केवल ZenQR Menu के कारण होने वाली लंबी सेवा अनुपलब्धता के मामले में, आप समीक्षा और संभावित मुआवज़े या रिफ़ंड के लिए हमारी सहायता टीम से संपर्क कर सकते हैं।",
+      s4T: "4. सदस्यता रद्द करना", s4B: "सदस्यता रद्द करना भविष्य के नवीनीकरण को रोक देगा लेकिन वर्तमान बिलिंग अवधि के लिए स्वचालित रूप से रिफ़ंड नहीं होगा।",
+      s5T: "5. हमसे संपर्क करें", s5B: "रिफ़ंड संबंधी प्रश्नों के लिए, कृपया हमें यहां ईमेल करें:",
+    },
+    cancellation: {
+      title: "रद्दीकरण नीति", updated: "अंतिम अपडेट: मई 2026",
+      intro: "यह रद्दीकरण नीति बताती है कि आप अपनी ZenQR Menu सदस्यता कैसे रद्द कर सकते हैं और रद्द करने के बाद क्या उम्मीद करें।",
+      s1T: "1. सदस्यता रद्दीकरण", s1B: "आप अपने खाता डैशबोर्ड के माध्यम से या हमारी सहायता टीम से संपर्क करके किसी भी समय अपनी सदस्यता रद्द कर सकते हैं।",
+      s2T: "2. रद्दीकरण का प्रभाव", s2B: "रद्द करने पर:",
+      s2L1: "कोई भविष्य का बिलिंग नहीं होगा।",
+      s2L2: "मौजूदा सदस्यता लाभ वर्तमान बिलिंग चक्र के अंत तक सक्रिय रहेंगे।",
+      s2L3: "सदस्यता अवधि समाप्त होने के बाद प्रीमियम सुविधाओं तक पहुँच समाप्त हो जाएगी।",
+      s3T: "3. कोई आंशिक रिफ़ंड नहीं", s3B: "ZenQR Menu कानून द्वारा आवश्यक नहीं होने पर सदस्यता अवधियों के अप्रयुक्त भागों के लिए आंशिक रिफ़ंड प्रदान नहीं करता है।",
+      s4T: "4. संपर्क जानकारी", s4B: "रद्दीकरण सहायता के लिए, कृपया हमें यहां ईमेल करें:",
+    },
+    menuView: {
+      invalidLink: "अमान्य मेनू लिंक",
+      invalidLinkBody: "इस QR कोड या लिंक में रेस्तरां पहचानकर्ता नहीं है। कृपया एक मान्य QR कोड स्कैन करें।",
+      menuNotFound: "मेनू नहीं मिला",
+      menuLoadFail: "मेनू लोड नहीं हो सका। रेस्तरां मौजूद नहीं हो सकता है या लिंक अमान्य है।",
+      tableId: "टेबल ID", table: "टेबल", all: "सभी", noItems: "इस श्रेणी में कोई आइटम नहीं।",
+      add: "जोड़ें", viewCart: "कार्ट देखें →",
+      itemsOne: "आइटम", itemsOther: "आइटम",
+      yourOrder: "आपका ऑर्डर", orderPlaced: "ऑर्डर दिया गया!", orderPlacedSub: "आपका ऑर्डर किचन को भेज दिया गया है",
+      each: "प्रत्येक", optionalDetails: "वैकल्पिक विवरण", name: "नाम", phone: "फ़ोन",
+      yourName: "आपका नाम", phoneNumber: "फ़ोन नंबर",
+      total: "कुल", placing: "ऑर्डर दे रहे हैं...", placeOrder: "ऑर्डर दें",
+      kitchenStatus: "किचन स्थिति", orderHash: "ऑर्डर #", wantMore: "और चाहिए? बस नीचे आइटम जोड़ें और कभी भी एक और ऑर्डर दें।",
+      dismiss: "खारिज करें",
+      completedTitle: "पूर्ण", completedSub: "अपना भोजन एन्जॉय करें! आप नीचे मेनू से कभी भी ऑर्डर करना जारी रख सकते हैं।",
+      cancelledTitle: "रद्द", cancelledSub: "यदि आपको सहायता चाहिए तो कृपया स्टाफ से बात करें।",
+      stReceived: "ऑर्डर मिला", stReceivedD: "किचन की पुष्टि का इंतज़ार",
+      stConfirmed: "पुष्टि की गई", stConfirmedD: "किचन ने आपके ऑर्डर की पुष्टि की है",
+      stPreparing: "तैयार हो रहा है", stPreparingD: "आपका खाना तैयार हो रहा है",
+      stReady: "डिलीवरी के लिए तैयार", stReadyD: "आपका खाना आपकी टेबल की ओर है",
+      stCompleted: "पूर्ण", stCompletedD: "एन्जॉय करें! टेबल अगले ऑर्डर के लिए तैयार है",
+    },
+  },
 };
 
 const es: Dict = {

@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { useSearchParams, useParams } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -15,11 +16,11 @@ import { toast } from "sonner";
 const ACTIVE_ORDER_KEY = (tableId: string) => `zenqr_active_order_${tableId}`;
 
 const STATUS_STEPS = [
-  { key: "pending", label: "Order Received", icon: Clock, description: "Waiting for the kitchen to confirm" },
-  { key: "confirmed", label: "Confirmed", icon: CheckCircle2, description: "Kitchen has confirmed your order" },
-  { key: "preparing", label: "Preparing", icon: ChefHat, description: "Your food is being prepared" },
-  { key: "ready", label: "Ready for Delivery", icon: Utensils, description: "Your food is on its way to your table" },
-  { key: "completed", label: "Completed", icon: PartyPopper, description: "Enjoy! Table is ready for the next order" },
+  { key: "pending", labelKey: "stReceived", descKey: "stReceivedD", icon: Clock },
+  { key: "confirmed", labelKey: "stConfirmed", descKey: "stConfirmedD", icon: CheckCircle2 },
+  { key: "preparing", labelKey: "stPreparing", descKey: "stPreparingD", icon: ChefHat },
+  { key: "ready", labelKey: "stReady", descKey: "stReadyD", icon: Utensils },
+  { key: "completed", labelKey: "stCompleted", descKey: "stCompletedD", icon: PartyPopper },
 ] as const;
 
 function getStatusStepIndex(status: string): number {
@@ -77,6 +78,7 @@ type CartItem = {
 };
 
 const MenuViewPage = () => {
+  const { t } = useTranslation();
   const { tableId: routeTableId } = useParams();
   const [searchParams] = useSearchParams();
   const tableId = routeTableId || searchParams.get("table") || "";
@@ -293,8 +295,8 @@ const MenuViewPage = () => {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
         <Card className="p-8 text-center max-w-sm">
-          <h2 className="text-lg font-bold mb-2">Invalid Menu Link</h2>
-          <p className="text-sm text-muted-foreground">This QR code or link is missing the restaurant identifier. Please scan a valid QR code.</p>
+          <h2 className="text-lg font-bold mb-2">{t("pages.menuView.invalidLink")}</h2>
+          <p className="text-sm text-muted-foreground">{t("pages.menuView.invalidLinkBody")}</p>
         </Card>
       </div>
     );
@@ -312,11 +314,11 @@ const MenuViewPage = () => {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
         <Card className="p-8 text-center max-w-sm">
-          <h2 className="text-lg font-bold mb-2">Menu Not Found</h2>
+          <h2 className="text-lg font-bold mb-2">{t("pages.menuView.menuNotFound")}</h2>
           <p className="text-sm text-muted-foreground">
-            {error instanceof Error ? error.message : "Could not load the menu. The restaurant may not exist or the link is invalid."}
+            {error instanceof Error ? error.message : t("pages.menuView.menuLoadFail")}
           </p>
-          <p className="text-xs text-muted-foreground mt-3">Table ID: {tableId}</p>
+          <p className="text-xs text-muted-foreground mt-3">{t("pages.menuView.tableId")}: {tableId}</p>
         </Card>
       </div>
     );
@@ -371,11 +373,11 @@ const MenuViewPage = () => {
             <div>
               <h1 className="text-lg font-bold font-heading">{restaurant.name}</h1>
               <p className="text-xs text-muted-foreground -mt-0.5 line-clamp-1">
-                {restaurant.address?.split(",")[0]?.trim() || `Table ${tableLabel}`}
+                {restaurant.address?.split(",")[0]?.trim() || `${t("pages.menuView.table")} ${tableLabel}`}
               </p>
             </div>
             <Badge variant="outline" className="text-xs font-medium">
-              Table {tableLabel}
+              {t("pages.menuView.table")} {tableLabel}
             </Badge>
           </div>
         </div>
@@ -406,7 +408,7 @@ const MenuViewPage = () => {
                   : "bg-muted text-muted-foreground hover:bg-muted/80"
               }`}
             >
-              All
+              {t("pages.menuView.all")}
             </button>
             {categories.map((cat) => (
               <button
@@ -445,12 +447,12 @@ const MenuViewPage = () => {
                     <PartyPopper className="h-5 w-5 text-primary" />
                   </div>
                   <div className="flex-1">
-                    <h3 className="font-semibold text-sm">Order #{order.id} Completed</h3>
+                    <h3 className="font-semibold text-sm">{t("pages.menuView.orderHash")}{order.id} {t("pages.menuView.completedTitle")}</h3>
                     <p className="text-xs text-muted-foreground mt-0.5">
-                      Enjoy your meal! You can keep ordering anytime from the menu below.
+                      {t("pages.menuView.completedSub")}
                     </p>
                     <Button size="sm" variant="outline" className="mt-3 h-8 text-xs" onClick={() => dismissOrder(order.id)}>
-                      Dismiss
+                      {t("pages.menuView.dismiss")}
                     </Button>
                   </div>
                 </div>
@@ -460,10 +462,10 @@ const MenuViewPage = () => {
                     <X className="h-5 w-5 text-destructive" />
                   </div>
                   <div className="flex-1">
-                    <h3 className="font-semibold text-sm">Order #{order.id} Cancelled</h3>
-                    <p className="text-xs text-muted-foreground mt-0.5">Please speak to staff if you need help.</p>
+                    <h3 className="font-semibold text-sm">{t("pages.menuView.orderHash")}{order.id} {t("pages.menuView.cancelledTitle")}</h3>
+                    <p className="text-xs text-muted-foreground mt-0.5">{t("pages.menuView.cancelledSub")}</p>
                     <Button size="sm" variant="outline" className="mt-3 h-8 text-xs" onClick={() => dismissOrder(order.id)}>
-                      Dismiss
+                      {t("pages.menuView.dismiss")}
                     </Button>
                   </div>
                 </div>
@@ -471,11 +473,14 @@ const MenuViewPage = () => {
                 <>
                   <div className="flex items-center justify-between mb-4">
                     <div>
-                      <p className="text-[10px] uppercase tracking-wide text-muted-foreground font-medium">Kitchen Status</p>
-                      <h3 className="font-bold text-sm">Order #{order.id}</h3>
+                      <p className="text-[10px] uppercase tracking-wide text-muted-foreground font-medium">{t("pages.menuView.kitchenStatus")}</p>
+                      <h3 className="font-bold text-sm">{t("pages.menuView.orderHash")}{order.id}</h3>
                     </div>
                     <Badge variant="secondary" className="text-[10px] capitalize">
-                      {STATUS_STEPS[Math.max(0, getStatusStepIndex(order.status))]?.label || order.status}
+                      {(() => {
+                        const step = STATUS_STEPS[Math.max(0, getStatusStepIndex(order.status))];
+                        return step ? t(`pages.menuView.${step.labelKey}`) : order.status;
+                      })()}
                     </Badge>
                   </div>
                   <div className="flex items-start justify-between">
@@ -509,21 +514,24 @@ const MenuViewPage = () => {
                               isCurrent ? "text-foreground font-semibold" : "text-muted-foreground"
                             }`}
                           >
-                            {step.label}
+                            {t(`pages.menuView.${step.labelKey}`)}
                           </span>
                         </div>
                       );
                     })}
                   </div>
                   <p className="text-xs text-muted-foreground mt-3 text-center">
-                    {STATUS_STEPS[Math.max(0, getStatusStepIndex(order.status))]?.description}
+                    {(() => {
+                      const step = STATUS_STEPS[Math.max(0, getStatusStepIndex(order.status))];
+                      return step ? t(`pages.menuView.${step.descKey}`) : "";
+                    })()}
                   </p>
                 </>
               )}
             </Card>
           ))}
           <p className="text-[11px] text-center text-muted-foreground">
-            Want more? Just add items below and place another order anytime.
+            {t("pages.menuView.wantMore")}
           </p>
         </div>
       )}
@@ -532,7 +540,7 @@ const MenuViewPage = () => {
       <main className="max-w-lg mx-auto px-4 py-4 pb-24">
         <div className="space-y-3">
           {filteredItems.length === 0 && (
-            <p className="text-center text-muted-foreground py-8 text-sm">No items in this category.</p>
+            <p className="text-center text-muted-foreground py-8 text-sm">{t("pages.menuView.noItems")}</p>
           )}
           {filteredItems.map((item) => {
             const qty = getItemQty(item.id);
@@ -567,7 +575,7 @@ const MenuViewPage = () => {
                             <button
                               onClick={() => toggleDesc(item.id)}
                               className="shrink-0 mt-0.5 text-primary hover:text-primary/80 transition-colors"
-                              aria-label={expandedItems.has(item.id) ? "Show less" : "Read more"}
+                              aria-label={expandedItems.has(item.id) ? t("pages.menuView.dismiss") : t("pages.menuView.add")}
                             >
                               {expandedItems.has(item.id) ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
                             </button>
@@ -587,7 +595,7 @@ const MenuViewPage = () => {
                           className="border-primary text-primary hover:bg-primary hover:text-primary-foreground font-semibold px-5"
                           onClick={() => addToCart(item)}
                         >
-                          ADD
+                          {t("pages.menuView.add")}
                         </Button>
                       ) : (
                         <div className="flex items-center gap-2 bg-primary rounded-lg px-1">
@@ -619,8 +627,8 @@ const MenuViewPage = () => {
           <div className="max-w-lg mx-auto">
             <Button variant="hero" className="w-full py-6 text-base shadow-xl" onClick={() => setShowCart(true)}>
               <ShoppingCart className="h-5 w-5 mr-2" />
-              {totalItems} item{totalItems > 1 ? "s" : ""} · ₹{totalPrice}
-              <span className="ml-auto text-sm opacity-80">View Cart →</span>
+              {totalItems} {totalItems > 1 ? t("pages.menuView.itemsOther") : t("pages.menuView.itemsOne")} · ₹{totalPrice}
+              <span className="ml-auto text-sm opacity-80">{t("pages.menuView.viewCart")}</span>
             </Button>
           </div>
         </motion.div>
@@ -638,7 +646,7 @@ const MenuViewPage = () => {
             >
               <div className="max-w-lg mx-auto p-5">
                 <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-lg font-bold font-heading">Your Order</h2>
+                  <h2 className="text-lg font-bold font-heading">{t("pages.menuView.yourOrder")}</h2>
                   <Button size="icon" variant="ghost" onClick={() => setShowCart(false)}><X className="h-5 w-5" /></Button>
                 </div>
                 {orderPlaced ? (
@@ -646,8 +654,8 @@ const MenuViewPage = () => {
                     <div className="h-16 w-16 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
                       <Send className="h-8 w-8 text-green-600" />
                     </div>
-                    <h3 className="text-xl font-bold mb-1">Order Placed!</h3>
-                    <p className="text-muted-foreground text-sm">Your order has been sent to the kitchen</p>
+                    <h3 className="text-xl font-bold mb-1">{t("pages.menuView.orderPlaced")}</h3>
+                    <p className="text-muted-foreground text-sm">{t("pages.menuView.orderPlacedSub")}</p>
                   </motion.div>
                 ) : (
                   <>
@@ -656,7 +664,7 @@ const MenuViewPage = () => {
                         <div key={item.id} className="flex items-center justify-between py-2 border-b last:border-0">
                           <div>
                             <p className="font-medium text-sm">{item.name}</p>
-                            <p className="text-xs text-muted-foreground">₹{item.price} each</p>
+                            <p className="text-xs text-muted-foreground">₹{item.price} {t("pages.menuView.each")}</p>
                           </div>
                           <div className="flex items-center gap-3">
                             <div className="flex items-center gap-1.5 bg-muted rounded-lg px-1">
@@ -672,23 +680,23 @@ const MenuViewPage = () => {
 
                     {/* Customer Details (optional) */}
                     <div className="space-y-3 mb-4 p-3 bg-muted/50 rounded-lg">
-                      <p className="text-xs text-muted-foreground font-medium">Optional Details</p>
+                      <p className="text-xs text-muted-foreground font-medium">{t("pages.menuView.optionalDetails")}</p>
                       <div className="grid grid-cols-2 gap-3">
                         <div>
-                          <Label htmlFor="customer-name" className="text-xs">Name</Label>
+                          <Label htmlFor="customer-name" className="text-xs">{t("pages.menuView.name")}</Label>
                           <Input
                             id="customer-name"
-                            placeholder="Your name"
+                            placeholder={t("pages.menuView.yourName")}
                             value={customerName}
                             onChange={(e) => setCustomerName(e.target.value)}
                             className="h-8 text-sm"
                           />
                         </div>
                         <div>
-                          <Label htmlFor="customer-phone" className="text-xs">Phone</Label>
+                          <Label htmlFor="customer-phone" className="text-xs">{t("pages.menuView.phone")}</Label>
                           <Input
                             id="customer-phone"
-                            placeholder="Phone number"
+                            placeholder={t("pages.menuView.phoneNumber")}
                             value={customerPhone}
                             onChange={(e) => setCustomerPhone(e.target.value)}
                             className="h-8 text-sm"
@@ -698,7 +706,7 @@ const MenuViewPage = () => {
                     </div>
 
                     <div className="flex items-center justify-between py-3 border-t font-bold">
-                      <span>Total</span>
+                      <span>{t("pages.menuView.total")}</span>
                       <span>₹{totalPrice}</span>
                     </div>
                     <Button
@@ -708,9 +716,9 @@ const MenuViewPage = () => {
                       disabled={isPlacing}
                     >
                       {isPlacing ? (
-                        <><Loader2 className="h-5 w-5 mr-2 animate-spin" /> Placing Order...</>
+                        <><Loader2 className="h-5 w-5 mr-2 animate-spin" /> {t("pages.menuView.placing")}</>
                       ) : (
-                        <><Send className="h-5 w-5 mr-2" /> Place Order</>
+                        <><Send className="h-5 w-5 mr-2" /> {t("pages.menuView.placeOrder")}</>
                       )}
                     </Button>
                   </>

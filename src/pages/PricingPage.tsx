@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import SEO from "@/components/SEO";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -95,6 +96,7 @@ const fadeUp = {
 };
 
 const PricingPage = () => {
+  const { t } = useTranslation();
   const [plans, setPlans] = useState<Plan[]>(fallbackPlans);
   const [loading, setLoading] = useState(true);
   const [payingPlanId, setPayingPlanId] = useState<string | number | null>(null);
@@ -214,10 +216,10 @@ const PricingPage = () => {
             className="text-center max-w-2xl mx-auto mb-16"
           >
             <h1 className="text-3xl md:text-5xl font-extrabold font-heading">
-              Simple, <span className="text-gradient">Transparent Pricing</span>
+              {t("pages.pricing.title1")} <span className="text-gradient">{t("pages.pricing.title2")}</span>
             </h1>
             <p className="mt-4 text-muted-foreground text-lg">
-              Start free and upgrade as your business grows. No hidden fees, cancel anytime.
+              {t("pages.pricing.sub")}
             </p>
           </motion.div>
 
@@ -252,12 +254,12 @@ const PricingPage = () => {
                     >
                       {isCurrentPlan && (
                         <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 gradient-primary text-primary-foreground text-xs font-bold px-5 py-1.5 rounded-full shadow-sm">
-                          Current Plan
+                          {t("pages.pricing.currentPlan")}
                         </span>
                       )}
                       {!isCurrentPlan && plan.popular && (
                         <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 gradient-primary text-primary-foreground text-xs font-bold px-5 py-1.5 rounded-full shadow-sm">
-                          Most Popular
+                          {t("pages.pricing.mostPopular")}
                         </span>
                       )}
 
@@ -288,7 +290,7 @@ const PricingPage = () => {
                         {plan.table_limit && (
                           <li className="flex items-start gap-2.5 text-sm">
                             <Check className="h-4 w-4 text-primary mt-0.5 shrink-0" />
-                            <span className="text-muted-foreground">Up to {plan.table_limit} tables</span>
+                            <span className="text-muted-foreground">{t("pages.pricing.upTo")} {plan.table_limit} {t("pages.pricing.tables")}</span>
                           </li>
                         )}
                         {plan.features.map((f) => (
@@ -308,22 +310,22 @@ const PricingPage = () => {
                         {isPaying ? (
                           <>
                             <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                            Processing...
+                            {t("pages.pricing.processing")}
                           </>
                         ) : isCurrentPlan ? (
-                          "✓ Active Plan"
+                          t("pages.pricing.activePlan")
                         ) : isLower ? (
-                          "Current Plan is Higher"
+                          t("pages.pricing.currentHigher")
                         ) : plan.name === "Free" && !activePlan && !isLoggedIn ? (
-                          "Start Free"
+                          t("pages.pricing.startFree")
                         ) : plan.name === "Enterprise" && plan.price === 0 ? (
-                          "Contact Us"
+                          t("pages.pricing.contactUs")
                         ) : activePlan ? (
-                          "Upgrade"
+                          t("pages.pricing.upgrade")
                         ) : isLoggedIn ? (
-                          "Subscribe"
+                          t("pages.pricing.subscribe")
                         ) : (
-                          "Subscribe Now"
+                          t("pages.pricing.subscribeNow")
                         )}
                       </Button>
                     </Card>
@@ -342,7 +344,7 @@ const PricingPage = () => {
             className="mt-20 text-center max-w-2xl mx-auto"
           >
             <p className="text-sm text-muted-foreground">
-              🔒 Payments secured by Razorpay • Cancel anytime • No hidden charges
+              {t("pages.pricing.secured")}
             </p>
           </motion.div>
         </div>

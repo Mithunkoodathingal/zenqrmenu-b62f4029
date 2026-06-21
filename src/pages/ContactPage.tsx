@@ -1,7 +1,8 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import SEO from "@/components/SEO";
 import { motion } from "framer-motion";
-import { Link } from "react-router-dom";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -25,84 +26,13 @@ import { toast } from "sonner";
 const WHATSAPP_NUMBER = "918921367476";
 const WHATSAPP_LINK = `https://wa.me/${WHATSAPP_NUMBER}`;
 
-const contactMethods = [
-  {
-    icon: Mail,
-    title: "Email Us",
-    detail: "hello@zenqrmenu.com",
-    description: "For support & sales enquiries",
-    href: "mailto:hello@zenqrmenu.com",
-  },
-  {
-    icon: Phone,
-    title: "WhatsApp Only",
-    detail: "+91-8921367476",
-    description: "Quick replies, Mon–Sat 10am–7pm",
-    href: WHATSAPP_LINK,
-  },
-  {
-    icon: MessageCircle,
-    title: "Live Chat",
-    detail: "Chat on WhatsApp",
-    description: "Instant support via WhatsApp",
-    href: `${WHATSAPP_LINK}?text=${encodeURIComponent("Hi, I'd like to know more about Zen Menu!")}`,
-  },
-  {
-    icon: MapPin,
-    title: "Office Address",
-    detail: "Gokulam, Mysore",
-    description: "Karnataka, India",
-    href: "https://maps.google.com/?q=Gokulam,Mysore,Karnataka,India",
-  },
-];
+const contactMethodConfig = [
+  { icon: Mail, key: "email", detail: "hello@zenqrmenu.com", href: "mailto:hello@zenqrmenu.com" },
+  { icon: Phone, key: "wa", detail: "+91-8921367476", href: WHATSAPP_LINK },
+  { icon: MessageCircle, key: "chat", href: `${WHATSAPP_LINK}?text=${encodeURIComponent("Hi, I'd like to know more about Zen Menu!")}` },
+  { icon: MapPin, key: "map", href: "https://maps.google.com/?q=Gokulam,Mysore,Karnataka,India" },
+] as const;
 
-const testimonials = [
-  {
-    name: "Rajesh Kumar",
-    restaurant: "Spice Garden, Bangalore",
-    text: "Zen Menu transformed how we serve our customers. Setup took 5 minutes and our diners love the digital menu!",
-    rating: 5,
-  },
-  {
-    name: "Priya Nair",
-    restaurant: "Kerala Kitchen, Kochi",
-    text: "We saved thousands on printing costs and can update our menu in real-time. Highly recommended!",
-    rating: 5,
-  },
-  {
-    name: "Amit Sharma",
-    restaurant: "The Urban Plate, Mumbai",
-    text: "The QR code system is seamless. Our customers scan and order without any hassle. Great product!",
-    rating: 5,
-  },
-];
-
-const faqs = [
-  {
-    q: "How quickly can I set up Zen Menu?",
-    a: "You can have your digital menu live in under 10 minutes. Just sign up, add your items, generate QR codes, and you're ready!",
-  },
-  {
-    q: "Is there a free plan available?",
-    a: "Yes! Our free plan lets you create 1 restaurant with up to 20 menu items and 5 QR codes — no credit card required.",
-  },
-  {
-    q: "Can I update my menu in real-time?",
-    a: "Absolutely. Any changes you make are reflected instantly on your digital menu. No reprinting needed.",
-  },
-  {
-    q: "Do my customers need to install an app?",
-    a: "No! Customers simply scan the QR code with their phone camera and the menu opens in their browser — no app required.",
-  },
-  {
-    q: "What payment methods do you accept?",
-    a: "We accept all major payment methods through Razorpay — UPI, credit/debit cards, net banking, and wallets.",
-  },
-  {
-    q: "How do I get support?",
-    a: "Reach us via WhatsApp for the fastest response, or email us at hello@zenqrmenu.com. We typically respond within a few hours.",
-  },
-];
 
 const fadeUp = {
   hidden: { opacity: 0, y: 30 },
@@ -114,6 +44,30 @@ const fadeUp = {
 };
 
 const ContactPage = () => {
+  const { t } = useTranslation();
+  const contactMethods = contactMethodConfig.map((m) => {
+    const base = `pages.contact.methods.${m.key}` as const;
+    return {
+      icon: m.icon,
+      href: m.href,
+      title: t(`${base}T`),
+      description: t(`${base}D`),
+      detail: "detail" in m ? m.detail : t(`${base}Detail`),
+    };
+  });
+  const faqs = [
+    { q: "How quickly can I set up Zen Menu?", a: "You can have your digital menu live in under 10 minutes. Just sign up, add your items, generate QR codes, and you're ready!" },
+    { q: "Is there a free plan available?", a: "Yes! Our free plan lets you create 1 restaurant with up to 20 menu items and 5 QR codes — no credit card required." },
+    { q: "Can I update my menu in real-time?", a: "Absolutely. Any changes you make are reflected instantly on your digital menu. No reprinting needed." },
+    { q: "Do my customers need to install an app?", a: "No! Customers simply scan the QR code with their phone camera and the menu opens in their browser — no app required." },
+    { q: "What payment methods do you accept?", a: "We accept all major payment methods through Razorpay — UPI, credit/debit cards, net banking, and wallets." },
+    { q: "How do I get support?", a: "Reach us via WhatsApp for the fastest response, or email us at hello@zenqrmenu.com. We typically respond within a few hours." },
+  ];
+  const testimonials = [
+    { name: "Rajesh Kumar", restaurant: "Spice Garden, Bangalore", text: "Zen Menu transformed how we serve our customers. Setup took 5 minutes and our diners love the digital menu!", rating: 5 },
+    { name: "Priya Nair", restaurant: "Kerala Kitchen, Kochi", text: "We saved thousands on printing costs and can update our menu in real-time. Highly recommended!", rating: 5 },
+    { name: "Amit Sharma", restaurant: "The Urban Plate, Mumbai", text: "The QR code system is seamless. Our customers scan and order without any hassle. Great product!", rating: 5 },
+  ];
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -131,7 +85,7 @@ const ContactPage = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.name.trim() || !form.email.trim() || !form.message.trim()) {
-      toast.error("Please fill in all required fields");
+      toast.error(t("pages.contact.requiredFields"));
       return;
     }
     setSending(true);
@@ -140,9 +94,9 @@ const ContactPage = () => {
       const text = `*New Contact from Zen Menu Website*\n\n*Name:* ${form.name}\n*Email:* ${form.email}\n*Phone:* ${form.phone || "N/A"}\n*Restaurant:* ${form.restaurant || "N/A"}\n*Message:* ${form.message}`;
       window.open(`${WHATSAPP_LINK}?text=${encodeURIComponent(text)}`, "_blank");
       setSent(true);
-      toast.success("Opening WhatsApp to send your message!");
+      toast.success(t("pages.contact.openingWa"));
     } catch {
-      toast.error("Something went wrong. Please try again.");
+      toast.error(t("pages.contact.failed"));
     } finally {
       setSending(false);
     }
@@ -173,20 +127,20 @@ const ContactPage = () => {
             className="max-w-2xl mx-auto"
           >
             <h1 className="text-4xl md:text-5xl font-extrabold font-heading leading-tight tracking-tight">
-              Let's <span className="text-gradient">Get in Touch</span>
+              {t("pages.contact.heroT1")} <span className="text-gradient">{t("pages.contact.heroT2")}</span>
             </h1>
             <p className="mt-4 text-lg text-muted-foreground">
-              Have questions? Want a demo? We'd love to hear from you. Reach out and we'll respond within hours.
+              {t("pages.contact.heroSub")}
             </p>
               <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center items-center">
               <a href={`${WHATSAPP_LINK}?text=${encodeURIComponent("Hi, I'd like a free demo of Zen Menu!")}`} target="_blank" rel="noopener noreferrer">
                 <Button variant="hero" size="lg" className="text-base px-8">
-                  <MessageCircle className="mr-2 h-5 w-5" /> Chat on WhatsApp
+                  <MessageCircle className="mr-2 h-5 w-5" /> {t("pages.contact.chatWa")}
                 </Button>
               </a>
               <a href="#contact-form">
                 <Button variant="hero-outline" size="lg" className="text-base px-8">
-                  Send a Message <ArrowRight className="ml-1 h-4 w-4" />
+                  {t("pages.contact.sendMsgBtn")} <ArrowRight className="ml-1 h-4 w-4" />
                 </Button>
               </a>
             </div>
@@ -236,51 +190,51 @@ const ContactPage = () => {
               custom={0}
             >
               <h2 className="text-3xl font-bold font-heading mb-2">
-                Send Us a <span className="text-gradient">Message</span>
+                {t("pages.contact.sendT1")} <span className="text-gradient">{t("pages.contact.sendT2")}</span>
               </h2>
               <p className="text-muted-foreground mb-8">
-                Fill in the form and we'll get back to you within 24 hours.
+                {t("pages.contact.sendSub")}
               </p>
 
               {sent ? (
                 <div className="rounded-xl border bg-card p-8 text-center">
                   <CheckCircle2 className="h-16 w-16 text-primary mx-auto mb-4" />
-                  <h3 className="text-xl font-bold mb-2">Message Sent!</h3>
+                  <h3 className="text-xl font-bold mb-2">{t("pages.contact.sent")}</h3>
                   <p className="text-muted-foreground mb-4">
-                    Thank you for reaching out. We'll get back to you shortly.
+                    {t("pages.contact.sentBody")}
                   </p>
                   <Button variant="hero-outline" onClick={() => setSent(false)}>
-                    Send Another Message
+                    {t("pages.contact.sendAnother")}
                   </Button>
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-5 rounded-xl border bg-card p-6 md:p-8 shadow-card">
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="name">Name *</Label>
-                      <Input id="name" name="name" placeholder="Your name" value={form.name} onChange={handleChange} required maxLength={100} />
+                      <Label htmlFor="name">{t("pages.contact.fName")}</Label>
+                      <Input id="name" name="name" placeholder={t("pages.contact.fNamePh")} value={form.name} onChange={handleChange} required maxLength={100} />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="email">Email *</Label>
-                      <Input id="email" name="email" type="email" placeholder="you@example.com" value={form.email} onChange={handleChange} required maxLength={255} />
+                      <Label htmlFor="email">{t("pages.contact.fEmail")}</Label>
+                      <Input id="email" name="email" type="email" placeholder={t("pages.contact.fEmailPh")} value={form.email} onChange={handleChange} required maxLength={255} />
                     </div>
                   </div>
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="phone">Phone (optional)</Label>
-                      <Input id="phone" name="phone" type="tel" placeholder="+91-XXXXXXXXXX" value={form.phone} onChange={handleChange} maxLength={20} />
+                      <Label htmlFor="phone">{t("pages.contact.fPhone")}</Label>
+                      <Input id="phone" name="phone" type="tel" placeholder={t("pages.contact.fPhonePh")} value={form.phone} onChange={handleChange} maxLength={20} />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="restaurant">Restaurant Name</Label>
-                      <Input id="restaurant" name="restaurant" placeholder="Your restaurant" value={form.restaurant} onChange={handleChange} maxLength={100} />
+                      <Label htmlFor="restaurant">{t("pages.contact.fRest")}</Label>
+                      <Input id="restaurant" name="restaurant" placeholder={t("pages.contact.fRestPh")} value={form.restaurant} onChange={handleChange} maxLength={100} />
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="message">Message / Requirement *</Label>
-                    <Textarea id="message" name="message" placeholder="Tell us what you're looking for..." value={form.message} onChange={handleChange} required maxLength={1000} rows={4} />
+                    <Label htmlFor="message">{t("pages.contact.fMsg")}</Label>
+                    <Textarea id="message" name="message" placeholder={t("pages.contact.fMsgPh")} value={form.message} onChange={handleChange} required maxLength={1000} rows={4} />
                   </div>
                   <Button type="submit" variant="hero" className="w-full" disabled={sending}>
-                    {sending ? "Sending..." : <><Send className="mr-2 h-4 w-4" /> Send Message</>}
+                    {sending ? t("pages.contact.sending") : <><Send className="mr-2 h-4 w-4" /> {t("pages.contact.sendBtn")}</>}
                   </Button>
                 </form>
               )}
@@ -297,13 +251,13 @@ const ContactPage = () => {
             >
               <div className="rounded-xl border bg-card p-8 shadow-card">
                 <h3 className="text-2xl font-bold font-heading mb-3">
-                  Book a <span className="text-gradient">Free Demo</span>
+                  {t("pages.contact.demoT1")} <span className="text-gradient">{t("pages.contact.demoT2")}</span>
                 </h3>
                 <p className="text-muted-foreground mb-6">
-                  See Zen Menu in action! We'll walk you through the platform and show you how easy it is to digitize your restaurant menu.
+                  {t("pages.contact.demoSub")}
                 </p>
                 <ul className="space-y-3 mb-6">
-                  {["Personalized walkthrough", "Setup assistance included", "No commitment required", "Takes just 15 minutes"].map((item) => (
+                  {[t("pages.contact.demoFeat1"), t("pages.contact.demoFeat2"), t("pages.contact.demoFeat3"), t("pages.contact.demoFeat4")].map((item) => (
                     <li key={item} className="flex items-center gap-3 text-sm">
                       <CheckCircle2 className="h-5 w-5 text-primary flex-shrink-0" />
                       <span>{item}</span>
@@ -312,19 +266,19 @@ const ContactPage = () => {
                 </ul>
                 <a href={`${WHATSAPP_LINK}?text=${encodeURIComponent("Hi! I'd like to book a free demo of Zen Menu for my restaurant.")}`} target="_blank" rel="noopener noreferrer">
                   <Button variant="hero" className="w-full" size="lg">
-                    <MessageCircle className="mr-2 h-5 w-5" /> Book Free Demo on WhatsApp
+                    <MessageCircle className="mr-2 h-5 w-5" /> {t("pages.contact.demoBtn")}
                   </Button>
                 </a>
               </div>
 
               <div className="rounded-xl border bg-card p-8 shadow-card">
-                <h3 className="text-lg font-bold mb-4">Why Restaurants Choose Us</h3>
+                <h3 className="text-lg font-bold mb-4">{t("pages.contact.whyTitle")}</h3>
                 <div className="grid grid-cols-2 gap-4">
                   {[
-                    { icon: Users, label: "100+ Restaurants", sub: "Trust Zen Menu" },
-                    { icon: Clock, label: "< 10 Minutes", sub: "To go live" },
-                    { icon: Star, label: "4.9/5 Rating", sub: "Customer satisfaction" },
-                    { icon: CheckCircle2, label: "99.9% Uptime", sub: "Always available" },
+                    { icon: Users, label: t("pages.contact.stat1L"), sub: t("pages.contact.stat1S") },
+                    { icon: Clock, label: t("pages.contact.stat2L"), sub: t("pages.contact.stat2S") },
+                    { icon: Star, label: t("pages.contact.stat3L"), sub: t("pages.contact.stat3S") },
+                    { icon: CheckCircle2, label: t("pages.contact.stat4L"), sub: t("pages.contact.stat4S") },
                   ].map((stat) => (
                     <div key={stat.label} className="text-center p-3">
                       <stat.icon className="h-6 w-6 text-primary mx-auto mb-2" />
@@ -351,17 +305,17 @@ const ContactPage = () => {
             className="text-center max-w-2xl mx-auto mb-12"
           >
             <h2 className="text-3xl md:text-4xl font-bold font-heading">
-              Trusted by <span className="text-gradient">Restaurant Owners</span>
+              {t("pages.contact.testT1")} <span className="text-gradient">{t("pages.contact.testT2")}</span>
             </h2>
             <p className="mt-4 text-muted-foreground text-lg">
-              See what our customers have to say about Zen Menu.
+              {t("pages.contact.testSub")}
             </p>
           </motion.div>
 
           <div className="grid md:grid-cols-3 gap-6">
-            {testimonials.map((t, i) => (
+            {testimonials.map((item, i) => (
               <motion.div
-                key={t.name}
+                key={item.name}
                 initial="hidden"
                 whileInView="visible"
                 viewport={{ once: true }}
@@ -370,14 +324,14 @@ const ContactPage = () => {
                 className="rounded-xl border bg-card p-6 shadow-card"
               >
                 <div className="flex gap-1 mb-3">
-                  {Array.from({ length: t.rating }).map((_, j) => (
+                  {Array.from({ length: item.rating }).map((_, j) => (
                     <Star key={j} className="h-4 w-4 fill-primary text-primary" />
                   ))}
                 </div>
-                <p className="text-sm text-muted-foreground mb-4 italic">"{t.text}"</p>
+                <p className="text-sm text-muted-foreground mb-4 italic">"{item.text}"</p>
                 <div>
-                  <p className="font-semibold text-sm">{t.name}</p>
-                  <p className="text-xs text-muted-foreground">{t.restaurant}</p>
+                  <p className="font-semibold text-sm">{item.name}</p>
+                  <p className="text-xs text-muted-foreground">{item.restaurant}</p>
                 </div>
               </motion.div>
             ))}
@@ -397,7 +351,7 @@ const ContactPage = () => {
             className="text-center mb-12"
           >
             <h2 className="text-3xl md:text-4xl font-bold font-heading">
-              Frequently Asked <span className="text-gradient">Questions</span>
+              {t("pages.contact.faqT1")} <span className="text-gradient">{t("pages.contact.faqT2")}</span>
             </h2>
           </motion.div>
 
@@ -435,9 +389,9 @@ const ContactPage = () => {
             className="text-center mb-8"
           >
             <h2 className="text-3xl font-bold font-heading">
-              Find <span className="text-gradient">Us</span>
+              {t("pages.contact.mapT1")} <span className="text-gradient">{t("pages.contact.mapT2")}</span>
             </h2>
-            <p className="mt-2 text-muted-foreground">Gokulam, Mysore, Karnataka, India</p>
+            <p className="mt-2 text-muted-foreground">{t("pages.contact.mapSub")}</p>
           </motion.div>
           <div className="rounded-xl overflow-hidden shadow-card border">
             <iframe
