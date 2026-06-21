@@ -447,12 +447,12 @@ const MenuViewPage = () => {
                     <PartyPopper className="h-5 w-5 text-primary" />
                   </div>
                   <div className="flex-1">
-                    <h3 className="font-semibold text-sm">Order #{order.id} Completed</h3>
+                    <h3 className="font-semibold text-sm">{t("pages.menuView.orderHash")}{order.id} {t("pages.menuView.completedTitle")}</h3>
                     <p className="text-xs text-muted-foreground mt-0.5">
-                      Enjoy your meal! You can keep ordering anytime from the menu below.
+                      {t("pages.menuView.completedSub")}
                     </p>
                     <Button size="sm" variant="outline" className="mt-3 h-8 text-xs" onClick={() => dismissOrder(order.id)}>
-                      Dismiss
+                      {t("pages.menuView.dismiss")}
                     </Button>
                   </div>
                 </div>
@@ -462,10 +462,10 @@ const MenuViewPage = () => {
                     <X className="h-5 w-5 text-destructive" />
                   </div>
                   <div className="flex-1">
-                    <h3 className="font-semibold text-sm">Order #{order.id} Cancelled</h3>
-                    <p className="text-xs text-muted-foreground mt-0.5">Please speak to staff if you need help.</p>
+                    <h3 className="font-semibold text-sm">{t("pages.menuView.orderHash")}{order.id} {t("pages.menuView.cancelledTitle")}</h3>
+                    <p className="text-xs text-muted-foreground mt-0.5">{t("pages.menuView.cancelledSub")}</p>
                     <Button size="sm" variant="outline" className="mt-3 h-8 text-xs" onClick={() => dismissOrder(order.id)}>
-                      Dismiss
+                      {t("pages.menuView.dismiss")}
                     </Button>
                   </div>
                 </div>
