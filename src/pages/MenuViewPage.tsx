@@ -627,8 +627,8 @@ const MenuViewPage = () => {
           <div className="max-w-lg mx-auto">
             <Button variant="hero" className="w-full py-6 text-base shadow-xl" onClick={() => setShowCart(true)}>
               <ShoppingCart className="h-5 w-5 mr-2" />
-              {totalItems} item{totalItems > 1 ? "s" : ""} · ₹{totalPrice}
-              <span className="ml-auto text-sm opacity-80">View Cart →</span>
+              {totalItems} {totalItems > 1 ? t("pages.menuView.itemsOther") : t("pages.menuView.itemsOne")} · ₹{totalPrice}
+              <span className="ml-auto text-sm opacity-80">{t("pages.menuView.viewCart")}</span>
             </Button>
           </div>
         </motion.div>
