@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import SEO from "@/components/SEO";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, QrCode, Utensils, BarChart3, Smartphone } from "lucide-react";
 import heroImage from "@/assets/hero-illustration.jpg";
@@ -73,6 +74,7 @@ const fadeUp = {
 };
 
 const LandingPage = () => {
+  const { t } = useTranslation();
   const [plans, setPlans] = useState(fallbackPlans);
 
   useEffect(() => {
@@ -132,26 +134,25 @@ const LandingPage = () => {
               transition={{ duration: 0.6 }}
             >
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold font-heading leading-tight tracking-tight">
-                Digital Menus,<br className="hidden lg:inline" />{" "}
-                <span className="text-gradient">Made Simple</span>
+                {t("landing.heroTitle1")}<br className="hidden lg:inline" />{" "}
+                <span className="text-gradient">{t("landing.heroTitle2")}</span>
               </h1>
               <p className="mt-6 text-lg text-muted-foreground max-w-lg">
-                Create beautiful QR code menus for your restaurant in minutes. 
-                Go contactless, reduce printing costs, and update your menu anytime — from anywhere.
+                {t("landing.heroSub")}
               </p>
               <div className="mt-8 flex flex-wrap gap-4">
                 <Link to="/register">
                   <Button variant="hero" size="lg" className="text-base px-8">
-                    Get Started Free <ArrowRight className="ml-1 h-4 w-4" />
+                    {t("landing.ctaPrimary")} <ArrowRight className="ml-1 h-4 w-4 rtl:rotate-180" />
                   </Button>
                 </Link>
                 <a href="#how-it-works">
                   <Button variant="hero-outline" size="lg" className="text-base px-8">
-                    See How It Works
+                    {t("landing.ctaSecondary")}
                   </Button>
                 </a>
               </div>
-              <p className="mt-4 text-sm text-muted-foreground">No credit card required • Free forever plan</p>
+              <p className="mt-4 text-sm text-muted-foreground">{t("landing.noCard")}</p>
             </motion.div>
 
             <motion.div
@@ -186,10 +187,10 @@ const LandingPage = () => {
             className="text-center max-w-2xl mx-auto mb-16"
           >
             <h2 className="text-3xl md:text-4xl font-bold font-heading">
-              Everything You Need to Go <span className="text-gradient">Digital</span>
+              {t("landing.featuresTitle1")} <span className="text-gradient">{t("landing.featuresTitle2")}</span>
             </h2>
             <p className="mt-4 text-muted-foreground text-lg">
-              Powerful tools to create, manage, and share your restaurant menu with ease.
+              {t("landing.featuresSub")}
             </p>
           </motion.div>
 
@@ -227,10 +228,10 @@ const LandingPage = () => {
             className="text-center max-w-2xl mx-auto mb-16"
           >
             <h2 className="text-3xl md:text-4xl font-bold font-heading">
-              Get Started in <span className="text-gradient">3 Easy Steps</span>
+              {t("landing.stepsTitle1")} <span className="text-gradient">{t("landing.stepsTitle2")}</span>
             </h2>
             <p className="mt-4 text-muted-foreground text-lg">
-              From signup to serving digital menus — it takes less than 10 minutes.
+              {t("landing.stepsSub")}
             </p>
           </motion.div>
 
@@ -278,10 +279,10 @@ const LandingPage = () => {
             className="text-center max-w-2xl mx-auto mb-16"
           >
             <h2 className="text-3xl md:text-4xl font-bold font-heading">
-              Simple, <span className="text-gradient">Transparent Pricing</span>
+              {t("landing.pricingTitle1")} <span className="text-gradient">{t("landing.pricingTitle2")}</span>
             </h2>
             <p className="mt-4 text-muted-foreground text-lg">
-              Start free and upgrade as your business grows.
+              {t("landing.pricingSub")}
             </p>
           </motion.div>
 
@@ -302,7 +303,7 @@ const LandingPage = () => {
               >
                 {plan.popular && (
                   <span className="absolute -top-3 left-1/2 -translate-x-1/2 gradient-primary text-primary-foreground text-xs font-semibold px-4 py-1 rounded-full">
-                    Most Popular
+                    {t("landing.popular")}
                   </span>
                 )}
                 <h3 className="text-xl font-bold">{plan.name}</h3>
@@ -336,14 +337,14 @@ const LandingPage = () => {
       <section className="py-20 gradient-primary">
         <div className="container text-center">
           <h2 className="text-3xl md:text-4xl font-bold text-primary-foreground font-heading">
-            Ready to Modernize Your Menu?
+            {t("landing.ctaTitle")}
           </h2>
           <p className="mt-4 text-primary-foreground/80 text-lg max-w-lg mx-auto">
-            Join hundreds of restaurants already using Zen Menu to serve their customers a better dining experience.
+            {t("landing.ctaSub")}
           </p>
           <Link to="/register">
             <Button variant="hero-outline" size="lg" className="mt-8 bg-white text-primary border-2 border-white hover:bg-primary-foreground/10 hover:text-primary-foreground">
-              Get Started Free <ArrowRight className="ml-2 h-4 w-4" />
+              {t("landing.ctaPrimary")} <ArrowRight className="ml-2 h-4 w-4 rtl:rotate-180" />
             </Button>
           </Link>
         </div>
