@@ -254,12 +254,12 @@ const PricingPage = () => {
                     >
                       {isCurrentPlan && (
                         <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 gradient-primary text-primary-foreground text-xs font-bold px-5 py-1.5 rounded-full shadow-sm">
-                          Current Plan
+                          {t("pages.pricing.currentPlan")}
                         </span>
                       )}
                       {!isCurrentPlan && plan.popular && (
                         <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 gradient-primary text-primary-foreground text-xs font-bold px-5 py-1.5 rounded-full shadow-sm">
-                          Most Popular
+                          {t("pages.pricing.mostPopular")}
                         </span>
                       )}
 
