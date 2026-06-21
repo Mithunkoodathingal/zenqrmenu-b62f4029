@@ -38,6 +38,47 @@ type Dict = {
   auth: { login: string; loggingIn: string; signup: string; createAccount: string; creating: string; usernameOrEmail: string; username: string; email: string; password: string; confirmPassword: string; or: string; forgot: string; noAccount: string; haveAccount: string; signupLink: string; loginLink: string; welcomeBack: string; loginFailed: string; checkEmail: string; checkEmailSub: string; sentTo: string; goToLogin: string; resend: string; resending: string; resentSpam: string; emailVerified: string; emailVerifiedSub: string; continueLogin: string };
   menu: { loading: string; empty: string; addToCart: string; viewCart: string };
   common: { error: string; serverError: string };
+  // Page-level strings. Optional so existing language dicts remain valid;
+  // missing keys cleanly fall back to English via i18next fallbackLng.
+  pages?: PagesDict;
+};
+
+type FeatureItem = { t: string; d: string };
+type PagesDict = {
+  about: { title1: string; title2: string; hero: string; storyTitle: string; storyBody: string; believeTitle: string; believeBody: string; cta: string };
+  features: { title1: string; title2: string; sub: string; items: Record<"qr"|"menuMgmt"|"mobile"|"analytics"|"brand"|"secure"|"instant"|"kitchen"|"tracking"|"multi"|"payments"|"support", FeatureItem> };
+  pricing: { title1: string; title2: string; sub: string; secured: string; processing: string; activePlan: string; currentHigher: string; startFree: string; contactUs: string; upgrade: string; subscribe: string; subscribeNow: string; currentPlan: string; mostPopular: string; upTo: string; tables: string };
+  contact: {
+    heroT1: string; heroT2: string; heroSub: string; chatWa: string; sendMsgBtn: string;
+    methods: { emailT: string; emailD: string; waT: string; waD: string; chatT: string; chatD: string; chatDetail: string; mapT: string; mapD: string; mapDetail: string };
+    sendT1: string; sendT2: string; sendSub: string; sent: string; sentBody: string; sendAnother: string;
+    fName: string; fEmail: string; fPhone: string; fRest: string; fMsg: string;
+    fNamePh: string; fEmailPh: string; fPhonePh: string; fRestPh: string; fMsgPh: string;
+    sending: string; sendBtn: string;
+    demoT1: string; demoT2: string; demoSub: string; demoFeat1: string; demoFeat2: string; demoFeat3: string; demoFeat4: string; demoBtn: string;
+    whyTitle: string; stat1L: string; stat1S: string; stat2L: string; stat2S: string; stat3L: string; stat3S: string; stat4L: string; stat4S: string;
+    testT1: string; testT2: string; testSub: string;
+    faqT1: string; faqT2: string;
+    mapT1: string; mapT2: string; mapSub: string;
+    requiredFields: string; openingWa: string; failed: string;
+  };
+  privacy: { title: string; updated: string; s1T: string; s1B: string; s2T: string; s2B: string; s3T: string; s3B: string; s4T: string; s4B: string; s5T: string; s5B: string };
+  terms: { title: string; updated: string; s1T: string; s1B: string; s2T: string; s2B: string; s3T: string; s3B: string; s4T: string; s4B: string; s5T: string; s5B: string; s6T: string; s6B: string };
+  refund: { title: string; updated: string; intro: string; s1T: string; s1B: string; s2T: string; s2B: string; s3T: string; s3B: string; s4T: string; s4B: string; s5T: string; s5B: string };
+  cancellation: { title: string; updated: string; intro: string; s1T: string; s1B: string; s2T: string; s2B: string; s2L1: string; s2L2: string; s2L3: string; s3T: string; s3B: string; s4T: string; s4B: string };
+  menuView: {
+    invalidLink: string; invalidLinkBody: string; menuNotFound: string; menuLoadFail: string;
+    tableId: string; table: string; all: string; noItems: string; add: string; viewCart: string;
+    itemsOne: string; itemsOther: string;
+    yourOrder: string; orderPlaced: string; orderPlacedSub: string; each: string;
+    optionalDetails: string; name: string; phone: string; yourName: string; phoneNumber: string;
+    total: string; placing: string; placeOrder: string;
+    kitchenStatus: string; orderHash: string; wantMore: string; dismiss: string;
+    completedTitle: string; completedSub: string; cancelledTitle: string; cancelledSub: string;
+    stReceived: string; stReceivedD: string; stConfirmed: string; stConfirmedD: string;
+    stPreparing: string; stPreparingD: string; stReady: string; stReadyD: string;
+    stCompleted: string; stCompletedD: string;
+  };
 };
 
 const en: Dict = {
