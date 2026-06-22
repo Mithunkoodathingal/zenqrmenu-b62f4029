@@ -587,7 +587,13 @@ const MenuViewPage = () => {
                     </div>
                     <div className="flex flex-col items-center gap-2">
                       {imgUrl && (
-                        <img src={imgUrl} alt={item.name} className="w-20 h-20 rounded-lg object-cover" />
+                        <button
+                          onClick={() => setSelectedImage({ url: imgUrl, name: item.name })}
+                          className="w-20 h-20 rounded-lg overflow-hidden ring-0 focus:outline-none focus:ring-2 focus:ring-primary/60 transition-transform hover:scale-105 active:scale-95"
+                          aria-label={`View ${item.name} image`}
+                        >
+                          <img src={imgUrl} alt={item.name} className="w-full h-full object-cover" />
+                        </button>
                       )}
                       {qty === 0 ? (
                         <Button
