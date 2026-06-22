@@ -117,7 +117,25 @@ const PricingPage = () => {
       .finally(() => setLoading(false));
   }, []);
 
-  const normalizedPlans = useMemo(() => plans.map(normalizePlan), [plans]);
+  const DEFAULT_TABLE_LIMITS_BY_NAME: Record<string, number> = {
+    free: 5,
+    basic: 10,
+    pro: 10,
+    standard: 20,
+    enterprise: 100,
+  };
+  const normalizedPlans = useMemo(
+    () =>
+      plans.map((p) => {
+        const n = normalizePlan(p);
+        if (!n.table_limit) {
+          n.table_limit = DEFAULT_TABLE_LIMITS_BY_NAME[normalizePlanName(n.name)];
+        }
+        return n;
+      }),
+    [plans],
+  );
+
 
   const isCurrentPlanCheck = (planName: string) => {
     const n = normalizePlanName(planName);
