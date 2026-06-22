@@ -28,17 +28,18 @@ const fallbackPlans: Plan[] = [
     name: "Free",
     price: 0,
     period: "/month",
-    features: ["1 Restaurant", "Up to 20 menu items", "5 QR codes", "Basic analytics"],
+    table_limit: 5,
+    features: ["1 Restaurant", "Up to 20 menu items", "Basic analytics"],
   },
   {
     id: "basic",
     name: "Basic",
     price: 100,
     period: "/month",
+    table_limit: 10,
     features: [
       "Unlimited scans",
       "Unlimited categories & items",
-      "Up to 10 QR codes",
     ],
     popular: true,
   },
@@ -47,10 +48,10 @@ const fallbackPlans: Plan[] = [
     name: "Standard",
     price: 200,
     period: "/month",
+    table_limit: 20,
     features: [
       "Unlimited scans",
       "Unlimited categories & items",
-      "Up to 20 QR codes",
     ],
   },
   {
@@ -58,14 +59,15 @@ const fallbackPlans: Plan[] = [
     name: "Enterprise",
     price: 500,
     period: "/month",
+    table_limit: 100,
     features: [
       "Ideal for hotels",
       "Unlimited scans",
       "Unlimited categories & items",
-      "Up to 100 QR codes",
     ],
   },
 ];
+
 
 const normalizePlanName = (value?: string | null) => value?.trim().toLowerCase() ?? "";
 
