@@ -40,6 +40,7 @@ export interface RazorpayOrder {
   razorpay_key?: string;
   currency?: string;
   free?: boolean;
+  prefill?: { name?: string; email?: string; contact?: string };
 }
 
 export interface PaymentVerification {

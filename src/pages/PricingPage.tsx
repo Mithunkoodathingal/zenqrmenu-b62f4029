@@ -185,25 +185,29 @@ const PricingPage = () => {
         return;
       }
 
-      openRazorpayCheckout(order, {
-        onSuccess: async (response) => {
-          try {
-            await verifyPayment({
-              razorpay_order_id: response.razorpay_order_id,
-              razorpay_payment_id: response.razorpay_payment_id,
-              razorpay_signature: response.razorpay_signature,
-            });
-            persistPlanSubscription(plan);
-            navigate("/payment-success");
-          } catch {
-            navigate("/payment-failure");
-          }
+      openRazorpayCheckout(
+        order,
+        {
+          onSuccess: async (response) => {
+            try {
+              await verifyPayment({
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+              });
+              persistPlanSubscription(plan);
+              navigate("/payment-success");
+            } catch {
+              navigate("/payment-failure");
+            }
+          },
+          onFailure: () => {
+            toast({ title: "Payment Cancelled", description: "You cancelled the payment. No charges were made.", variant: "destructive" });
+            setPayingPlanId(null);
+          },
         },
-        onFailure: () => {
-          toast({ title: "Payment Cancelled", description: "You cancelled the payment. No charges were made.", variant: "destructive" });
-          setPayingPlanId(null);
-        },
-      });
+        order.prefill
+      );
     } catch (err: unknown) {
       if (err instanceof Error && err.message === "LOGIN_REQUIRED") {
         toast({ title: "Login Required", description: "Please log in to subscribe to a plan.", variant: "destructive" });
