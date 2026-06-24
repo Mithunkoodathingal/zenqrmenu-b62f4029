@@ -18,7 +18,9 @@ import {
   Loader2,
   Check,
   X,
+  Sparkles,
 } from "lucide-react";
+import AIMenuImportDialog from "./AIMenuImportDialog";
 import { useCategories, useMenuItems, useMenuMutations } from "@/hooks/useMenuData";
 import { resolveMenuImageUrl, createMenuItemWithProgress, type ApiMenuItem, type MenuItemInput } from "@/lib/menuApi";
 import { Progress } from "@/components/ui/progress";
@@ -75,6 +77,7 @@ const MenuManager = ({ onNavigateToRestaurant, onFirstItemCreated }: { onNavigat
   const [editingItem, setEditingItem] = useState<number | null>(null);
   const [editForm, setEditForm] = useState<MenuItemFormState>(createEmptyItemForm());
   const [showSubscriptionDialog, setShowSubscriptionDialog] = useState(false);
+  const [showAIImport, setShowAIImport] = useState(false);
   
 
   useEffect(() => {
@@ -313,7 +316,14 @@ const MenuManager = ({ onNavigateToRestaurant, onFirstItemCreated }: { onNavigat
     <div>
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-xl sm:text-2xl font-bold font-heading">Manage Menu</h1>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <Button
+            size="sm"
+            onClick={() => setShowAIImport(true)}
+            className="bg-gradient-to-r from-primary to-primary/70 text-primary-foreground hover:opacity-90 shadow-sm"
+          >
+            <Sparkles className="mr-1 h-4 w-4" /> Create Menu with AI
+          </Button>
           <Button variant="outline" size="sm" onClick={() => { setShowAddItem(false); setShowAddCategory((prev) => !prev); }}>
             <Plus className="mr-1 h-4 w-4" /> Category
           </Button>
@@ -322,6 +332,15 @@ const MenuManager = ({ onNavigateToRestaurant, onFirstItemCreated }: { onNavigat
           </Button>
         </div>
       </div>
+
+      <AIMenuImportDialog
+        open={showAIImport}
+        onOpenChange={setShowAIImport}
+        onDone={() => {
+          queryClient.invalidateQueries({ queryKey: ["categories"] });
+          queryClient.invalidateQueries({ queryKey: ["menuItems"] });
+        }}
+      />
 
       {showAddCategory && (
         <Card className="mb-4 p-4 shadow-card">
