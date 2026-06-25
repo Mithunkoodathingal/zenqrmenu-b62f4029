@@ -74,30 +74,39 @@ export default function AIMenuImportDialog({ open, onOpenChange, onDone }: Props
     try {
       setStage("uploading");
       setProgress(10);
-      await new Promise((r) => setTimeout(r, 500));
-
-      setStage("reading");
-      setProgress(25);
-      await new Promise((r) => setTimeout(r, 700));
 
       setStage("extracting");
-      setProgress(45);
-      const raw = await mockExtractMenu(file);
-      const cleaned = sanitizeExtracted(raw);
+      setProgress(30);
+      let extracted: ExtractedItem[];
+      try {
+        extracted = await extractMenuFromFile(file);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : "Unable to read menu. Please try another image or PDF.";
+        toast({
+          title: "Extraction failed",
+          description: msg === "LOGIN_REQUIRED" ? "Please log in again and retry." : msg,
+          variant: "destructive",
+        });
+        setStage("upload");
+        return;
+      }
 
       setStage("fetching-images");
-      setProgress(65);
-      // Fetch images in parallel but cap concurrency to be gentle
-      const withImages: ExtractedItem[] = [];
+      setProgress(60);
+      const withImages: ExtractedItem[] = [...extracted];
       const concurrency = 4;
       let idx = 0;
       const workers = Array.from({ length: concurrency }).map(async () => {
-        while (idx < cleaned.length) {
+        while (idx < withImages.length) {
           const my = idx++;
-          const it = cleaned[my];
-          const url = await searchFoodImage(it.name);
-          withImages[my] = { ...it, image_url: url };
-          setProgress((p) => Math.min(90, p + 25 / cleaned.length));
+          const it = withImages[my];
+          try {
+            const img = await fetchImageForItem(it);
+            withImages[my] = { ...it, ...img };
+          } catch {
+            withImages[my] = { ...it, image_url: FOOD_PLACEHOLDER, image_file: null };
+          }
+          setProgress((p) => Math.min(95, p + 35 / withImages.length));
         }
       });
       await Promise.all(workers);
