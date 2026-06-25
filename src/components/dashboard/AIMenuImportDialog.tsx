@@ -521,7 +521,7 @@ function ReviewStep({
           <Card className="p-6 text-center text-sm text-muted-foreground">No items left.</Card>
         )}
         {items.map((it) => (
-          <Card key={it.id} className="p-3 sm:p-4">
+          <Card key={it.id} className={`p-3 sm:p-4 ${it.price === null || isNaN(Number(it.price)) ? "border-destructive ring-1 ring-destructive/40" : ""}`}>
             <div className="flex flex-col sm:flex-row gap-3">
               {/* Image */}
               <div className="shrink-0">
