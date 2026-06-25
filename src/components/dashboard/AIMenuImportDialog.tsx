@@ -196,18 +196,18 @@ export default function AIMenuImportDialog({ open, onOpenChange, onDone }: Props
         if (!categoryId) continue;
         const payload: MenuItemInput = {
           name: it.name,
-          price: Number(it.price),
+          price: Number.isFinite(Number(it.price)) ? Number(it.price) : 0,
           description: it.description,
           category: categoryId,
           is_paused: false,
           is_veg: it.is_veg,
-          ...(it.image_url ? { image: it.image_url } : {}),
+          ...(it.image_file ? { image: it.image_file } : {}),
         };
         try {
           await createMenuItem(payload);
         } catch (e) {
-          // Retry once without image if the URL was rejected
-          if (it.image_url) {
+          // Retry once without image if upload was rejected
+          if (it.image_file) {
             try {
               await createMenuItem({ ...payload, image: null });
             } catch (e2) {
