@@ -10,7 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Loader2, Sparkles, Upload, Trash2, RefreshCw, ImageIcon, FileText, Check, ArrowLeft } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { createCategory, createMenuItem, type MenuItemInput } from "@/lib/menuApi";
-import { mockExtractMenu, sanitizeExtracted, searchFoodImage, type ExtractedItem } from "@/lib/aiMenuImport";
+import { extractMenuFromFile, fetchImageForItem, FOOD_PLACEHOLDER, type ExtractedItem } from "@/lib/aiMenuImport";
 
 type Stage =
   | "upload"
@@ -74,30 +74,39 @@ export default function AIMenuImportDialog({ open, onOpenChange, onDone }: Props
     try {
       setStage("uploading");
       setProgress(10);
-      await new Promise((r) => setTimeout(r, 500));
-
-      setStage("reading");
-      setProgress(25);
-      await new Promise((r) => setTimeout(r, 700));
 
       setStage("extracting");
-      setProgress(45);
-      const raw = await mockExtractMenu(file);
-      const cleaned = sanitizeExtracted(raw);
+      setProgress(30);
+      let extracted: ExtractedItem[];
+      try {
+        extracted = await extractMenuFromFile(file);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : "Unable to read menu. Please try another image or PDF.";
+        toast({
+          title: "Extraction failed",
+          description: msg === "LOGIN_REQUIRED" ? "Please log in again and retry." : msg,
+          variant: "destructive",
+        });
+        setStage("upload");
+        return;
+      }
 
       setStage("fetching-images");
-      setProgress(65);
-      // Fetch images in parallel but cap concurrency to be gentle
-      const withImages: ExtractedItem[] = [];
+      setProgress(60);
+      const withImages: ExtractedItem[] = [...extracted];
       const concurrency = 4;
       let idx = 0;
       const workers = Array.from({ length: concurrency }).map(async () => {
-        while (idx < cleaned.length) {
+        while (idx < withImages.length) {
           const my = idx++;
-          const it = cleaned[my];
-          const url = await searchFoodImage(it.name);
-          withImages[my] = { ...it, image_url: url };
-          setProgress((p) => Math.min(90, p + 25 / cleaned.length));
+          const it = withImages[my];
+          try {
+            const img = await fetchImageForItem(it);
+            withImages[my] = { ...it, ...img };
+          } catch {
+            withImages[my] = { ...it, image_url: FOOD_PLACEHOLDER, image_file: null };
+          }
+          setProgress((p) => Math.min(95, p + 35 / withImages.length));
         }
       });
       await Promise.all(workers);
@@ -133,9 +142,11 @@ export default function AIMenuImportDialog({ open, onOpenChange, onDone }: Props
     setItems((prev) => prev.map((i) => (i.category === from ? { ...i, category: target } : i)));
   };
 
-  const refreshImage = async (id: string, name: string) => {
-    const url = await searchFoodImage(name);
-    updateItem(id, { image_url: url });
+  const refreshImage = async (id: string) => {
+    const target = items.find((i) => i.id === id);
+    if (!target) return;
+    const img = await fetchImageForItem(target);
+    updateItem(id, { image_url: img.image_url, image_file: img.image_file });
   };
 
   const handleCreate = async () => {
@@ -143,11 +154,13 @@ export default function AIMenuImportDialog({ open, onOpenChange, onDone }: Props
       toast({ title: "Nothing to create", description: "Add at least one item.", variant: "destructive" });
       return;
     }
-    // Validate prices
-    const missingPrice = items.find((i) => i.price === null || isNaN(Number(i.price)));
-    if (missingPrice) {
-      toast({ title: "Price missing", description: `Set a price for "${missingPrice.name}".`, variant: "destructive" });
-      return;
+    // Validate prices — highlight + require explicit confirmation if any missing.
+    const missingCount = items.filter((i) => i.price === null || isNaN(Number(i.price))).length;
+    if (missingCount > 0) {
+      const ok = window.confirm(
+        `${missingCount} item${missingCount > 1 ? "s are" : " is"} missing a price (highlighted in red). Import anyway with price set to 0?`,
+      );
+      if (!ok) return;
     }
 
     try {
@@ -183,18 +196,18 @@ export default function AIMenuImportDialog({ open, onOpenChange, onDone }: Props
         if (!categoryId) continue;
         const payload: MenuItemInput = {
           name: it.name,
-          price: Number(it.price),
+          price: Number.isFinite(Number(it.price)) ? Number(it.price) : 0,
           description: it.description,
           category: categoryId,
           is_paused: false,
           is_veg: it.is_veg,
-          ...(it.image_url ? { image: it.image_url } : {}),
+          ...(it.image_file ? { image: it.image_file } : {}),
         };
         try {
           await createMenuItem(payload);
         } catch (e) {
-          // Retry once without image if the URL was rejected
-          if (it.image_url) {
+          // Retry once without image if upload was rejected
+          if (it.image_file) {
             try {
               await createMenuItem({ ...payload, image: null });
             } catch (e2) {
@@ -463,7 +476,7 @@ function ReviewStep({
   onDelete: (id: string) => void;
   onMergeCategory: (from: string, to: string) => void;
   onRenameCategory: (from: string, to: string) => void;
-  onRefreshImage: (id: string, name: string) => void;
+  onRefreshImage: (id: string) => void;
 }) {
   const [imageEditFor, setImageEditFor] = useState<string | null>(null);
   return (
@@ -508,7 +521,7 @@ function ReviewStep({
           <Card className="p-6 text-center text-sm text-muted-foreground">No items left.</Card>
         )}
         {items.map((it) => (
-          <Card key={it.id} className="p-3 sm:p-4">
+          <Card key={it.id} className={`p-3 sm:p-4 ${it.price === null || isNaN(Number(it.price)) ? "border-destructive ring-1 ring-destructive/40" : ""}`}>
             <div className="flex flex-col sm:flex-row gap-3">
               {/* Image */}
               <div className="shrink-0">
@@ -522,7 +535,7 @@ function ReviewStep({
                   )}
                 </div>
                 <div className="mt-1 flex items-center gap-1">
-                  <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={() => onRefreshImage(it.id, it.name)}>
+                  <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={() => onRefreshImage(it.id)}>
                     <RefreshCw className="h-3 w-3 mr-1" /> Auto
                   </Button>
                   <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={() => setImageEditFor(imageEditFor === it.id ? null : it.id)}>

@@ -1,4 +1,4 @@
-import { authHeaders, authFetch } from "./auth";
+import { authHeaders, authFetch, getToken, refreshAccessToken } from "./auth";
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://api.zenqrmenu.com";
 
@@ -9,72 +9,136 @@ export interface ExtractedItem {
   description: string;
   is_veg: boolean;
   price: number | null;
-  image_url?: string;
+  image_url?: string;            // preview URL (object URL or remote)
+  image_file?: File | null;      // downloaded image, sent to createMenuItem
+  image_search_term?: string;    // primary search term from backend
+  image_search_terms?: string[]; // alternates
+  confidence?: number;
 }
 
-const FOOD_PLACEHOLDER =
+export const FOOD_PLACEHOLDER =
   "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=600&q=70";
+
+interface RawExtractedItem {
+  category?: string;
+  item_name?: string;
+  description?: string;
+  veg_or_nonveg?: string;
+  price?: number | string | null;
+  confidence?: number;
+  image_search_term?: string;
+  image_search_terms?: string[];
+}
+
+/**
+ * Real AI extraction via Django backend.
+ * POST /menu/api/ai-import/extract/  (multipart/form-data, field: file)
+ */
+export async function extractMenuFromFile(file: File): Promise<ExtractedItem[]> {
+  const form = new FormData();
+  form.append("file", file);
+
+  const url = `${BASE_URL}/menu/api/ai-import/extract/`;
+
+  // Use XHR-free path: authFetch handles JWT refresh on 401.
+  const res = await authFetch(url, {
+    method: "POST",
+    headers: { Accept: "application/json", ...authHeaders() },
+    credentials: "include",
+    body: form,
+  });
+
+  if (res.status === 401) throw new Error("LOGIN_REQUIRED");
+  if (!res.ok) {
+    throw new Error("Unable to read menu. Please try another image or PDF.");
+  }
+
+  let data: { success?: boolean; items?: RawExtractedItem[] };
+  try {
+    data = await res.json();
+  } catch {
+    throw new Error("Unable to read menu. Please try another image or PDF.");
+  }
+
+  if (!data?.success || !Array.isArray(data.items) || data.items.length === 0) {
+    throw new Error("Unable to read menu. Please try another image or PDF.");
+  }
+
+  return data.items.map((raw, i) => {
+    const isVeg = (raw.veg_or_nonveg || "").toLowerCase().includes("non") ? false : true;
+    const priceNum =
+      raw.price === null || raw.price === undefined || raw.price === ""
+        ? null
+        : Number(raw.price);
+    return {
+      id: `${Date.now()}-${i}`,
+      name: (raw.item_name || "").trim() || "Untitled item",
+      category: (raw.category || "").trim() || "Uncategorized",
+      description: (raw.description || "").trim(),
+      is_veg: isVeg,
+      price: Number.isFinite(priceNum as number) ? (priceNum as number) : null,
+      confidence: raw.confidence,
+      image_search_term: raw.image_search_term,
+      image_search_terms: raw.image_search_terms,
+    };
+  });
+}
 
 /**
  * Backend proxy to Unsplash/Pexels.
- * Expected: GET /menu/api/ai-import/image-search/?q=...
- *           -> { success: true, image_url: "https://..." }
- * Falls back gracefully to a placeholder image on any failure.
+ * GET /menu/api/ai-import/image-search/?q=...  → { success, image_url }
  */
-export async function searchFoodImage(query: string): Promise<string> {
+export async function searchFoodImage(query: string): Promise<string | null> {
   try {
-    const url = `${BASE_URL}/menu/api/ai-import/image-search/?q=${encodeURIComponent(`${query} food`)}`;
+    const url = `${BASE_URL}/menu/api/ai-import/image-search/?q=${encodeURIComponent(query)}`;
     const res = await authFetch(url, {
       headers: { Accept: "application/json", ...authHeaders() },
       credentials: "include",
     });
-    if (!res.ok) return FOOD_PLACEHOLDER;
+    if (!res.ok) return null;
     const data = (await res.json()) as { success?: boolean; image_url?: string };
     if (data?.success && data.image_url) return data.image_url;
-    return FOOD_PLACEHOLDER;
+    return null;
   } catch {
-    return FOOD_PLACEHOLDER;
+    return null;
   }
 }
 
-/**
- * MOCK extraction. Simulates the AI parsing a menu file and returning
- * structured items. Replace with a real backend endpoint when ready
- * (e.g. POST /menu/api/ai-import/extract/ multipart).
- */
-export async function mockExtractMenu(file: File): Promise<ExtractedItem[]> {
-  // Simulate processing time proportional to file size (clamped).
-  const delay = Math.min(2500, 800 + file.size / 4000);
-  await new Promise((r) => setTimeout(r, delay));
-
-  const sample: Omit<ExtractedItem, "id">[] = [
-    { name: "Paneer Tikka", category: "Starters", description: "Spiced cottage cheese cubes grilled in the tandoor.", is_veg: true, price: 280 },
-    { name: "Chicken 65", category: "Starters", description: "Crispy, spicy South-Indian style fried chicken.", is_veg: false, price: 320 },
-    { name: "Veg Manchurian", category: "Starters", description: "Indo-Chinese vegetable balls in a tangy sauce.", is_veg: true, price: 240 },
-    { name: "Butter Chicken", category: "Main Course", description: "Tender chicken in a rich tomato butter gravy.", is_veg: false, price: 420 },
-    { name: "Paneer Butter Masala", category: "Main Course", description: "Cottage cheese in a creamy tomato gravy.", is_veg: true, price: 360 },
-    { name: "Dal Makhani", category: "Main Course", description: "Slow-cooked black lentils with butter and cream.", is_veg: true, price: 280 },
-    { name: "Garlic Naan", category: "Breads", description: "Soft tandoor-baked bread topped with garlic and butter.", is_veg: true, price: 80 },
-    { name: "Butter Roti", category: "Breads", description: "Whole-wheat flatbread brushed with butter.", is_veg: true, price: 40 },
-    { name: "Veg Biryani", category: "Rice", description: "Fragrant basmati rice cooked with mixed vegetables and spices.", is_veg: true, price: 280 },
-    { name: "Chicken Biryani", category: "Rice", description: "Aromatic basmati rice layered with marinated chicken.", is_veg: false, price: 360 },
-    { name: "Gulab Jamun", category: "Desserts", description: "Soft milk dumplings soaked in rose-cardamom syrup.", is_veg: true, price: 120 },
-    { name: "Masala Chai", category: "Beverages", description: "Hot tea brewed with milk and Indian spices.", is_veg: true, price: 60 },
-  ];
-
-  return sample.map((s, i) => ({ ...s, id: `${Date.now()}-${i}` }));
+/** Download a remote image and wrap it as a File so we can upload it locally. */
+export async function downloadImageAsFile(url: string, name: string): Promise<File | null> {
+  try {
+    const res = await fetch(url, { credentials: "omit" });
+    if (!res.ok) return null;
+    const blob = await res.blob();
+    const ext = (blob.type.split("/")[1] || "jpg").split(";")[0];
+    const safe = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 40) || "dish";
+    return new File([blob], `${safe}.${ext}`, { type: blob.type || "image/jpeg" });
+  } catch {
+    return null;
+  }
 }
 
-/** Ensure every item has a usable description / category / type. */
-export function sanitizeExtracted(items: ExtractedItem[]): ExtractedItem[] {
-  return items.map((it) => ({
-    ...it,
-    name: (it.name || "").trim() || "Untitled item",
-    category: (it.category || "").trim() || "Uncategorized",
-    description:
-      (it.description || "").trim() ||
-      `Delicious ${it.is_veg ? "vegetarian" : ""} ${it.name || "dish"} freshly prepared by our chef.`.replace(/\s+/g, " ").trim(),
-    is_veg: typeof it.is_veg === "boolean" ? it.is_veg : true,
-    price: typeof it.price === "number" && !isNaN(it.price) ? it.price : null,
-  }));
+/** Fetch the best image for an item: search → download → File + preview URL. */
+export async function fetchImageForItem(
+  item: Pick<ExtractedItem, "name" | "image_search_term" | "image_search_terms">,
+): Promise<{ image_url?: string; image_file?: File | null }> {
+  const query =
+    item.image_search_terms?.[0] ||
+    item.image_search_term ||
+    `${item.name} food`;
+
+  const remoteUrl = await searchFoodImage(query);
+  if (!remoteUrl) {
+    return { image_url: FOOD_PLACEHOLDER, image_file: null };
+  }
+  const file = await downloadImageAsFile(remoteUrl, item.name);
+  if (!file) {
+    // Could not download — keep remote URL just for preview, no upload file.
+    return { image_url: remoteUrl, image_file: null };
+  }
+  return { image_url: URL.createObjectURL(file), image_file: file };
 }
+
+// Re-export auth helpers used internally (avoid unused-import lint).
+void getToken;
+void refreshAccessToken;
