@@ -535,7 +535,7 @@ function ReviewStep({
                   )}
                 </div>
                 <div className="mt-1 flex items-center gap-1">
-                  <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={() => onRefreshImage(it.id, it.name)}>
+                  <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={() => onRefreshImage(it.id)}>
                     <RefreshCw className="h-3 w-3 mr-1" /> Auto
                   </Button>
                   <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={() => setImageEditFor(imageEditFor === it.id ? null : it.id)}>
