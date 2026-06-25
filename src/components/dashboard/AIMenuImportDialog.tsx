@@ -142,9 +142,11 @@ export default function AIMenuImportDialog({ open, onOpenChange, onDone }: Props
     setItems((prev) => prev.map((i) => (i.category === from ? { ...i, category: target } : i)));
   };
 
-  const refreshImage = async (id: string, name: string) => {
-    const url = await searchFoodImage(name);
-    updateItem(id, { image_url: url });
+  const refreshImage = async (id: string) => {
+    const target = items.find((i) => i.id === id);
+    if (!target) return;
+    const img = await fetchImageForItem(target);
+    updateItem(id, { image_url: img.image_url, image_file: img.image_file });
   };
 
   const handleCreate = async () => {
@@ -152,11 +154,13 @@ export default function AIMenuImportDialog({ open, onOpenChange, onDone }: Props
       toast({ title: "Nothing to create", description: "Add at least one item.", variant: "destructive" });
       return;
     }
-    // Validate prices
-    const missingPrice = items.find((i) => i.price === null || isNaN(Number(i.price)));
-    if (missingPrice) {
-      toast({ title: "Price missing", description: `Set a price for "${missingPrice.name}".`, variant: "destructive" });
-      return;
+    // Validate prices — highlight + require explicit confirmation if any missing.
+    const missingCount = items.filter((i) => i.price === null || isNaN(Number(i.price))).length;
+    if (missingCount > 0) {
+      const ok = window.confirm(
+        `${missingCount} item${missingCount > 1 ? "s are" : " is"} missing a price (highlighted in red). Import anyway with price set to 0?`,
+      );
+      if (!ok) return;
     }
 
     try {
