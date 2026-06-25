@@ -476,7 +476,7 @@ function ReviewStep({
   onDelete: (id: string) => void;
   onMergeCategory: (from: string, to: string) => void;
   onRenameCategory: (from: string, to: string) => void;
-  onRefreshImage: (id: string, name: string) => void;
+  onRefreshImage: (id: string) => void;
 }) {
   const [imageEditFor, setImageEditFor] = useState<string | null>(null);
   return (
