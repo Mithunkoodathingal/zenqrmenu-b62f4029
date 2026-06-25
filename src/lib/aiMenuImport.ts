@@ -32,13 +32,13 @@ interface RawExtractedItem {
 
 /**
  * Real AI extraction via Django backend.
- * POST /menu/api/ai-import/extract/  (multipart/form-data, field: file)
+ * POST /api/ai-import/extract/  (multipart/form-data, field: file)
  */
 export async function extractMenuFromFile(file: File): Promise<ExtractedItem[]> {
   const form = new FormData();
   form.append("file", file);
 
-  const url = `${BASE_URL}/menu/api/ai-import/extract/`;
+  const url = `${BASE_URL}/api/ai-import/extract/`;
 
   // Use XHR-free path: authFetch handles JWT refresh on 401.
   const res = await authFetch(url, {
@@ -86,11 +86,11 @@ export async function extractMenuFromFile(file: File): Promise<ExtractedItem[]> 
 
 /**
  * Backend proxy to Unsplash/Pexels.
- * GET /menu/api/ai-import/image-search/?q=...  → { success, image_url }
+ * GET /api/ai-import/image-search/?q=...  → { success, image_url }
  */
 export async function searchFoodImage(query: string): Promise<string | null> {
   try {
-    const url = `${BASE_URL}/menu/api/ai-import/image-search/?q=${encodeURIComponent(query)}`;
+    const url = `${BASE_URL}/api/ai-import/image-search/?q=${encodeURIComponent(query)}`;
     const res = await authFetch(url, {
       headers: { Accept: "application/json", ...authHeaders() },
       credentials: "include",
