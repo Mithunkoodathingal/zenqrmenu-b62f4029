@@ -10,7 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Loader2, Sparkles, Upload, Trash2, RefreshCw, ImageIcon, FileText, Check, ArrowLeft } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { createCategory, createMenuItem, type MenuItemInput } from "@/lib/menuApi";
-import { mockExtractMenu, sanitizeExtracted, searchFoodImage, type ExtractedItem } from "@/lib/aiMenuImport";
+import { extractMenuFromFile, fetchImageForItem, FOOD_PLACEHOLDER, type ExtractedItem } from "@/lib/aiMenuImport";
 
 type Stage =
   | "upload"
