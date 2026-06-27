@@ -186,6 +186,30 @@ const MenuViewPage = () => {
 
   const { data: menuData, isLoading, isError, error } = usePublicMenu(tableId || null);
 
+  // Build the set of strings to translate for the current menu data
+  const translatableStrings = useMemo(() => {
+    if (!menuData) return [] as string[];
+    const out: string[] = [];
+    for (const c of menuData.categories || []) if (c?.name) out.push(c.name);
+    for (const it of menuData.items || []) {
+      if (it?.name) out.push(it.name);
+      if (it?.description) out.push(it.description);
+    }
+    return out;
+  }, [menuData]);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (menuLang === "en" || translatableStrings.length === 0) {
+      setTrMap({});
+      return;
+    }
+    translateMany(translatableStrings, menuLang, "en")
+      .then((map) => { if (!cancelled) setTrMap(map); })
+      .catch(() => { /* keep originals */ });
+    return () => { cancelled = true; };
+  }, [menuLang, translatableStrings]);
+
   const addToCart = (item: { id: number; name: string; price: number }) => {
     setCart((prev) => {
       const existing = prev.find((c) => c.id === item.id);
