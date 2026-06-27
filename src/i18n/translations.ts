@@ -730,6 +730,16 @@ const en: Dict = {
       stCompletedD: "Enjoy! Table is ready for the next order",
     },
   },
+  dashboard: {
+    sidebar: {
+      menu: "Manage Menu",
+      orders: "View Orders",
+      qr: "Generate QR",
+      restaurant: "Restaurant",
+      analytics: "Analytics",
+    },
+  },
+  menuLang: { label: "Language", menuLanguage: "Menu language" },
 };
 
 const hi: Dict = {
