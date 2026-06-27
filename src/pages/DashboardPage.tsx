@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import zenLogo from "@/assets/zen-logo.png";
 import SEO from "@/components/SEO";
+import ThemeToggle from "@/components/ThemeToggle";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import AnalyticsDashboard from "@/components/dashboard/AnalyticsDashboard";
 import {
