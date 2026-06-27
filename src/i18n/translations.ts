@@ -136,6 +136,18 @@ type Dict = {
   // Page-level strings. Optional so existing language dicts remain valid;
   // missing keys cleanly fall back to English via i18next fallbackLng.
   pages?: PagesDict;
+  dashboard?: DashboardDict;
+  menuLang?: { label: string; menuLanguage: string };
+};
+
+type DashboardDict = {
+  sidebar: {
+    menu: string;
+    orders: string;
+    qr: string;
+    restaurant: string;
+    analytics: string;
+  };
 };
 
 type FeatureItem = { t: string; d: string };
