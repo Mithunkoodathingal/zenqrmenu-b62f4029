@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback, useEffect } from "react";
+import { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams, useParams } from "react-router-dom";
 import { Card } from "@/components/ui/card";
@@ -6,12 +6,48 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ShoppingCart, Plus, Minus, X, Send, Loader2, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, ChefHat, CheckCircle2, Clock, Utensils, PartyPopper } from "lucide-react";
+import { ShoppingCart, Plus, Minus, X, Send, Loader2, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, ChefHat, CheckCircle2, Clock, Utensils, PartyPopper, Globe } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { usePublicMenu } from "@/hooks/useRestaurantData";
 import { resolveImageUrl } from "@/lib/restaurantApi";
 import { createOrder, fetchPublicOrder, type Order } from "@/lib/orderApi";
 import { toast } from "sonner";
+import { useForceLightMode } from "@/components/ThemeProvider";
+import { translateMany } from "@/lib/translateMenu";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
+// Languages a restaurant customer can pick from – independent of the website locale.
+const MENU_LANGS: { code: string; label: string }[] = [
+  { code: "en", label: "English" },
+  { code: "hi", label: "हिन्दी" },
+  { code: "ta", label: "தமிழ்" },
+  { code: "ml", label: "മലയാളം" },
+  { code: "te", label: "తెలుగు" },
+  { code: "kn", label: "ಕನ್ನಡ" },
+  { code: "bn", label: "বাংলা" },
+  { code: "mr", label: "मराठी" },
+  { code: "gu", label: "ગુજરાતી" },
+  { code: "pa", label: "ਪੰਜਾਬੀ" },
+  { code: "ur", label: "اردو" },
+  { code: "ar", label: "العربية" },
+  { code: "es", label: "Español" },
+  { code: "fr", label: "Français" },
+  { code: "de", label: "Deutsch" },
+  { code: "pt", label: "Português" },
+  { code: "zh-CN", label: "中文" },
+  { code: "ja", label: "日本語" },
+  { code: "ko", label: "한국어" },
+  { code: "ru", label: "Русский" },
+];
+
+const MENU_LANG_KEY = "zenqr_menu_lang_v1";
+
 
 const ACTIVE_ORDER_KEY = (tableId: string) => `zenqr_active_order_${tableId}`;
 
