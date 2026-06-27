@@ -47,6 +47,7 @@ const PlanBadge = () => {
 type DashboardTab = "menu" | "orders" | "qr" | "restaurant" | "analytics";
 
 const DashboardPage = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const initialTab = (searchParams.get("tab") as DashboardTab) || "menu";
