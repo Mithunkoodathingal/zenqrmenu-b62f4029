@@ -518,7 +518,7 @@ const MenuViewPage = () => {
                     : "bg-muted text-muted-foreground hover:bg-muted/80"
                 }`}
               >
-                {cat.name}
+                {tx(cat.name)}
               </button>
             ))}
           </div>
@@ -662,12 +662,12 @@ const MenuViewPage = () => {
                             </span>
                           );
                         })()}
-                        <h3 className="font-semibold text-sm">{item.name}</h3>
+                        <h3 className="font-semibold text-sm">{tx(item.name)}</h3>
                       </div>
                       {item.description && (
                         <div className="flex items-start gap-1 mb-2">
                           <p className={`text-xs text-muted-foreground leading-relaxed ${expandedItems.has(item.id) ? "" : "line-clamp-1"}`}>
-                            {item.description}
+                            {tx(item.description)}
                           </p>
                           {item.description.length > 50 && (
                             <button
@@ -767,7 +767,7 @@ const MenuViewPage = () => {
                       {cart.map((item) => (
                         <div key={item.id} className="flex items-center justify-between py-2 border-b last:border-0">
                           <div>
-                            <p className="font-medium text-sm">{item.name}</p>
+                            <p className="font-medium text-sm">{tx(item.name)}</p>
                             <p className="text-xs text-muted-foreground">₹{item.price} {t("pages.menuView.each")}</p>
                           </div>
                           <div className="flex items-center gap-3">
