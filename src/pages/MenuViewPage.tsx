@@ -447,16 +447,36 @@ const MenuViewPage = () => {
       {/* Header */}
       <header className="sticky top-0 z-50 bg-card border-b shadow-sm">
         <div className="max-w-lg mx-auto px-4 pt-14 pb-3 sm:pt-16">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-lg font-bold font-heading">{restaurant.name}</h1>
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <h1 className="text-lg font-bold font-heading truncate">{tx(restaurant.name)}</h1>
               <p className="text-xs text-muted-foreground -mt-0.5 line-clamp-1">
-                {restaurant.address?.split(",")[0]?.trim() || `${t("pages.menuView.table")} ${tableLabel}`}
+                {tx(restaurant.address?.split(",")[0]?.trim()) || `${t("pages.menuView.table")} ${tableLabel}`}
               </p>
             </div>
-            <Badge variant="outline" className="text-xs font-medium">
-              {t("pages.menuView.table")} {tableLabel}
-            </Badge>
+            <div className="flex items-center gap-2 shrink-0">
+              <Select value={menuLang} onValueChange={setMenuLang}>
+                <SelectTrigger
+                  className="h-8 w-[44px] sm:w-auto gap-1 px-2 text-xs"
+                  aria-label="Menu language"
+                >
+                  <Globe className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">
+                    <SelectValue />
+                  </span>
+                </SelectTrigger>
+                <SelectContent align="end" className="max-h-72">
+                  {MENU_LANGS.map((l) => (
+                    <SelectItem key={l.code} value={l.code} className="text-sm">
+                      {l.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Badge variant="outline" className="text-xs font-medium">
+                {t("pages.menuView.table")} {tableLabel}
+              </Badge>
+            </div>
           </div>
         </div>
 
