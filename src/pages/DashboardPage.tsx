@@ -211,13 +211,14 @@ const DashboardPage = () => {
       <SEO title="Dashboard — ZenQR Menu" description="Manage your restaurant menus, QR codes, orders, and analytics." canonical="/dashboard" noindex />
       {/* Sidebar — fixed */}
       <aside className="w-64 border-r bg-card hidden lg:flex flex-col fixed top-0 left-0 h-screen z-40">
-        <div className="p-4 border-b">
-          <Link to="/" className="flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg gradient-primary p-1.5">
+        <div className="p-4 border-b flex items-center justify-between gap-2">
+          <Link to="/" className="flex items-center gap-2 min-w-0">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg gradient-primary p-1.5 shrink-0">
               <img src={zenLogo} alt="Zen Menu" className="h-full w-full object-contain" />
             </div>
-            <span className="text-xl font-bold font-heading text-gradient">zen menu</span>
+            <span className="text-xl font-bold font-heading text-gradient truncate">zen menu</span>
           </Link>
+          <ThemeToggle size="icon" />
         </div>
         <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
           {sidebarItems.map((item) => (
