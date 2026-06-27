@@ -316,7 +316,8 @@ const MenuManager = ({ onNavigateToRestaurant, onFirstItemCreated }: { onNavigat
     <div>
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-xl sm:text-2xl font-bold font-heading">Manage Menu</h1>
-        <div className="flex flex-wrap gap-2">
+        {/* Desktop / tablet: single row, AI button first (unchanged) */}
+        <div className="hidden sm:flex flex-wrap gap-2">
           <Button
             size="sm"
             onClick={() => setShowAIImport(true)}
@@ -329,6 +330,24 @@ const MenuManager = ({ onNavigateToRestaurant, onFirstItemCreated }: { onNavigat
           </Button>
           <Button variant="hero" size="sm" onClick={handleOpenAddItem} disabled={isCheckingSubscription}>
             {isCheckingSubscription ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Plus className="mr-1 h-4 w-4" />} Item {showItemUsage ? `(${items.length}/${itemLimit})` : ""}
+          </Button>
+        </div>
+        {/* Mobile only: Category + Item on top row, AI button full-width below */}
+        <div className="sm:hidden flex flex-col gap-2">
+          <div className="grid grid-cols-2 gap-2">
+            <Button variant="outline" size="sm" onClick={() => { setShowAddItem(false); setShowAddCategory((prev) => !prev); }}>
+              <Plus className="mr-1 h-4 w-4" /> Category
+            </Button>
+            <Button variant="hero" size="sm" onClick={handleOpenAddItem} disabled={isCheckingSubscription}>
+              {isCheckingSubscription ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Plus className="mr-1 h-4 w-4" />} Item {showItemUsage ? `(${items.length}/${itemLimit})` : ""}
+            </Button>
+          </div>
+          <Button
+            size="sm"
+            onClick={() => setShowAIImport(true)}
+            className="w-full justify-center bg-gradient-to-r from-primary to-primary/70 text-primary-foreground hover:opacity-90 shadow-sm"
+          >
+            <Sparkles className="mr-1 h-4 w-4" /> Create Menu with AI
           </Button>
         </div>
       </div>
