@@ -133,6 +133,23 @@ const MenuViewPage = () => {
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
 
+  // Force light theme on the public menu only (do not affect the rest of the site)
+  useForceLightMode();
+
+  // Independent menu language (does not change the website i18n)
+  const [menuLang, setMenuLang] = useState<string>(() => {
+    try { return localStorage.getItem(MENU_LANG_KEY) || "en"; } catch { return "en"; }
+  });
+  useEffect(() => {
+    try { localStorage.setItem(MENU_LANG_KEY, menuLang); } catch { /* ignore */ }
+  }, [menuLang]);
+  const [trMap, setTrMap] = useState<Record<string, string>>({});
+  const tx = useCallback((s?: string | null) => {
+    if (!s) return s || "";
+    if (menuLang === "en") return s;
+    return trMap[s.trim()] || s;
+  }, [trMap, menuLang]);
+
   const checkScroll = useCallback(() => {
     const el = catScrollRef.current;
     if (!el) return;
