@@ -1099,6 +1099,16 @@ const hi: Dict = {
       stCompletedD: "एन्जॉय करें! टेबल अगले ऑर्डर के लिए तैयार है",
     },
   },
+  dashboard: {
+    sidebar: {
+      menu: "मेनू प्रबंधित करें",
+      orders: "ऑर्डर देखें",
+      qr: "QR बनाएं",
+      restaurant: "रेस्तरां",
+      analytics: "विश्लेषण",
+    },
+  },
+  menuLang: { label: "भाषा", menuLanguage: "मेनू भाषा" },
 };
 
 const es: Dict = {
