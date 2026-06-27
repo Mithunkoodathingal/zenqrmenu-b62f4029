@@ -285,13 +285,16 @@ const DashboardPage = () => {
             </div>
             <span className="text-lg font-bold font-heading text-gradient">zen menu</span>
           </Link>
-          <button
-            onClick={handleLogout}
-            className="p-2 rounded-lg text-muted-foreground hover:text-destructive hover:bg-muted transition-colors"
-            title="Log out"
-          >
-            <LogOut className="h-4 w-4" />
-          </button>
+          <div className="flex items-center gap-1">
+            <ThemeToggle size="icon" />
+            <button
+              onClick={handleLogout}
+              className="p-2 rounded-lg text-muted-foreground hover:text-destructive hover:bg-muted transition-colors"
+              title="Log out"
+            >
+              <LogOut className="h-4 w-4" />
+            </button>
+          </div>
         </div>
         <div className="flex items-center border-t">
           <button
