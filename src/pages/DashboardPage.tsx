@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import zenLogo from "@/assets/zen-logo.png";
 import SEO from "@/components/SEO";
+import ThemeToggle from "@/components/ThemeToggle";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import AnalyticsDashboard from "@/components/dashboard/AnalyticsDashboard";
 import {
@@ -45,6 +47,7 @@ const PlanBadge = () => {
 type DashboardTab = "menu" | "orders" | "qr" | "restaurant" | "analytics";
 
 const DashboardPage = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const initialTab = (searchParams.get("tab") as DashboardTab) || "menu";
@@ -196,11 +199,11 @@ const DashboardPage = () => {
   const accountLabel = storedUser?.email || storedUser?.username || "Account";
 
   const sidebarItems = [
-    { key: "menu" as const, icon: Utensils, label: "Manage Menu" },
-    { key: "orders" as const, icon: ClipboardList, label: "View Orders" },
-    { key: "qr" as const, icon: QrCode, label: "Generate QR" },
-    { key: "restaurant" as const, icon: Settings, label: "Restaurant" },
-    { key: "analytics" as const, icon: BarChart3, label: "Analytics" },
+    { key: "menu" as const, icon: Utensils, label: t("dashboard.sidebar.menu") },
+    { key: "orders" as const, icon: ClipboardList, label: t("dashboard.sidebar.orders") },
+    { key: "qr" as const, icon: QrCode, label: t("dashboard.sidebar.qr") },
+    { key: "restaurant" as const, icon: Settings, label: t("dashboard.sidebar.restaurant") },
+    { key: "analytics" as const, icon: BarChart3, label: t("dashboard.sidebar.analytics") },
   ];
 
   return (
@@ -208,13 +211,14 @@ const DashboardPage = () => {
       <SEO title="Dashboard — ZenQR Menu" description="Manage your restaurant menus, QR codes, orders, and analytics." canonical="/dashboard" noindex />
       {/* Sidebar — fixed */}
       <aside className="w-64 border-r bg-card hidden lg:flex flex-col fixed top-0 left-0 h-screen z-40">
-        <div className="p-4 border-b">
-          <Link to="/" className="flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg gradient-primary p-1.5">
+        <div className="p-4 border-b flex items-center justify-between gap-2">
+          <Link to="/" className="flex items-center gap-2 min-w-0">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg gradient-primary p-1.5 shrink-0">
               <img src={zenLogo} alt="Zen Menu" className="h-full w-full object-contain" />
             </div>
-            <span className="text-xl font-bold font-heading text-gradient">zen menu</span>
+            <span className="text-xl font-bold font-heading text-gradient truncate">zen menu</span>
           </Link>
+          <ThemeToggle size="icon" />
         </div>
         <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
           {sidebarItems.map((item) => (
@@ -282,13 +286,16 @@ const DashboardPage = () => {
             </div>
             <span className="text-lg font-bold font-heading text-gradient">zen menu</span>
           </Link>
-          <button
-            onClick={handleLogout}
-            className="p-2 rounded-lg text-muted-foreground hover:text-destructive hover:bg-muted transition-colors"
-            title="Log out"
-          >
-            <LogOut className="h-4 w-4" />
-          </button>
+          <div className="flex items-center gap-1">
+            <ThemeToggle size="icon" />
+            <button
+              onClick={handleLogout}
+              className="p-2 rounded-lg text-muted-foreground hover:text-destructive hover:bg-muted transition-colors"
+              title="Log out"
+            >
+              <LogOut className="h-4 w-4" />
+            </button>
+          </div>
         </div>
         <div className="flex items-center border-t">
           <button

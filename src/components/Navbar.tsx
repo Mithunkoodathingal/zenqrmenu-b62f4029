@@ -9,6 +9,7 @@ import { getToken, clearToken, clearStoredUser } from "@/lib/auth";
 import { apiLogout } from "@/lib/api";
 import { clearStoredSubscriptionStatus } from "@/hooks/useSubscription";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
+import ThemeToggle from "@/components/ThemeToggle";
 
 const Navbar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -68,6 +69,7 @@ const Navbar = () => {
         </div>
 
         <div className="hidden md:flex items-center gap-2">
+          <ThemeToggle />
           <LanguageSwitcher />
           {isLoggedIn ? (
             <>
@@ -90,6 +92,7 @@ const Navbar = () => {
 
         {/* Mobile toggle */}
         <div className="md:hidden flex items-center gap-1">
+          <ThemeToggle size="icon" />
           <LanguageSwitcher variant="icon" />
           <button
             className="p-2 text-foreground"

@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback, useEffect } from "react";
+import { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams, useParams } from "react-router-dom";
 import { Card } from "@/components/ui/card";
@@ -6,12 +6,48 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ShoppingCart, Plus, Minus, X, Send, Loader2, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, ChefHat, CheckCircle2, Clock, Utensils, PartyPopper } from "lucide-react";
+import { ShoppingCart, Plus, Minus, X, Send, Loader2, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, ChefHat, CheckCircle2, Clock, Utensils, PartyPopper, Globe } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { usePublicMenu } from "@/hooks/useRestaurantData";
 import { resolveImageUrl } from "@/lib/restaurantApi";
 import { createOrder, fetchPublicOrder, type Order } from "@/lib/orderApi";
 import { toast } from "sonner";
+import { useForceLightMode } from "@/components/ThemeProvider";
+import { translateMany } from "@/lib/translateMenu";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
+// Languages a restaurant customer can pick from – independent of the website locale.
+const MENU_LANGS: { code: string; label: string }[] = [
+  { code: "en", label: "English" },
+  { code: "hi", label: "हिन्दी" },
+  { code: "ta", label: "தமிழ்" },
+  { code: "ml", label: "മലയാളം" },
+  { code: "te", label: "తెలుగు" },
+  { code: "kn", label: "ಕನ್ನಡ" },
+  { code: "bn", label: "বাংলা" },
+  { code: "mr", label: "मराठी" },
+  { code: "gu", label: "ગુજરાતી" },
+  { code: "pa", label: "ਪੰਜਾਬੀ" },
+  { code: "ur", label: "اردو" },
+  { code: "ar", label: "العربية" },
+  { code: "es", label: "Español" },
+  { code: "fr", label: "Français" },
+  { code: "de", label: "Deutsch" },
+  { code: "pt", label: "Português" },
+  { code: "zh", label: "中文" },
+  { code: "ja", label: "日本語" },
+  { code: "ko", label: "한국어" },
+  { code: "ru", label: "Русский" },
+];
+
+const MENU_LANG_KEY = "zenqr_menu_lang_v1";
+
 
 const ACTIVE_ORDER_KEY = (tableId: string) => `zenqr_active_order_${tableId}`;
 
@@ -97,6 +133,23 @@ const MenuViewPage = () => {
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
 
+  // Force light theme on the public menu only (do not affect the rest of the site)
+  useForceLightMode();
+
+  // Independent menu language (does not change the website i18n)
+  const [menuLang, setMenuLang] = useState<string>(() => {
+    try { return localStorage.getItem(MENU_LANG_KEY) || "en"; } catch { return "en"; }
+  });
+  useEffect(() => {
+    try { localStorage.setItem(MENU_LANG_KEY, menuLang); } catch { /* ignore */ }
+  }, [menuLang]);
+  const [trMap, setTrMap] = useState<Record<string, string>>({});
+  const tx = useCallback((s?: string | null) => {
+    if (!s) return s || "";
+    if (menuLang === "en") return s;
+    return trMap[s.trim()] || s;
+  }, [trMap, menuLang]);
+
   const checkScroll = useCallback(() => {
     const el = catScrollRef.current;
     if (!el) return;
@@ -132,6 +185,30 @@ const MenuViewPage = () => {
   };
 
   const { data: menuData, isLoading, isError, error } = usePublicMenu(tableId || null);
+
+  // Build the set of strings to translate for the current menu data
+  const translatableStrings = useMemo(() => {
+    if (!menuData) return [] as string[];
+    const out: string[] = [];
+    for (const c of menuData.categories || []) if (c?.name) out.push(c.name);
+    for (const it of menuData.items || []) {
+      if (it?.name) out.push(it.name);
+      if (it?.description) out.push(it.description);
+    }
+    return out;
+  }, [menuData]);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (menuLang === "en" || translatableStrings.length === 0) {
+      setTrMap({});
+      return;
+    }
+    translateMany(translatableStrings, menuLang, "en")
+      .then((map) => { if (!cancelled) setTrMap(map); })
+      .catch(() => { /* keep originals */ });
+    return () => { cancelled = true; };
+  }, [menuLang, translatableStrings]);
 
   const addToCart = (item: { id: number; name: string; price: number }) => {
     setCart((prev) => {
@@ -370,16 +447,36 @@ const MenuViewPage = () => {
       {/* Header */}
       <header className="sticky top-0 z-50 bg-card border-b shadow-sm">
         <div className="max-w-lg mx-auto px-4 pt-14 pb-3 sm:pt-16">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-lg font-bold font-heading">{restaurant.name}</h1>
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <h1 className="text-lg font-bold font-heading truncate">{tx(restaurant.name)}</h1>
               <p className="text-xs text-muted-foreground -mt-0.5 line-clamp-1">
-                {restaurant.address?.split(",")[0]?.trim() || `${t("pages.menuView.table")} ${tableLabel}`}
+                {tx(restaurant.address?.split(",")[0]?.trim()) || `${t("pages.menuView.table")} ${tableLabel}`}
               </p>
             </div>
-            <Badge variant="outline" className="text-xs font-medium">
-              {t("pages.menuView.table")} {tableLabel}
-            </Badge>
+            <div className="flex items-center gap-2 shrink-0">
+              <Select value={menuLang} onValueChange={setMenuLang}>
+                <SelectTrigger
+                  className="h-8 w-[44px] sm:w-auto gap-1 px-2 text-xs"
+                  aria-label="Menu language"
+                >
+                  <Globe className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">
+                    <SelectValue />
+                  </span>
+                </SelectTrigger>
+                <SelectContent align="end" className="max-h-72">
+                  {MENU_LANGS.map((l) => (
+                    <SelectItem key={l.code} value={l.code} className="text-sm">
+                      {l.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Badge variant="outline" className="text-xs font-medium">
+                {t("pages.menuView.table")} {tableLabel}
+              </Badge>
+            </div>
           </div>
         </div>
 
@@ -421,7 +518,7 @@ const MenuViewPage = () => {
                     : "bg-muted text-muted-foreground hover:bg-muted/80"
                 }`}
               >
-                {cat.name}
+                {tx(cat.name)}
               </button>
             ))}
           </div>
@@ -565,12 +662,12 @@ const MenuViewPage = () => {
                             </span>
                           );
                         })()}
-                        <h3 className="font-semibold text-sm">{item.name}</h3>
+                        <h3 className="font-semibold text-sm">{tx(item.name)}</h3>
                       </div>
                       {item.description && (
                         <div className="flex items-start gap-1 mb-2">
                           <p className={`text-xs text-muted-foreground leading-relaxed ${expandedItems.has(item.id) ? "" : "line-clamp-1"}`}>
-                            {item.description}
+                            {tx(item.description)}
                           </p>
                           {item.description.length > 50 && (
                             <button
@@ -670,7 +767,7 @@ const MenuViewPage = () => {
                       {cart.map((item) => (
                         <div key={item.id} className="flex items-center justify-between py-2 border-b last:border-0">
                           <div>
-                            <p className="font-medium text-sm">{item.name}</p>
+                            <p className="font-medium text-sm">{tx(item.name)}</p>
                             <p className="text-xs text-muted-foreground">₹{item.price} {t("pages.menuView.each")}</p>
                           </div>
                           <div className="flex items-center gap-3">

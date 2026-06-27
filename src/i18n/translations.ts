@@ -136,6 +136,18 @@ type Dict = {
   // Page-level strings. Optional so existing language dicts remain valid;
   // missing keys cleanly fall back to English via i18next fallbackLng.
   pages?: PagesDict;
+  dashboard?: DashboardDict;
+  menuLang?: { label: string; menuLanguage: string };
+};
+
+type DashboardDict = {
+  sidebar: {
+    menu: string;
+    orders: string;
+    qr: string;
+    restaurant: string;
+    analytics: string;
+  };
 };
 
 type FeatureItem = { t: string; d: string };
@@ -718,6 +730,16 @@ const en: Dict = {
       stCompletedD: "Enjoy! Table is ready for the next order",
     },
   },
+  dashboard: {
+    sidebar: {
+      menu: "Manage Menu",
+      orders: "View Orders",
+      qr: "Generate QR",
+      restaurant: "Restaurant",
+      analytics: "Analytics",
+    },
+  },
+  menuLang: { label: "Language", menuLanguage: "Menu language" },
 };
 
 const hi: Dict = {
@@ -1077,6 +1099,16 @@ const hi: Dict = {
       stCompletedD: "एन्जॉय करें! टेबल अगले ऑर्डर के लिए तैयार है",
     },
   },
+  dashboard: {
+    sidebar: {
+      menu: "मेनू प्रबंधित करें",
+      orders: "ऑर्डर देखें",
+      qr: "QR बनाएं",
+      restaurant: "रेस्तरां",
+      analytics: "विश्लेषण",
+    },
+  },
+  menuLang: { label: "भाषा", menuLanguage: "मेनू भाषा" },
 };
 
 const es: Dict = {
