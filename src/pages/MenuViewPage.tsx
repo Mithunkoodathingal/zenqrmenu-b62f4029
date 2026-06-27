@@ -40,7 +40,7 @@ const MENU_LANGS: { code: string; label: string }[] = [
   { code: "fr", label: "Français" },
   { code: "de", label: "Deutsch" },
   { code: "pt", label: "Português" },
-  { code: "zh-CN", label: "中文" },
+  { code: "zh", label: "中文" },
   { code: "ja", label: "日本語" },
   { code: "ko", label: "한국어" },
   { code: "ru", label: "Русский" },
