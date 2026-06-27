@@ -199,11 +199,11 @@ const DashboardPage = () => {
   const accountLabel = storedUser?.email || storedUser?.username || "Account";
 
   const sidebarItems = [
-    { key: "menu" as const, icon: Utensils, label: "Manage Menu" },
-    { key: "orders" as const, icon: ClipboardList, label: "View Orders" },
-    { key: "qr" as const, icon: QrCode, label: "Generate QR" },
-    { key: "restaurant" as const, icon: Settings, label: "Restaurant" },
-    { key: "analytics" as const, icon: BarChart3, label: "Analytics" },
+    { key: "menu" as const, icon: Utensils, label: t("dashboard.sidebar.menu") },
+    { key: "orders" as const, icon: ClipboardList, label: t("dashboard.sidebar.orders") },
+    { key: "qr" as const, icon: QrCode, label: t("dashboard.sidebar.qr") },
+    { key: "restaurant" as const, icon: Settings, label: t("dashboard.sidebar.restaurant") },
+    { key: "analytics" as const, icon: BarChart3, label: t("dashboard.sidebar.analytics") },
   ];
 
   return (
