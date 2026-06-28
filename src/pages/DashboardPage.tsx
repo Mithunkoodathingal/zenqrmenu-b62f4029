@@ -45,7 +45,7 @@ const PlanBadge = () => {
   );
 };
 
-type DashboardTab = "menu" | "orders" | "qr" | "restaurant" | "analytics";
+type DashboardTab = "menu" | "orders" | "qr" | "restaurant" | "payments" | "analytics";
 
 const DashboardPage = () => {
   const { t } = useTranslation();
