@@ -4,13 +4,42 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Eye, EyeOff, Loader2, Save, ShieldCheck, CreditCard, Banknote, Truck } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Eye,
+  EyeOff,
+  Loader2,
+  Save,
+  ShieldCheck,
+  ShieldAlert,
+  CreditCard,
+  Banknote,
+  Truck,
+  CheckCircle2,
+  XCircle,
+  Zap,
+  PlugZap,
+} from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { usePaymentSettings, useSavePaymentSettings } from "@/hooks/usePaymentSettings";
+import {
+  usePaymentSettings,
+  useSavePaymentSettings,
+  useVerifyRazorpay,
+  useTestRazorpayConnection,
+} from "@/hooks/usePaymentSettings";
+import type { PaymentEnvironment } from "@/lib/paymentSettingsApi";
 
 const PaymentSettings = () => {
   const { data, isLoading, refetch } = usePaymentSettings();
   const saveMutation = useSavePaymentSettings();
+  const verifyMutation = useVerifyRazorpay();
+  const testMutation = useTestRazorpayConnection();
   const { toast } = useToast();
 
   const exists = !!data;
@@ -23,6 +52,8 @@ const PaymentSettings = () => {
   const [acceptOnline, setAcceptOnline] = useState(false);
   const [acceptDelivery, setAcceptDelivery] = useState(false);
   const [acceptPickup, setAcceptPickup] = useState(true);
+  const [environment, setEnvironment] = useState<PaymentEnvironment>("live");
+  const [currency, setCurrency] = useState("INR");
   const [initialized, setInitialized] = useState(false);
 
   useEffect(() => {
@@ -31,6 +62,8 @@ const PaymentSettings = () => {
     setAcceptOnline(data.accept_online_payment);
     setAcceptDelivery(data.accept_cash_delivery);
     setAcceptPickup(data.accept_cash_pickup);
+    setEnvironment(data.environment || "live");
+    setCurrency(data.currency || "INR");
     setInitialized(true);
   }, [data, initialized]);
 
@@ -54,6 +87,8 @@ const PaymentSettings = () => {
       accept_online_payment: acceptOnline,
       accept_cash_delivery: acceptDelivery,
       accept_cash_pickup: acceptPickup,
+      environment,
+      currency,
       is_active: true,
     };
     if (keySecret.trim()) payload.razorpay_key_secret = keySecret.trim();
@@ -79,6 +114,77 @@ const PaymentSettings = () => {
     }
   };
 
+  const handleVerify = async () => {
+    if (!keyId.trim()) {
+      toast({ title: "Enter Razorpay Key ID first", variant: "destructive" });
+      return;
+    }
+    if (!data?.has_secret && !keySecret.trim()) {
+      toast({
+        title: "Enter Razorpay Key Secret",
+        description: "Key Secret is required to verify your Razorpay account.",
+        variant: "destructive",
+      });
+      return;
+    }
+    try {
+      const res = await verifyMutation.mutateAsync({
+        razorpay_key_id: keyId.trim(),
+        razorpay_key_secret: keySecret.trim() || undefined,
+        environment,
+      });
+      await refetch();
+      if (res.verified) {
+        toast({
+          title: "✓ Razorpay account connected",
+          description:
+            res.merchant_name ||
+            res.message ||
+            "Credentials verified successfully.",
+        });
+        setKeySecret("");
+      } else {
+        toast({
+          title: "Verification failed",
+          description: res.message || "Razorpay rejected these credentials.",
+          variant: "destructive",
+        });
+      }
+    } catch (err) {
+      toast({
+        title: "Verification failed",
+        description: err instanceof Error ? err.message : "Unknown error",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleTest = async () => {
+    try {
+      const res = await testMutation.mutateAsync();
+      if (res.verified) {
+        toast({
+          title: "Connection healthy",
+          description: res.merchant_name
+            ? `Connected to ${res.merchant_name}`
+            : res.message || "Razorpay credentials are working.",
+        });
+      } else {
+        toast({
+          title: "Connection problem",
+          description: res.message || "Razorpay credentials are not working.",
+          variant: "destructive",
+        });
+      }
+    } catch (err) {
+      toast({
+        title: "Test failed",
+        description: err instanceof Error ? err.message : "Unknown error",
+        variant: "destructive",
+      });
+    }
+  };
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-20">
@@ -96,17 +202,62 @@ const PaymentSettings = () => {
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold font-heading text-foreground">Payment Settings</h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          Configure how your restaurant accepts payments. Online payments use your own Razorpay account.
-        </p>
+      <div className="flex items-start justify-between gap-4 flex-wrap">
+        <div>
+          <h1 className="text-2xl font-bold font-heading text-foreground">Payment Settings</h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            Configure how your restaurant accepts payments. Online payments use your own Razorpay account.
+          </p>
+        </div>
+
+        {data?.verified ? (
+          <div className="flex items-center gap-2 rounded-lg bg-green-500/10 border border-green-500/30 px-3 py-2 text-sm">
+            <CheckCircle2 className="h-4 w-4 text-green-600 dark:text-green-400" />
+            <div>
+              <div className="font-semibold text-green-700 dark:text-green-300">Connected</div>
+              {data.merchant_name && (
+                <div className="text-xs text-muted-foreground">{data.merchant_name}</div>
+              )}
+            </div>
+          </div>
+        ) : (
+          <div className="flex items-center gap-2 rounded-lg bg-muted border px-3 py-2 text-sm">
+            <XCircle className="h-4 w-4 text-muted-foreground" />
+            <span className="font-medium">Not Connected</span>
+          </div>
+        )}
       </div>
 
       <Card className="p-6 space-y-5">
         <div className="flex items-center gap-2">
           <CreditCard className="h-5 w-5 text-primary" />
           <h2 className="font-semibold text-foreground">Razorpay Credentials</h2>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="space-y-2">
+            <Label>Environment</Label>
+            <Select value={environment} onValueChange={(v) => setEnvironment(v as PaymentEnvironment)}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="live">Live</SelectItem>
+                <SelectItem value="test">Test</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-2">
+            <Label>Currency</Label>
+            <Select value={currency} onValueChange={setCurrency}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="INR">INR — Indian Rupee</SelectItem>
+                <SelectItem value="USD">USD — US Dollar</SelectItem>
+                <SelectItem value="EUR">EUR — Euro</SelectItem>
+                <SelectItem value="GBP">GBP — British Pound</SelectItem>
+                <SelectItem value="AED">AED — UAE Dirham</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
         </div>
 
         <div className="space-y-2">
@@ -144,8 +295,8 @@ const PaymentSettings = () => {
           <p className="text-xs text-muted-foreground flex items-center gap-1">
             <ShieldCheck className="h-3 w-3" />
             {data?.has_secret
-              ? "A secret is already saved. Leave blank to keep it, or enter a new one to replace."
-              : "Stored securely on the server and never exposed in API responses."}
+              ? "A secret is already saved (encrypted at rest). Leave blank to keep it, or enter a new one to replace."
+              : "Stored encrypted on the server and never returned by the API."}
           </p>
         </div>
 
@@ -170,6 +321,46 @@ const PaymentSettings = () => {
               {showWebhook ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
           </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 pt-2 border-t">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleVerify}
+            disabled={verifyMutation.isPending}
+          >
+            {verifyMutation.isPending ? (
+              <Loader2 className="h-4 w-4 animate-spin mr-2" />
+            ) : (
+              <Zap className="h-4 w-4 mr-2" />
+            )}
+            Verify Razorpay
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleTest}
+            disabled={testMutation.isPending || !data?.has_secret}
+          >
+            {testMutation.isPending ? (
+              <Loader2 className="h-4 w-4 animate-spin mr-2" />
+            ) : (
+              <PlugZap className="h-4 w-4 mr-2" />
+            )}
+            Test Connection
+          </Button>
+          {data?.verified === false && data?.has_secret && (
+            <span className="text-xs text-muted-foreground flex items-center gap-1">
+              <ShieldAlert className="h-3 w-3" />
+              Credentials saved but not yet verified.
+            </span>
+          )}
+          {data?.last_verified_at && (
+            <span className="text-xs text-muted-foreground ml-auto">
+              Last verified: {new Date(data.last_verified_at).toLocaleString()}
+            </span>
+          )}
         </div>
       </Card>
 
