@@ -59,7 +59,7 @@ const DashboardPage = () => {
   // Sync ?tab= query param when it changes externally (e.g. arriving from PaymentSuccess)
   useEffect(() => {
     const t = searchParams.get("tab") as DashboardTab | null;
-    if (t && ["menu", "orders", "qr", "restaurant", "analytics"].includes(t) && t !== activeTab) {
+    if (t && ["menu", "orders", "qr", "restaurant", "payments", "analytics"].includes(t) && t !== activeTab) {
       setActiveTab(t);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
