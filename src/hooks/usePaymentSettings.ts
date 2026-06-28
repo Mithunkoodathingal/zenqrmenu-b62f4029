@@ -1,0 +1,29 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  fetchPaymentSettings,
+  savePaymentSettings,
+  type PaymentSettings,
+  type PaymentSettingsPayload,
+} from "@/lib/paymentSettingsApi";
+
+export function usePaymentSettings() {
+  return useQuery<PaymentSettings | null, Error>({
+    queryKey: ["paymentSettings"],
+    queryFn: fetchPaymentSettings,
+    retry: (count, error) => error.message !== "LOGIN_REQUIRED" && count < 2,
+  });
+}
+
+export function useSavePaymentSettings() {
+  const qc = useQueryClient();
+  return useMutation<
+    PaymentSettings,
+    Error,
+    { payload: PaymentSettingsPayload; exists: boolean }
+  >({
+    mutationFn: ({ payload, exists }) => savePaymentSettings(payload, exists),
+    onSuccess: (data) => {
+      qc.setQueryData(["paymentSettings"], data);
+    },
+  });
+}

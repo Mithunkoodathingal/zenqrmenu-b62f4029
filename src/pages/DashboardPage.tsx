@@ -8,12 +8,13 @@ import AnalyticsDashboard from "@/components/dashboard/AnalyticsDashboard";
 import {
   QrCode, Utensils, Settings, BarChart3, LogOut,
   ClipboardList, ChevronUp, Sparkles, Crown,
-  ChevronLeft, ChevronRight,
+  ChevronLeft, ChevronRight, CreditCard,
 } from "lucide-react";
 import MenuManager from "@/components/dashboard/MenuManager";
 import OrdersManager from "@/components/dashboard/OrdersManager";
 import QRManager from "@/components/dashboard/QRManager";
 import RestaurantSettings from "@/components/dashboard/RestaurantSettings";
+import PaymentSettings from "@/components/dashboard/PaymentSettings";
 import OnboardingWizard from "@/components/dashboard/OnboardingWizard";
 import { getStoredUser, getToken, setStoredUser, clearStoredUser, clearToken } from "@/lib/auth";
 import { apiGetUser, apiLogout } from "@/lib/api";
@@ -44,7 +45,7 @@ const PlanBadge = () => {
   );
 };
 
-type DashboardTab = "menu" | "orders" | "qr" | "restaurant" | "analytics";
+type DashboardTab = "menu" | "orders" | "qr" | "restaurant" | "payments" | "analytics";
 
 const DashboardPage = () => {
   const { t } = useTranslation();
@@ -52,13 +53,13 @@ const DashboardPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialTab = (searchParams.get("tab") as DashboardTab) || "menu";
   const [activeTab, setActiveTab] = useState<DashboardTab>(
-    ["menu", "orders", "qr", "restaurant", "analytics"].includes(initialTab) ? initialTab : "menu"
+    ["menu", "orders", "qr", "restaurant", "payments", "analytics"].includes(initialTab) ? initialTab : "menu"
   );
 
   // Sync ?tab= query param when it changes externally (e.g. arriving from PaymentSuccess)
   useEffect(() => {
     const t = searchParams.get("tab") as DashboardTab | null;
-    if (t && ["menu", "orders", "qr", "restaurant", "analytics"].includes(t) && t !== activeTab) {
+    if (t && ["menu", "orders", "qr", "restaurant", "payments", "analytics"].includes(t) && t !== activeTab) {
       setActiveTab(t);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -203,6 +204,7 @@ const DashboardPage = () => {
     { key: "orders" as const, icon: ClipboardList, label: t("dashboard.sidebar.orders") },
     { key: "qr" as const, icon: QrCode, label: t("dashboard.sidebar.qr") },
     { key: "restaurant" as const, icon: Settings, label: t("dashboard.sidebar.restaurant") },
+    { key: "payments" as const, icon: CreditCard, label: t("dashboard.sidebar.payments", { defaultValue: "Payments" }) },
     { key: "analytics" as const, icon: BarChart3, label: t("dashboard.sidebar.analytics") },
   ];
 
@@ -361,6 +363,8 @@ const DashboardPage = () => {
             {activeTab === "restaurant" && (
               <RestaurantSettings onSavedFirstTime={() => setActiveTab("menu")} />
             )}
+
+            {activeTab === "payments" && <PaymentSettings />}
 
             {activeTab === "analytics" && <AnalyticsDashboard />}
           </>
