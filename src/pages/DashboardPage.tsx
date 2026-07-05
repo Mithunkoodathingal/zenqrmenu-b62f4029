@@ -4,7 +4,7 @@ import zenLogo from "@/assets/zen-logo.png";
 import SEO from "@/components/SEO";
 import ThemeToggle from "@/components/ThemeToggle";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import AnalyticsDashboard from "@/components/dashboard/AnalyticsDashboard";
+import BIDashboard from "@/components/analytics/BIDashboard";
 import {
   QrCode, Utensils, Settings, BarChart3, LogOut,
   ClipboardList, ChevronUp, Sparkles, Crown,
@@ -432,7 +432,7 @@ const DashboardPage = () => {
             {activeTab === "refunds" && <RefundsPage />}
             {activeTab === "receipts" && <ReceiptsPage />}
             {activeTab === "reports" && <ReportsPage />}
-            {activeTab === "analytics" && <AnalyticsDashboard />}
+            {activeTab === "analytics" && <BIDashboard />}
           </>
         )}
       </main>
