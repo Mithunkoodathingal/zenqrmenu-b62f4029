@@ -65,8 +65,19 @@ const PlanBadge = () => {
   );
 };
 
-type DashboardTab = "menu" | "orders" | "qr" | "restaurant" | "location" | "delivery" | "payments" | "payment-history" | "refunds" | "receipts" | "reports" | "analytics";
-const TAB_KEYS: DashboardTab[] = ["menu", "orders", "qr", "restaurant", "location", "delivery", "payments", "payment-history", "refunds", "receipts", "reports", "analytics"];
+type DashboardTab =
+  | "overview" | "menu" | "orders" | "kitchen" | "qr"
+  | "restaurant" | "location" | "delivery" | "partners" | "inventory"
+  | "coupons" | "reviews" | "notifications" | "staff"
+  | "payments" | "payment-history" | "refunds" | "receipts" | "reports"
+  | "analytics" | "subscription";
+const TAB_KEYS: DashboardTab[] = [
+  "overview", "menu", "orders", "kitchen", "qr",
+  "restaurant", "location", "delivery", "partners", "inventory",
+  "coupons", "reviews", "notifications", "staff",
+  "payments", "payment-history", "refunds", "receipts", "reports",
+  "analytics", "subscription",
+];
 
 const DashboardPage = () => {
   const { t } = useTranslation();
