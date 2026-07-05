@@ -8,12 +8,14 @@ import AnalyticsDashboard from "@/components/dashboard/AnalyticsDashboard";
 import {
   QrCode, Utensils, Settings, BarChart3, LogOut,
   ClipboardList, ChevronUp, Sparkles, Crown,
-  ChevronLeft, ChevronRight, CreditCard,
+  ChevronLeft, ChevronRight, CreditCard, MapPin, Bike,
 } from "lucide-react";
 import MenuManager from "@/components/dashboard/MenuManager";
 import OrdersManager from "@/components/dashboard/OrdersManager";
 import QRManager from "@/components/dashboard/QRManager";
 import RestaurantSettings from "@/components/dashboard/RestaurantSettings";
+import RestaurantLocationSettings from "@/components/dashboard/RestaurantLocationSettings";
+import DeliveryZoneSettings from "@/components/dashboard/DeliveryZoneSettings";
 import PaymentSettings from "@/components/dashboard/PaymentSettings";
 import OnboardingWizard from "@/components/dashboard/OnboardingWizard";
 import { getStoredUser, getToken, setStoredUser, clearStoredUser, clearToken } from "@/lib/auth";
