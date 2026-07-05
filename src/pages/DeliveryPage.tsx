@@ -1,0 +1,205 @@
+import { useEffect, useMemo, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { ArrowRight, Loader2 } from "lucide-react";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import SEO from "@/components/SEO";
+import { useCart } from "@/context/CartContext";
+import { useWorkingHours } from "@/hooks/useWorkingHours";
+import { RestaurantAvailabilityBanner } from "@/components/customer/RestaurantAvailabilityBanner";
+import { ScheduledOrderPicker, type ScheduleChoice } from "@/components/customer/ScheduledOrderPicker";
+import { CartSummary } from "@/components/customer/CartSummary";
+import { CheckoutStepper } from "@/components/customer/CheckoutStepper";
+import { DeliveryInfoCard } from "@/components/customer/DeliveryInfoCard";
+import { OrderTypeBadge } from "@/components/common/OrderType";
+import { CustomerDeliveryPicker, type SavedAddress as PickerAddress } from "@/components/common/CustomerDeliveryPicker";
+import { deliveryApi } from "@/lib/api/delivery";
+import { rememberContact, loadProfile } from "@/lib/customerProfile";
+import { isRestaurantOpen } from "@/lib/workingHours";
+import { DeliveryValidator } from "@/components/maps";
+
+const STEPS = ["Details", "Address", "Schedule", "Review"];
+
+export default function DeliveryPage() {
+  const cart = useCart();
+  const navigate = useNavigate();
+  const [sp] = useSearchParams();
+  const restaurantId = Number(sp.get("restaurant") ?? cart.restaurantId ?? 0);
+  const { data: hours } = useWorkingHours();
+
+  const [step, setStep] = useState(0);
+  const profile = useMemo(() => loadProfile(), []);
+  const [name, setName] = useState(profile.name ?? "");
+  const [phone, setPhone] = useState(profile.phone ?? profile.savedPhones[0] ?? "");
+  const [email, setEmail] = useState(profile.email ?? profile.savedEmails[0] ?? "");
+  const [address, setAddress] = useState<PickerAddress | null>(null);
+  const [schedule, setSchedule] = useState<ScheduleChoice>({ mode: "asap" });
+  const [submitting, setSubmitting] = useState(false);
+
+  const zoneQuery = useQuery({
+    queryKey: ["delivery-zone-public", restaurantId],
+    queryFn: deliveryApi.getZone,
+    enabled: !!restaurantId,
+    retry: false,
+  });
+  const locationQuery = useQuery({
+    queryKey: ["restaurant-location-public", restaurantId],
+    queryFn: deliveryApi.getLocation,
+    enabled: !!restaurantId,
+    retry: false,
+  });
+  const quoteQuery = useQuery({
+    queryKey: ["delivery-quote", restaurantId, address?.latitude, address?.longitude, cart.totals.subtotal],
+    queryFn: () => deliveryApi.quote({
+      restaurant_id: restaurantId,
+      latitude: address!.latitude,
+      longitude: address!.longitude,
+      subtotal: cart.totals.subtotal,
+    }),
+    enabled: !!restaurantId && !!address && cart.items.length > 0,
+    retry: false,
+  });
+
+  // Sync delivery charge into cart when quote lands.
+  useEffect(() => {
+    if (quoteQuery.data) {
+      cart.setCharges({ delivery: quoteQuery.data.delivery_charge });
+    }
+  }, [quoteQuery.data]); // eslint-disable-line
+
+  const open = isRestaurantOpen(hours);
+  const restCoords = locationQuery.data && locationQuery.data.latitude != null && locationQuery.data.longitude != null
+    ? { latitude: locationQuery.data.latitude, longitude: locationQuery.data.longitude }
+    : null;
+  const zone = zoneQuery.data;
+  const insideArea = quoteQuery.data ? quoteQuery.data.inside_area : true;
+  const belowMin = quoteQuery.data ? cart.totals.subtotal < quoteQuery.data.minimum_order_amount : false;
+
+  const canPlace = cart.items.length > 0 && open.open && insideArea && !belowMin;
+
+  const placeOrder = async () => {
+    setSubmitting(true);
+    rememberContact(phone, email);
+    // TODO(backend-contract): POST delivery order (customer + address + schedule + quote)
+    setTimeout(() => {
+      cart.clear();
+      navigate("/payment-success");
+    }, 600);
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col bg-background">
+      <SEO title="Delivery Order | ZenQRMenu" description="Order delivery from your favorite restaurant." noindex />
+      <Navbar />
+      <main className="flex-1 container py-6 space-y-6">
+        <header className="flex items-center gap-2">
+          <OrderTypeBadge type="delivery" />
+          <h1 className="text-2xl font-bold">Delivery Order</h1>
+        </header>
+        <RestaurantAvailabilityBanner
+          hours={hours}
+          outsideArea={quoteQuery.data ? !quoteQuery.data.inside_area : false}
+          deliveryEnabled={zone?.enable_delivery !== false}
+          pickupEnabled={zone?.enable_pickup !== false}
+        />
+        <CheckoutStepper steps={STEPS} current={step} />
+
+        <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
+          <div className="space-y-4">
+            {step === 0 && (
+              <Card className="p-4 space-y-3">
+                <h2 className="font-semibold">Your details</h2>
+                <div><Label>Name</Label><Input value={name} onChange={(e) => setName(e.target.value)} className="mt-1" /></div>
+                <div><Label>Phone</Label><Input value={phone} onChange={(e) => setPhone(e.target.value)} className="mt-1" /></div>
+                <div><Label>Email (optional)</Label><Input value={email} onChange={(e) => setEmail(e.target.value)} type="email" className="mt-1" /></div>
+                <div className="flex justify-end">
+                  <Button disabled={!name.trim() || phone.length < 8} onClick={() => setStep(1)}>
+                    Continue <ArrowRight className="h-4 w-4 ml-1" />
+                  </Button>
+                </div>
+              </Card>
+            )}
+
+            {step === 1 && (
+              <div className="space-y-3">
+                <h2 className="font-semibold">Delivery address</h2>
+                <CustomerDeliveryPicker
+                  value={address}
+                  onChange={setAddress}
+                  restaurantCenter={restCoords ?? undefined}
+                  circles={restCoords && zone ? [
+                    { latitude: restCoords.latitude, longitude: restCoords.longitude, radiusKm: zone.free_delivery_km, color: "#22c55e" },
+                    { latitude: restCoords.latitude, longitude: restCoords.longitude, radiusKm: zone.max_delivery_km,  color: "#f97316" },
+                  ] : []}
+                />
+                {restCoords && zone && address && (
+                  <DeliveryValidator
+                    restaurant={restCoords}
+                    customer={{ latitude: address.latitude, longitude: address.longitude }}
+                    maxKm={zone.max_delivery_km}
+                    freeKm={zone.free_delivery_km}
+                    chargePerExtraKm={zone.charge_per_extra_km}
+                    minimumOrder={zone.minimum_delivery_order}
+                    subtotal={cart.totals.subtotal}
+                  />
+                )}
+                <div className="flex justify-between">
+                  <Button variant="ghost" onClick={() => setStep(0)}>Back</Button>
+                  <Button disabled={!address || !insideArea} onClick={() => setStep(2)}>
+                    Continue <ArrowRight className="h-4 w-4 ml-1" />
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {step === 2 && (
+              <div className="space-y-3">
+                <h2 className="font-semibold">Delivery time</h2>
+                <ScheduledOrderPicker hours={hours ?? null} value={schedule} onChange={setSchedule} />
+                <div className="flex justify-between">
+                  <Button variant="ghost" onClick={() => setStep(1)}>Back</Button>
+                  <Button
+                    disabled={schedule.mode === "later" && !schedule.time}
+                    onClick={() => setStep(3)}
+                  >Review <ArrowRight className="h-4 w-4 ml-1" /></Button>
+                </div>
+              </div>
+            )}
+
+            {step === 3 && (
+              <Card className="p-4 space-y-3">
+                <h2 className="font-semibold">Review & place order</h2>
+                <DeliveryInfoCard quote={quoteQuery.data ?? null} loading={quoteQuery.isLoading} />
+                <p className="text-sm"><span className="text-muted-foreground">Deliver to:</span> {address?.address}</p>
+                <p className="text-sm"><span className="text-muted-foreground">Contact:</span> {name} · {phone}</p>
+                {belowMin && quoteQuery.data && (
+                  <p className="text-xs text-red-600">
+                    Add ₹{(quoteQuery.data.minimum_order_amount - cart.totals.subtotal).toFixed(0)} more to reach the minimum order.
+                  </p>
+                )}
+                {!open.open && <p className="text-xs text-red-600">Restaurant currently closed — please schedule for later.</p>}
+                <div className="flex justify-between">
+                  <Button variant="ghost" onClick={() => setStep(2)}>Back</Button>
+                  <Button disabled={!canPlace || submitting} onClick={placeOrder}>
+                    {submitting ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : null} Place order
+                  </Button>
+                </div>
+              </Card>
+            )}
+          </div>
+
+          <aside className="space-y-3">
+            <h2 className="font-semibold text-sm">Order summary</h2>
+            <CartSummary />
+          </aside>
+        </div>
+      </main>
+      <Footer />
+    </div>
+  );
+}
