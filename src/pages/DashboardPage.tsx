@@ -10,6 +10,7 @@ import {
   ClipboardList, ChevronUp, Sparkles, Crown,
   ChevronLeft, ChevronRight, CreditCard, MapPin, Bike,
   Receipt as ReceiptIcon, RefreshCcw, FileDown, Wallet,
+  ChefHat, Package, Ticket, Star, Bell, Users, LayoutDashboard, Search,
 } from "lucide-react";
 import MenuManager from "@/components/dashboard/MenuManager";
 import OrdersManager from "@/components/dashboard/OrdersManager";
@@ -23,6 +24,18 @@ import RefundsPage from "@/components/dashboard/RefundsPage";
 import ReceiptsPage from "@/components/dashboard/ReceiptsPage";
 import ReportsPage from "@/components/dashboard/ReportsPage";
 import OnboardingWizard from "@/components/dashboard/OnboardingWizard";
+import DashboardWidgets from "@/components/dashboard/DashboardWidgets";
+import KitchenBoard from "@/components/kitchen/KitchenBoard";
+import PartnerManager from "@/components/delivery/PartnerManager";
+import InventoryManager from "@/components/inventory/InventoryManager";
+import CouponsManager from "@/components/coupons/CouponsManager";
+import ReviewsManager from "@/components/reviews/ReviewsManager";
+import NotificationCenter from "@/components/notifications/NotificationCenter";
+import StaffManager from "@/components/staff/StaffManager";
+import SubscriptionCenter from "@/components/subscription/SubscriptionCenter";
+import { GlobalSearch } from "@/components/common/GlobalSearch";
+import { BranchSelector } from "@/components/branches/BranchSelector";
+import { Button } from "@/components/ui/button";
 import { getStoredUser, getToken, setStoredUser, clearStoredUser, clearToken } from "@/lib/auth";
 import { apiGetUser, apiLogout } from "@/lib/api";
 import { fetchOrders } from "@/lib/orderApi";
@@ -52,8 +65,19 @@ const PlanBadge = () => {
   );
 };
 
-type DashboardTab = "menu" | "orders" | "qr" | "restaurant" | "location" | "delivery" | "payments" | "payment-history" | "refunds" | "receipts" | "reports" | "analytics";
-const TAB_KEYS: DashboardTab[] = ["menu", "orders", "qr", "restaurant", "location", "delivery", "payments", "payment-history", "refunds", "receipts", "reports", "analytics"];
+type DashboardTab =
+  | "overview" | "menu" | "orders" | "kitchen" | "qr"
+  | "restaurant" | "location" | "delivery" | "partners" | "inventory"
+  | "coupons" | "reviews" | "notifications" | "staff"
+  | "payments" | "payment-history" | "refunds" | "receipts" | "reports"
+  | "analytics" | "subscription";
+const TAB_KEYS: DashboardTab[] = [
+  "overview", "menu", "orders", "kitchen", "qr",
+  "restaurant", "location", "delivery", "partners", "inventory",
+  "coupons", "reviews", "notifications", "staff",
+  "payments", "payment-history", "refunds", "receipts", "reports",
+  "analytics", "subscription",
+];
 
 const DashboardPage = () => {
   const { t } = useTranslation();
@@ -207,19 +231,29 @@ const DashboardPage = () => {
   const storedUser = getStoredUser();
   const accountLabel = storedUser?.email || storedUser?.username || "Account";
 
+  const [searchOpen, setSearchOpen] = useState(false);
   const sidebarItems = [
+    { key: "overview" as const, icon: LayoutDashboard, label: "Overview" },
     { key: "menu" as const, icon: Utensils, label: "Manage Menu" },
     { key: "orders" as const, icon: ClipboardList, label: "View Order" },
+    { key: "kitchen" as const, icon: ChefHat, label: "Kitchen (KDS)" },
     { key: "qr" as const, icon: QrCode, label: "Generate QR" },
     { key: "restaurant" as const, icon: Settings, label: t("dashboard.sidebar.restaurant") },
     { key: "location" as const, icon: MapPin, label: "Location" },
     { key: "delivery" as const, icon: Bike, label: "Delivery & Pickup" },
+    { key: "partners" as const, icon: Bike, label: "Delivery Partners" },
+    { key: "inventory" as const, icon: Package, label: "Inventory" },
+    { key: "coupons" as const, icon: Ticket, label: "Coupons" },
+    { key: "reviews" as const, icon: Star, label: "Reviews" },
+    { key: "notifications" as const, icon: Bell, label: "Notifications" },
+    { key: "staff" as const, icon: Users, label: "Staff" },
     { key: "payments" as const, icon: CreditCard, label: "Payment Settings" },
     { key: "payment-history" as const, icon: Wallet, label: "Payment History" },
     { key: "refunds" as const, icon: RefreshCcw, label: "Refunds" },
     { key: "receipts" as const, icon: ReceiptIcon, label: "Receipts" },
     { key: "reports" as const, icon: FileDown, label: "Reports" },
     { key: "analytics" as const, icon: BarChart3, label: t("dashboard.sidebar.analytics") },
+    { key: "subscription" as const, icon: Crown, label: "Subscription" },
   ];
 
 
@@ -383,20 +417,35 @@ const DashboardPage = () => {
 
             {activeTab === "delivery" && <DeliveryZoneSettings />}
 
+            {activeTab === "overview" && <DashboardWidgets />}
+            {activeTab === "kitchen" && <KitchenBoard />}
+            {activeTab === "partners" && <PartnerManager />}
+            {activeTab === "inventory" && <InventoryManager />}
+            {activeTab === "coupons" && <CouponsManager />}
+            {activeTab === "reviews" && <ReviewsManager />}
+            {activeTab === "notifications" && <NotificationCenter />}
+            {activeTab === "staff" && <StaffManager />}
+            {activeTab === "subscription" && <SubscriptionCenter />}
+
             {activeTab === "payments" && <PaymentSettings />}
-
             {activeTab === "payment-history" && <PaymentHistory />}
-
             {activeTab === "refunds" && <RefundsPage />}
-
             {activeTab === "receipts" && <ReceiptsPage />}
-
             {activeTab === "reports" && <ReportsPage />}
-
             {activeTab === "analytics" && <AnalyticsDashboard />}
           </>
         )}
       </main>
+
+      <GlobalSearch open={searchOpen} onOpenChange={setSearchOpen} />
+      {/* Floating global search trigger */}
+      <button
+        onClick={() => setSearchOpen(true)}
+        aria-label="Global search"
+        className="fixed bottom-4 right-4 z-40 h-11 w-11 rounded-full bg-primary text-primary-foreground shadow-lg flex items-center justify-center hover:opacity-90"
+      >
+        <Search className="h-5 w-5" />
+      </button>
     </div>
   );
 };

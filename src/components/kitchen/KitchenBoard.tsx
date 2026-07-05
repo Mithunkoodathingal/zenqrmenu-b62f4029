@@ -1,0 +1,105 @@
+import { useMemo, useState } from "react";
+import { RefreshCcw } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/common/EmptyState";
+import { ErrorState } from "@/components/common/ErrorState";
+import { LoadingOverlay } from "@/components/common/LoadingOverlay";
+import { useKdsOrders, useUpdateKdsStatus } from "@/hooks/useKds";
+import type { KdsOrder, KdsOrderType, KdsStatus } from "@/lib/api/kds";
+import { KitchenOrderCard } from "./KitchenOrderCard";
+import { notify } from "@/lib/notify";
+
+const STATUSES: { key: KdsStatus; label: string }[] = [
+  { key: "pending", label: "Pending" },
+  { key: "confirmed", label: "Confirmed" },
+  { key: "preparing", label: "Preparing" },
+  { key: "ready", label: "Ready" },
+  { key: "completed", label: "Completed" },
+];
+
+const TYPES: { key: KdsOrderType | "all"; label: string }[] = [
+  { key: "all", label: "All" },
+  { key: "dinein", label: "🍽 Dine-in" },
+  { key: "pickup", label: "🛍 Pickup" },
+  { key: "delivery", label: "🚚 Delivery" },
+];
+
+export default function KitchenBoard() {
+  const { data: orders, isLoading, isError, refetch, isFetching } = useKdsOrders();
+  const update = useUpdateKdsStatus();
+  const [type, setType] = useState<KdsOrderType | "all">("all");
+  const [dragId, setDragId] = useState<KdsOrder["id"] | null>(null);
+
+  const filtered = useMemo(
+    () => (orders || []).filter((o) => type === "all" || o.order_type === type),
+    [orders, type]
+  );
+
+  const byStatus = useMemo(() => {
+    const m: Record<KdsStatus, KdsOrder[]> = {
+      pending: [], confirmed: [], preparing: [], ready: [], completed: [], cancelled: [],
+    };
+    filtered.forEach((o) => { if (m[o.status]) m[o.status].push(o); });
+    return m;
+  }, [filtered]);
+
+  const onDrop = (status: KdsStatus) => {
+    if (!dragId) return;
+    update.mutate(
+      { id: dragId, status },
+      { onSuccess: () => notify.success("Order moved", `Marked as ${status}`) }
+    );
+    setDragId(null);
+  };
+
+  if (isError) return <ErrorState title="Failed to load kitchen orders" onRetry={() => refetch()} />;
+
+  return (
+    <div className="relative space-y-4">
+      {isFetching && <LoadingOverlay />}
+      <div className="flex flex-wrap items-center gap-2 justify-between">
+        <div>
+          <h1 className="text-2xl font-bold font-heading">Kitchen Display</h1>
+          <p className="text-sm text-muted-foreground">Drag orders across columns to update status. Auto-refreshes.</p>
+        </div>
+        <div className="flex items-center gap-2">
+          {TYPES.map((t) => (
+            <Button key={t.key} size="sm" variant={type === t.key ? "hero" : "outline"} onClick={() => setType(t.key)}>
+              {t.label}
+            </Button>
+          ))}
+          <Button size="sm" variant="ghost" onClick={() => refetch()}>
+            <RefreshCcw className="h-4 w-4" />
+          </Button>
+        </div>
+      </div>
+
+      {isLoading ? (
+        <div className="py-16 text-center text-muted-foreground">Loading…</div>
+      ) : filtered.length === 0 ? (
+        <EmptyState title="No active orders" description="New orders will appear here in real time." />
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3">
+          {STATUSES.map((s) => (
+            <div
+              key={s.key}
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={() => onDrop(s.key)}
+              className="bg-muted/40 rounded-lg p-2 min-h-[300px] flex flex-col"
+            >
+              <div className="flex items-center justify-between px-1 mb-2">
+                <span className="text-sm font-semibold">{s.label}</span>
+                <span className="text-xs text-muted-foreground">{byStatus[s.key].length}</span>
+              </div>
+              <div className="space-y-2 flex-1">
+                {byStatus[s.key].map((o) => (
+                  <KitchenOrderCard key={o.id} order={o} onDragStart={setDragId} />
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
