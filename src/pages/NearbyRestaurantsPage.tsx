@@ -11,7 +11,7 @@ import { SearchBar } from "@/components/common/SearchBar";
 import { EmptyState } from "@/components/common/EmptyState";
 import { RestaurantCard } from "@/components/customer/RestaurantCard";
 import { deliveryApi } from "@/lib/api/delivery";
-import { useCurrentLocation } from "@/hooks/useCurrentLocation";
+import { useCurrentLocation, type Coords } from "@/hooks/useCurrentLocation";
 import { loadProfile, toggleFavoriteRestaurant } from "@/lib/customerProfile";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -20,7 +20,11 @@ import SEO from "@/components/SEO";
 type SortKey = "distance" | "eta" | "rating";
 
 export default function NearbyRestaurantsPage() {
-  const { location, request, loading: locLoading, error: locError } = useCurrentLocation();
+  const { request, loading: locLoading, error: locError } = useCurrentLocation();
+  const [location, setLocation] = useState<Coords | null>(null);
+  const askLocation = async () => {
+    try { setLocation(await request()); } catch { /* handled */ }
+  };
   const [search, setSearch] = useState("");
   const [radius, setRadius] = useState(10);
   const [openOnly, setOpenOnly] = useState(false);
