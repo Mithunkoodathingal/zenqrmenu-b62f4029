@@ -4,6 +4,8 @@ import { apiClient } from "@/lib/apiClient";
 const P = {
   list: "/menu/api/kds/orders/",
   updateStatus: (id: string | number) => `/menu/api/kds/orders/${id}/status/`,
+  updatePriority: (id: string | number) => `/menu/api/kds/orders/${id}/priority/`,
+  updateKitchenNote: (id: string | number) => `/menu/api/kds/orders/${id}/kitchen-note/`,
 };
 
 export type KdsStatus = "pending" | "confirmed" | "preparing" | "ready" | "completed" | "cancelled";
@@ -30,6 +32,8 @@ export interface KdsOrder {
   payment_status?: string;
   otp_verified?: boolean;
   special_instructions?: string;
+  kitchen_note?: string | null;
+  sla_minutes?: number;
   items: KdsItem[];
   created_at: string;
   updated_at?: string;
@@ -40,4 +44,8 @@ export const kdsApi = {
     apiClient.get<KdsOrder[]>(P.list, { query: params as Record<string, unknown> }),
   updateStatus: (id: string | number, status: KdsStatus) =>
     apiClient.patch<KdsOrder>(P.updateStatus(id), { status }),
+  updatePriority: (id: string | number, priority: KdsPriority) =>
+    apiClient.patch<KdsOrder>(P.updatePriority(id), { priority }),
+  updateKitchenNote: (id: string | number, kitchen_note: string) =>
+    apiClient.patch<KdsOrder>(P.updateKitchenNote(id), { kitchen_note }),
 };

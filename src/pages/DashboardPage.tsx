@@ -30,7 +30,7 @@ import PartnerManager from "@/components/delivery/PartnerManager";
 import InventoryManager from "@/components/inventory/InventoryManager";
 import CouponsManager from "@/components/coupons/CouponsManager";
 import ReviewsManager from "@/components/reviews/ReviewsManager";
-import NotificationCenter from "@/components/notifications/NotificationCenter";
+import NotificationsHub from "@/components/notifications/NotificationsHub";
 import StaffManager from "@/components/staff/StaffManager";
 import SubscriptionCenter from "@/components/subscription/SubscriptionCenter";
 import { GlobalSearch } from "@/components/common/GlobalSearch";
@@ -423,7 +423,7 @@ const DashboardPage = () => {
             {activeTab === "inventory" && <InventoryManager />}
             {activeTab === "coupons" && <CouponsManager />}
             {activeTab === "reviews" && <ReviewsManager />}
-            {activeTab === "notifications" && <NotificationCenter />}
+            {activeTab === "notifications" && <NotificationsHub />}
             {activeTab === "staff" && <StaffManager />}
             {activeTab === "subscription" && <SubscriptionCenter />}
 

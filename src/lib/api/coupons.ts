@@ -7,7 +7,7 @@ const P = {
   validate: "/menu/api/coupons/validate/",
 };
 
-export type CouponType = "percentage" | "flat";
+export type CouponType = "percentage" | "flat" | "bogo";
 
 export interface Coupon {
   id: number | string;
@@ -19,7 +19,10 @@ export interface Coupon {
   max_discount_amount?: number;
   usage_limit?: number;
   used_count?: number;
+  per_user_limit?: number;
+  starts_at?: string | null;
   expires_at?: string | null;
+  applicable_days?: number[]; // 0=Sun..6=Sat
   is_active: boolean;
 }
 
@@ -39,3 +42,13 @@ export const couponsApi = {
   validate: (code: string, order_amount: number, restaurant_id?: string | number) =>
     apiClient.post<CouponValidation>(P.validate, { code, order_amount, restaurant_id }, { auth: false }),
 };
+
+export function couponScheduleLabel(c: Coupon): string {
+  const now = Date.now();
+  const start = c.starts_at ? new Date(c.starts_at).getTime() : 0;
+  const end = c.expires_at ? new Date(c.expires_at).getTime() : Infinity;
+  if (!c.is_active) return "Disabled";
+  if (now < start) return `Scheduled · starts ${new Date(start).toLocaleDateString()}`;
+  if (now > end) return "Expired";
+  return "Active";
+}
