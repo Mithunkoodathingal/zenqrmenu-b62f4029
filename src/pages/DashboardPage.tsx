@@ -370,6 +370,10 @@ const DashboardPage = () => {
               <RestaurantSettings onSavedFirstTime={() => setActiveTab("menu")} />
             )}
 
+            {activeTab === "location" && <RestaurantLocationSettings />}
+
+            {activeTab === "delivery" && <DeliveryZoneSettings />}
+
             {activeTab === "payments" && <PaymentSettings />}
 
             {activeTab === "analytics" && <AnalyticsDashboard />}
