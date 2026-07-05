@@ -23,7 +23,11 @@ const CUSTOM = "__custom__";
 const RestaurantLocationSettings = () => {
   const { data, isLoading } = useRestaurantLocation();
   const save = useSaveRestaurantLocation();
+  const { data: workingHours } = useWorkingHours();
+  const saveHours = useSaveWorkingHours();
+  const [hoursDraft, setHoursDraft] = useState<WorkingHours | null>(null);
   const { toast } = useToast();
+
 
   const [picked, setPicked] = useState<PickedLocation | null>(null);
   const [pincode, setPincode] = useState("");
