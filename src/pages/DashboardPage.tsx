@@ -56,7 +56,7 @@ const DashboardPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialTab = (searchParams.get("tab") as DashboardTab) || "menu";
   const [activeTab, setActiveTab] = useState<DashboardTab>(
-    ["menu", "orders", "qr", "restaurant", "payments", "analytics"].includes(initialTab) ? initialTab : "menu"
+    TAB_KEYS.includes(initialTab) ? initialTab : "menu"
   );
 
   // Sync ?tab= query param when it changes externally (e.g. arriving from PaymentSuccess)
