@@ -1,37 +1,88 @@
-This is a large multi-feature request touching i18n, theming, backend translation, and UI. Breaking it into 4 scoped workstreams:
+# ZenQRMenu — Payments, Delivery, Pickup & Premium Gating Integration
 
-## 1. Dashboard i18n coverage
-- Extend `src/i18n/translations.ts` with a `dashboard` namespace: sidebar/tab labels (Menu, Orders, QR, Settings, Analytics), section headings (Manage Menu, Orders, etc.), button labels (Create Menu with AI, + Category, + Item, Save, Cancel, Delete, Edit, View), toast messages, empty states, and form field labels.
-- Wire `useTranslation()` into: `DashboardPage`, `MenuManager`, `OrdersManager`, `QRManager`, `RestaurantSettings`, `AnalyticsDashboard`, `OnboardingWizard`, and the dashboard pieces of `AIMenuImportDialog`.
-- Populate English + Hindi fully, other supported languages fallback to English (same pattern as existing pages namespace).
+This is a very large frontend extension. To keep quality high and avoid breaking existing flows, I'll ship it in **6 phased milestones**. Each phase is independently shippable, uses the existing theme/components, and only extends what's already there.
 
-## 2. Owner-side content in selected language
-- The dashboard language switcher already changes UI strings. Restaurant-entered data (item name, description, category, restaurant name, cuisine, address) stays as the owner typed it — that is by design (it's user data, not UI).
-- Add inline helper text under those inputs reminding the owner they can type in any language, and ensure inputs use `dir="auto"` so RTL languages like Arabic render correctly. No backend changes.
+Before I start, I need a few decisions from you (I'll ask them right after you approve this plan).
 
-## 3. Public menu independent language + auto-translation
-- Add a `LanguageSwitcher` to `MenuViewPage` header, stored in a separate localStorage key (`zenqr_menu_lang`) so it does NOT affect the owner-side site language.
-- For each visible item name + description + category name, translate on the fly using the **Lovable AI Gateway** (free Gemini model) with a small client-side cache keyed by `(text, target_lang)` in `sessionStorage` to avoid re-translating on every render.
-- Item names → literal/transliterated translation prompt. Descriptions → natural meaning-preserving translation prompt. Categories → literal.
-- When target language === source (English default), skip translation entirely. Show a tiny "Translating…" shimmer on first load per language.
-- Requires enabling Lovable Cloud + AI Gateway (one-line confirmation in chat before adding).
+---
 
-## 4. Dark mode for website (excluding public menu)
-- Add a `ThemeProvider` using `next-themes` (or a small custom provider writing `class="dark"` on `<html>`) with localStorage key `zenqr_theme`.
-- Add a sun/moon toggle in `Navbar` (visible on home + all marketing/dashboard pages).
-- Verify `src/index.css` has `.dark` token overrides — extend if missing so cards, surfaces, borders all read correctly in dark.
-- Force light mode on `MenuViewPage` by removing the `dark` class on mount and restoring on unmount, so customer menu always renders in the restaurant's intended look.
+## Phase 1 — Foundations (shared building blocks)
 
-## 5. Mobile layout fix for MenuManager buttons
-Current order on mobile: `[Create Menu with AI]` `[+ Category]` then wraps to `[+ Item]`.
-Change to: first row `[+ Category]` `[+ Item]` side-by-side, second row a full-width centered `[Create Menu with AI]` below.
-Desktop/tablet layout untouched (single row, AI button first as today). Implemented via Tailwind responsive classes only — no logic changes.
+Everything else depends on these.
+
+- **Feature-gating hook** `usePremium()` reading `useSubscription()` → `<PremiumGate>` wrapper + upgrade dialog reused everywhere.
+- **Reusable primitives** under `src/components/common/`:
+  - `StatusBadge` (payment / refund / order variants with the exact statuses you listed)
+  - `DataTable` (filter + pagination wrapper around existing shadcn table)
+  - `ConfirmDialog`, `SectionCard`, `StatCard`, `EmptyState`, `LoadingSkeleton`
+- **Map component** `<RestaurantMap>` in `src/components/maps/` (Leaflet + OpenStreetMap — no API key needed; Google Maps optional later if you want). Supports markers, radius circles, drag, search (Nominatim), reverse geocode, "Use current location".
+- **API layer** under `src/lib/api/` split by domain: `payments.ts`, `receipts.ts`, `refunds.ts`, `delivery.ts`, `deliveryPartners.ts`, `otp.ts`, `analytics.ts`, `reconciliation.ts`. Each mirrors backend endpoints. React Query hooks in `src/hooks/`.
+
+## Phase 2 — Restaurant Configuration (owner side)
+
+Extends existing `RestaurantSettings.tsx`. New tabs inside the same page:
+
+1. **Location** — map picker, address search, reverse geocode, auto-fill city/state/country/pincode, `phone_country_code` selector (preset list + "Custom").
+2. **Delivery & Pickup** — toggles for Delivery / Pickup / Dine-in payments; sliders for max radius, free radius; inputs for per-km charge, minimum order, avg prep time. Live map preview with green (free) + orange (max) circles that update as you drag sliders.
+3. **Payment Settings** — already exists; keep as-is, just move under the same "Restaurant Settings" umbrella nav.
+
+Premium-gated: Delivery / Pickup toggles disabled on Free plan with inline "Upgrade" CTA.
+
+## Phase 3 — Customer Ordering (Dine-in / Pickup / Delivery)
+
+- **Three QR types + routes**: `/menu/dinein/:tableId`, `/menu/pickup/:restaurantId`, `/menu/delivery/:restaurantId`. Existing `/menu/:tableId` stays as dine-in alias for back-compat.
+- **Pickup flow**: time-slot picker (respects restaurant open hours), customer name/phone, pickup instructions.
+- **Delivery flow**: address map picker + "Use Current Location", instructions, phone. Calls Nearby Restaurants API → live "🟢 Inside / 🔴 Outside" badge, distance, delivery charge, free-delivery-remaining, ETA. **Place Order disabled when outside radius or below minimum order.**
+- **Delivery quote card** on checkout: subtotal, delivery, tax, discount, packing, tip, grand total, currency symbol from API.
+- **Nearby Restaurants** page (customer-facing): sort by nearest / inside radius / fastest / rated; card shows distance, free radius, pickup/delivery availability, prep time.
+
+## Phase 4 — Payment + OTP + Receipt Flow
+
+Only triggered for Pickup/Delivery (and Dine-in **only if** `accept_dinein_payment` is enabled — default false).
+
+1. **Checkout** → Create Razorpay Order → launch Razorpay checkout (existing `razorpay.ts`, extended to use per-restaurant key from Payment Settings response).
+2. **Verify Payment** → success/failure screens.
+3. **OTP screen** (Pickup/Delivery only): Generate OTP, countdown, Resend after expiry, Verify.
+4. **Receipt Center** (dashboard order detail): Preview modal (HTML), Download PDF, **Print** (window.print on preview / PDF), Email, WhatsApp. Shows invoice #, receipt #, download count, email status, WhatsApp status, generated at, printed flag.
+5. **Complete Order** button on dashboard, enabled only when payment verified + OTP verified (skip OTP requirement for Dine-in).
+
+## Phase 5 — Dashboard: Orders, Refunds, History, Reconciliation, Delivery Partners
+
+- **Orders view** upgraded: color-coded badges for Dine-in / Pickup / Delivery, OTP status column, payment status column. Kitchen Display split into three columns (Dine-in / Pickup / Delivery) each with type-appropriate fields.
+- **QR Management**: three tabs — Dine-in (per table), Pickup, Delivery. Preview + Download PNG/SVG/PDF + Print.
+- **Refund Center**: dialog with paid / already refunded / remaining; partial + full; refund history + status timeline.
+- **Payment History** page: filters (status, gateway, method, customer, date, table), reusable DataTable, row actions (View, Receipt, Refund, Reconcile). Payment Details drawer shows gateway IDs, gateway response, timestamps, receipt, refunds, audit logs.
+- **Reconciliation** admin section: "Reconcile Payment" button, shows gateway vs local status, differences, auto-fix result.
+- **Delivery Partners** module: list, add/edit/delete, assign to order, availability toggle, per-partner details (photo, phone, vehicle, rating, today's deliveries).
+- **Live Delivery Tracking**: when browser Geolocation available on the partner's device (partner PWA view at `/partner/:token`), pushes location; customer + restaurant see live marker with route + ETA. Uses polling (fallback) or a simple WebSocket if backend exposes one — needs a decision.
+
+## Phase 6 — Analytics & Reports
+
+- **Payment Analytics cards**: today/monthly sales, pending payments, refund amount, success rate, AOV, total orders, orders by type.
+- **Delivery Analytics cards**: avg delivery time, avg distance, today's deliveries, delivery revenue, free vs chargeable, top partner.
+- **Charts** (Recharts, already in project): daily sales, monthly sales, payment methods, refund summary, tax summary, top customers, top items, delivery distribution.
+- **Export**: CSV, Excel (SheetJS), PDF.
+
+---
+
+## Non-goals / things I will NOT touch
+
+- Existing landing / marketing pages, existing dine-in flow behavior, existing menu CRUD, existing theme tokens, existing navbar structure. New features slot into the existing dashboard sidebar (Manage Menu / View Order / Generate QR / Payment Settings / **+ Delivery / + Payments / + Analytics**).
 
 ## Technical notes
-- New dependency: `next-themes` for theme toggle.
-- Translation cache: `sessionStorage["zenqr_tr_cache"]` → `{ [lang]: { [text]: translated } }`, batch up to ~30 strings per AI call to keep latency low.
-- AI Gateway call: `POST https://ai.gateway.lovable.dev/v1/chat/completions` with `google/gemini-2.5-flash`, system prompt instructing JSON-array output.
-- All existing routes, API contracts, Razorpay flow, and auth remain unchanged.
 
-## Open question
-Public menu translation requires the Lovable AI Gateway (server-side key). Do you want me to enable Lovable Cloud + AI Gateway for that? If you prefer no AI usage, I can instead ship a static dictionary that translates only category names and leaves item names/descriptions in the owner's original language.
+- **Maps**: Leaflet + react-leaflet + OSM tiles + Nominatim for geocoding (free, no key). If you'd rather use Google Maps, that's a connector setup — say the word.
+- **Live tracking**: default to 10s polling of a partner-location endpoint. WebSocket only if backend supports it.
+- **Premium gating**: driven entirely by `GET /menu/api/subscription/` — no hardcoded plan names beyond `"free"` vs anything else.
+- **Backend endpoint list**: I'll assume the endpoint shapes described in your prompt. Anywhere the exact path/payload isn't unambiguous, I'll add a `TODO(backend-contract)` comment and use a sensible default that's easy to swap.
+
+---
+
+## Questions I need answered before I start Phase 1
+
+1. **Maps provider** — Leaflet + OSM (free, works today) or Google Maps (needs the Google Maps connector connected)?
+2. **Live delivery tracking transport** — polling (works with any REST backend) or does your backend already expose a WebSocket / SSE channel?
+3. **Backend endpoint contract** — do you have an OpenAPI/Swagger doc or a URL list for the new payment/delivery/receipt/refund/OTP/partner/analytics endpoints? If yes, share it; if no, I'll infer from your prompt and mark inferred paths.
+4. **Ship order** — start with Phase 1 + 2 (Foundations + Restaurant Config incl. location & delivery zones) as the first delivery? That unblocks everything else and is visible immediately.
+
+Once you answer, I'll implement Phase 1 + 2 in the next turn.
