@@ -32,6 +32,7 @@ import CheckoutPage from "./pages/CheckoutPage";
 import CustomerProfilePage from "./pages/CustomerProfilePage";
 import KitchenPage from "./pages/KitchenPage";
 import CustomerTrackingPage from "./pages/CustomerTrackingPage";
+import DevFlowTesterPage from "./pages/DevFlowTesterPage";
 import NotFound from "./pages/NotFound";
 
 export const queryClient = new QueryClient();
