@@ -231,19 +231,29 @@ const DashboardPage = () => {
   const storedUser = getStoredUser();
   const accountLabel = storedUser?.email || storedUser?.username || "Account";
 
+  const [searchOpen, setSearchOpen] = useState(false);
   const sidebarItems = [
+    { key: "overview" as const, icon: LayoutDashboard, label: "Overview" },
     { key: "menu" as const, icon: Utensils, label: "Manage Menu" },
     { key: "orders" as const, icon: ClipboardList, label: "View Order" },
+    { key: "kitchen" as const, icon: ChefHat, label: "Kitchen (KDS)" },
     { key: "qr" as const, icon: QrCode, label: "Generate QR" },
     { key: "restaurant" as const, icon: Settings, label: t("dashboard.sidebar.restaurant") },
     { key: "location" as const, icon: MapPin, label: "Location" },
     { key: "delivery" as const, icon: Bike, label: "Delivery & Pickup" },
+    { key: "partners" as const, icon: Bike, label: "Delivery Partners" },
+    { key: "inventory" as const, icon: Package, label: "Inventory" },
+    { key: "coupons" as const, icon: Ticket, label: "Coupons" },
+    { key: "reviews" as const, icon: Star, label: "Reviews" },
+    { key: "notifications" as const, icon: Bell, label: "Notifications" },
+    { key: "staff" as const, icon: Users, label: "Staff" },
     { key: "payments" as const, icon: CreditCard, label: "Payment Settings" },
     { key: "payment-history" as const, icon: Wallet, label: "Payment History" },
     { key: "refunds" as const, icon: RefreshCcw, label: "Refunds" },
     { key: "receipts" as const, icon: ReceiptIcon, label: "Receipts" },
     { key: "reports" as const, icon: FileDown, label: "Reports" },
     { key: "analytics" as const, icon: BarChart3, label: t("dashboard.sidebar.analytics") },
+    { key: "subscription" as const, icon: Crown, label: "Subscription" },
   ];
 
 
