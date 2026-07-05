@@ -417,20 +417,35 @@ const DashboardPage = () => {
 
             {activeTab === "delivery" && <DeliveryZoneSettings />}
 
+            {activeTab === "overview" && <DashboardWidgets />}
+            {activeTab === "kitchen" && <KitchenBoard />}
+            {activeTab === "partners" && <PartnerManager />}
+            {activeTab === "inventory" && <InventoryManager />}
+            {activeTab === "coupons" && <CouponsManager />}
+            {activeTab === "reviews" && <ReviewsManager />}
+            {activeTab === "notifications" && <NotificationCenter />}
+            {activeTab === "staff" && <StaffManager />}
+            {activeTab === "subscription" && <SubscriptionCenter />}
+
             {activeTab === "payments" && <PaymentSettings />}
-
             {activeTab === "payment-history" && <PaymentHistory />}
-
             {activeTab === "refunds" && <RefundsPage />}
-
             {activeTab === "receipts" && <ReceiptsPage />}
-
             {activeTab === "reports" && <ReportsPage />}
-
             {activeTab === "analytics" && <AnalyticsDashboard />}
           </>
         )}
       </main>
+
+      <GlobalSearch open={searchOpen} onOpenChange={setSearchOpen} />
+      {/* Floating global search trigger */}
+      <button
+        onClick={() => setSearchOpen(true)}
+        aria-label="Global search"
+        className="fixed bottom-4 right-4 z-40 h-11 w-11 rounded-full bg-primary text-primary-foreground shadow-lg flex items-center justify-center hover:opacity-90"
+      >
+        <Search className="h-5 w-5" />
+      </button>
     </div>
   );
 };
