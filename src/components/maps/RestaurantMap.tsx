@@ -1,7 +1,29 @@
 import { useEffect } from "react";
-import { MapContainer, TileLayer, Marker, Circle, useMap, useMapEvents } from "react-leaflet";
+import { MapContainer, TileLayer, Marker, Circle, Polygon, useMap, useMapEvents } from "react-leaflet";
 import "./leafletSetup";
 import { cn } from "@/lib/utils";
+
+/** Tile provider abstraction. Swap default to add satellite/dark mode later
+ * without changing consumers. */
+export type TileProvider = "osm" | "carto-light" | "carto-dark" | "esri-satellite";
+const TILES: Record<TileProvider, { url: string; attribution: string }> = {
+  "osm": {
+    url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    attribution: '&copy; <a href="https://openstreetmap.org">OpenStreetMap</a>',
+  },
+  "carto-light": {
+    url: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png",
+    attribution: '&copy; OpenStreetMap, &copy; CARTO',
+  },
+  "carto-dark": {
+    url: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png",
+    attribution: '&copy; OpenStreetMap, &copy; CARTO',
+  },
+  "esri-satellite": {
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    attribution: "Tiles &copy; Esri",
+  },
+};
 
 export interface MapMarker {
   id: string;
