@@ -1,6 +1,6 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from "react";
 import { branchesApi, type Branch } from "@/lib/api/branches";
-import { useRestaurantProfile } from "./useRestaurantData";
+import { useRestaurantProfile } from "@/hooks/useRestaurantData";
 
 interface BranchContextValue {
   branches: Branch[];
