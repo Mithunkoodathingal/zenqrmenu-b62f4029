@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Loader2, MapPin, Search, LocateFixed } from "lucide-react";
+import { Loader2, MapPin, Search, LocateFixed, Maximize2, Minimize2, Satellite, Map as MapIcon } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { RestaurantMap, type MapCircle } from "./RestaurantMap";
+import { RestaurantMap, type MapCircle, type TileProvider } from "./RestaurantMap";
 import { GeocodeResult, pickCity, reverseGeocode, searchAddress } from "@/lib/geocoding";
 import { useCurrentLocation } from "@/hooks/useCurrentLocation";
 import { useToast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
 
 export interface PickedLocation {
   latitude: number;
