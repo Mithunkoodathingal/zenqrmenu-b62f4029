@@ -74,6 +74,7 @@ const App = () => (
               <Route path="/pricing" element={<PricingPage />} />
               <Route path="/payment-success" element={<PaymentSuccessPage />} />
               <Route path="/payment-failure" element={<PaymentFailurePage />} />
+              <Route path="/dev/flow-tester" element={<DevFlowTesterPage />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>
