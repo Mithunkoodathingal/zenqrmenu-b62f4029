@@ -1,10 +1,10 @@
 import { useMemo, useState } from "react";
-import { RefreshCcw } from "lucide-react";
+import { RefreshCcw, Volume2, VolumeX } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/common/EmptyState";
 import { ErrorState } from "@/components/common/ErrorState";
 import { LoadingOverlay } from "@/components/common/LoadingOverlay";
-import { useKdsOrders, useUpdateKdsStatus } from "@/hooks/useKds";
+import { useKdsNewOrderSound, useKdsOrders, useUpdateKdsStatus } from "@/hooks/useKds";
 import type { KdsOrder, KdsOrderType, KdsStatus } from "@/lib/api/kds";
 import { KitchenOrderCard } from "./KitchenOrderCard";
 import { notify } from "@/lib/notify";
@@ -24,16 +24,22 @@ const TYPES: { key: KdsOrderType | "all"; label: string }[] = [
   { key: "delivery", label: "🚚 Delivery" },
 ];
 
+const SOUND_KEY = "zen_kds_sound";
+
 export default function KitchenBoard() {
   const { data: orders, isLoading, isError, refetch, isFetching } = useKdsOrders();
   const update = useUpdateKdsStatus();
   const [type, setType] = useState<KdsOrderType | "all">("all");
   const [dragId, setDragId] = useState<KdsOrder["id"] | null>(null);
+  const [sound, setSound] = useState<boolean>(() => localStorage.getItem(SOUND_KEY) !== "0");
 
-  const filtered = useMemo(
-    () => (orders || []).filter((o) => type === "all" || o.order_type === type),
-    [orders, type]
-  );
+  useKdsNewOrderSound(orders, sound);
+
+  const filtered = useMemo(() => {
+    const list = (orders || []).filter((o) => type === "all" || o.order_type === type);
+    const rank: Record<string, number> = { urgent: 0, high: 1, normal: 2 };
+    return list.sort((a, b) => (rank[a.priority ?? "normal"] ?? 2) - (rank[b.priority ?? "normal"] ?? 2));
+  }, [orders, type]);
 
   const byStatus = useMemo(() => {
     const m: Record<KdsStatus, KdsOrder[]> = {
@@ -45,11 +51,14 @@ export default function KitchenBoard() {
 
   const onDrop = (status: KdsStatus) => {
     if (!dragId) return;
-    update.mutate(
-      { id: dragId, status },
-      { onSuccess: () => notify.success("Order moved", `Marked as ${status}`) }
-    );
+    update.mutate({ id: dragId, status }, { onSuccess: () => notify.success("Order moved", `Marked as ${status}`) });
     setDragId(null);
+  };
+
+  const toggleSound = () => {
+    const next = !sound;
+    setSound(next);
+    localStorage.setItem(SOUND_KEY, next ? "1" : "0");
   };
 
   if (isError) return <ErrorState title="Failed to load kitchen orders" onRetry={() => refetch()} />;
@@ -60,14 +69,17 @@ export default function KitchenBoard() {
       <div className="flex flex-wrap items-center gap-2 justify-between">
         <div>
           <h1 className="text-2xl font-bold font-heading">Kitchen Display</h1>
-          <p className="text-sm text-muted-foreground">Drag orders across columns to update status. Auto-refreshes.</p>
+          <p className="text-sm text-muted-foreground">Drag orders across columns to update status. Auto-refreshes every 8s.</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           {TYPES.map((t) => (
             <Button key={t.key} size="sm" variant={type === t.key ? "hero" : "outline"} onClick={() => setType(t.key)}>
               {t.label}
             </Button>
           ))}
+          <Button size="sm" variant="ghost" onClick={toggleSound} title={sound ? "Sound on" : "Sound off"}>
+            {sound ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+          </Button>
           <Button size="sm" variant="ghost" onClick={() => refetch()}>
             <RefreshCcw className="h-4 w-4" />
           </Button>
