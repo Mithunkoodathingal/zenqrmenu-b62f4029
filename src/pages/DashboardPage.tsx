@@ -47,7 +47,8 @@ const PlanBadge = () => {
   );
 };
 
-type DashboardTab = "menu" | "orders" | "qr" | "restaurant" | "payments" | "analytics";
+type DashboardTab = "menu" | "orders" | "qr" | "restaurant" | "location" | "delivery" | "payments" | "analytics";
+const TAB_KEYS: DashboardTab[] = ["menu", "orders", "qr", "restaurant", "location", "delivery", "payments", "analytics"];
 
 const DashboardPage = () => {
   const { t } = useTranslation();
