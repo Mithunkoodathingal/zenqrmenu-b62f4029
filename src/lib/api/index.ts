@@ -10,3 +10,5 @@ export * from "./analytics";
 export * from "./reports";
 export * from "./qr";
 export * from "./restaurantSettings";
+export * from "./audit";
+export * from "./checkout";
