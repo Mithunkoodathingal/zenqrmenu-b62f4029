@@ -27,7 +27,7 @@ interface Props<T> {
   maxVisible?: number;
 }
 
-export function AnalyticsTable<T extends Record<string, unknown>>({
+export function AnalyticsTable<T>({
   title, columns, rows, loading, emptyLabel = "No data yet",
   maxRows, className, maxVisible = 100,
 }: Props<T>) {
@@ -39,7 +39,7 @@ export function AnalyticsTable<T extends Record<string, unknown>>({
     let out = maxRows ? rows.slice(0, maxRows) : rows;
     if (sortKey) {
       const col = columns.find((c) => c.key === sortKey);
-      const getter = col?.sortValue || ((r: T) => r[sortKey] as number | string);
+      const getter = col?.sortValue || ((r: T) => (r as any)[sortKey] as number | string);
       out = [...out].sort((a, b) => {
         const av = getter(a);
         const bv = getter(b);
