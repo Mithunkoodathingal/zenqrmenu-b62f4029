@@ -207,6 +207,8 @@ const DashboardPage = () => {
     { key: "orders" as const, icon: ClipboardList, label: "View Order" },
     { key: "qr" as const, icon: QrCode, label: "Generate QR" },
     { key: "restaurant" as const, icon: Settings, label: t("dashboard.sidebar.restaurant") },
+    { key: "location" as const, icon: MapPin, label: "Location" },
+    { key: "delivery" as const, icon: Bike, label: "Delivery & Pickup" },
     { key: "payments" as const, icon: CreditCard, label: "Payment Settings" },
     { key: "analytics" as const, icon: BarChart3, label: t("dashboard.sidebar.analytics") },
   ];
