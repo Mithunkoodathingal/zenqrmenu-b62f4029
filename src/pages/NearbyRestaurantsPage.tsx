@@ -76,7 +76,7 @@ export default function NearbyRestaurantsPage() {
           <Card className="p-6 text-center space-y-3">
             <MapPin className="h-10 w-10 mx-auto text-primary" />
             <p className="text-sm text-muted-foreground">Share your location to discover nearby restaurants.</p>
-            <Button onClick={request} disabled={locLoading}>
+            <Button onClick={askLocation} disabled={locLoading}>
               {locLoading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <MapPin className="h-4 w-4 mr-2" />}
               Use Current Location
             </Button>
