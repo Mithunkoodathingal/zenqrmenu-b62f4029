@@ -96,7 +96,7 @@ export function AnalyticsTable<T>({
                     c.align === "center" && "text-center",
                   )}
                 >
-                  {c.render ? c.render(row) : String(row[c.key] ?? "")}
+                  {c.render ? c.render(row) : String((row as any)[c.key] ?? "")}
                 </td>
               ))}
             </tr>
