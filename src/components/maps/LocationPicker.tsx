@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Loader2, MapPin, Search, LocateFixed } from "lucide-react";
+import { Loader2, MapPin, Search, LocateFixed, Maximize2, Minimize2, Satellite, Map as MapIcon } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { RestaurantMap, type MapCircle } from "./RestaurantMap";
+import { RestaurantMap, type MapCircle, type TileProvider } from "./RestaurantMap";
 import { GeocodeResult, pickCity, reverseGeocode, searchAddress } from "@/lib/geocoding";
 import { useCurrentLocation } from "@/hooks/useCurrentLocation";
 import { useToast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
 
 export interface PickedLocation {
   latitude: number;
@@ -22,8 +23,9 @@ interface Props {
   onChange: (loc: PickedLocation) => void;
   circles?: MapCircle[];
   height?: number;
-  /** Center map on this location if value is null (e.g. restaurant location for the customer picker). */
   fallbackCenter?: { latitude: number; longitude: number };
+  /** Show manual latitude/longitude inputs (owner-side use). */
+  allowManualCoords?: boolean;
 }
 
 const DEFAULT_CENTER = { latitude: 20.5937, longitude: 78.9629 }; // India
@@ -40,10 +42,14 @@ function toPicked(g: GeocodeResult): PickedLocation {
   };
 }
 
-export function LocationPicker({ value, onChange, circles, height = 340, fallbackCenter }: Props) {
+export function LocationPicker({ value, onChange, circles, height = 340, fallbackCenter, allowManualCoords }: Props) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<GeocodeResult[]>([]);
   const [searching, setSearching] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [tile, setTile] = useState<TileProvider>("osm");
+  const [manualLat, setManualLat] = useState("");
+  const [manualLng, setManualLng] = useState("");
   const { request: getCurrent, loading: gettingGps } = useCurrentLocation();
   const abortRef = useRef<AbortController | null>(null);
   const { toast } = useToast();
@@ -147,17 +153,78 @@ export function LocationPicker({ value, onChange, circles, height = 340, fallbac
           {gettingGps ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <LocateFixed className="h-4 w-4 mr-2" />}
           Use Current Location
         </Button>
+        <Button
+          type="button" variant="outline" size="icon"
+          title={tile === "esri-satellite" ? "Map view" : "Satellite view"}
+          onClick={() => setTile(tile === "esri-satellite" ? "osm" : "esri-satellite")}
+        >
+          {tile === "esri-satellite" ? <MapIcon className="h-4 w-4" /> : <Satellite className="h-4 w-4" />}
+        </Button>
+        <Button
+          type="button" variant="outline" size="icon"
+          title={fullscreen ? "Exit fullscreen" : "Fullscreen map"}
+          onClick={() => setFullscreen((v) => !v)}
+        >
+          {fullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+        </Button>
       </div>
 
-      <RestaurantMap
-        center={center}
-        zoom={value ? 15 : 5}
-        markers={markers}
-        circles={circles}
-        height={height}
-        onClick={(lat, lng) => applyLatLng(lat, lng)}
-        followCenter={!!value}
-      />
+      <div
+        className={cn(
+          fullscreen && "fixed inset-0 z-[9999] bg-background p-4 flex flex-col gap-3"
+        )}
+      >
+        {fullscreen && (
+          <Button
+            type="button" variant="outline" className="self-end"
+            onClick={() => setFullscreen(false)}
+          >
+            <Minimize2 className="h-4 w-4 mr-1" /> Close
+          </Button>
+        )}
+        <RestaurantMap
+          center={center}
+          zoom={value ? 15 : 5}
+          markers={markers}
+          circles={circles}
+          height={fullscreen ? "100%" : height}
+          onClick={(lat, lng) => applyLatLng(lat, lng)}
+          followCenter={!!value}
+          tileProvider={tile}
+          className={fullscreen ? "flex-1" : undefined}
+        />
+      </div>
+
+      {allowManualCoords && (
+        <div className="grid grid-cols-2 sm:grid-cols-[1fr_1fr_auto] gap-2">
+          <Input
+            placeholder="Latitude"
+            value={manualLat}
+            onChange={(e) => setManualLat(e.target.value)}
+            inputMode="decimal"
+          />
+          <Input
+            placeholder="Longitude"
+            value={manualLng}
+            onChange={(e) => setManualLng(e.target.value)}
+            inputMode="decimal"
+          />
+          <Button
+            type="button" variant="outline"
+            onClick={() => {
+              const lat = parseFloat(manualLat), lng = parseFloat(manualLng);
+              if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+                toast({ title: "Invalid coordinates", variant: "destructive" });
+                return;
+              }
+              applyLatLng(lat, lng);
+              setManualLat(""); setManualLng("");
+            }}
+          >
+            Apply
+          </Button>
+        </div>
+      )}
 
       {value && (
         <div className="text-xs text-muted-foreground flex items-start gap-2">

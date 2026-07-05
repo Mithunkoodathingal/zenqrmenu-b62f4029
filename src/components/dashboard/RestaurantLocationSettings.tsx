@@ -12,6 +12,10 @@ import { COUNTRY_BY_ISO, COUNTRY_CODES } from "@/lib/countryCodes";
 import {
   useRestaurantLocation, useSaveRestaurantLocation,
 } from "@/hooks/useDeliverySettings";
+import { useWorkingHours, useSaveWorkingHours } from "@/hooks/useWorkingHours";
+import { WorkingHoursEditor } from "./WorkingHoursEditor";
+import { DEFAULT_WORKING_HOURS, type WorkingHours } from "@/lib/workingHours";
+import { RestaurantOpenIndicator } from "@/components/common/RestaurantOpenIndicator";
 import { useToast } from "@/hooks/use-toast";
 
 const CUSTOM = "__custom__";
@@ -19,7 +23,11 @@ const CUSTOM = "__custom__";
 const RestaurantLocationSettings = () => {
   const { data, isLoading } = useRestaurantLocation();
   const save = useSaveRestaurantLocation();
+  const { data: workingHours } = useWorkingHours();
+  const saveHours = useSaveWorkingHours();
+  const [hoursDraft, setHoursDraft] = useState<WorkingHours | null>(null);
   const { toast } = useToast();
+
 
   const [picked, setPicked] = useState<PickedLocation | null>(null);
   const [pincode, setPincode] = useState("");
@@ -94,14 +102,18 @@ const RestaurantLocationSettings = () => {
   }
 
   return (
-    <div className="max-w-3xl">
-      <h1 className="text-2xl font-bold font-heading mb-1">Restaurant Location</h1>
-      <p className="text-sm text-muted-foreground mb-6">
-        Pin your restaurant on the map. This powers delivery zones, nearby-restaurant discovery and customer distance checks.
-      </p>
+    <div className="max-w-3xl space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold font-heading mb-1">Restaurant Location</h1>
+        <p className="text-sm text-muted-foreground">
+          Pin your restaurant on the map. This powers delivery zones, nearby-restaurant discovery and customer distance checks.
+        </p>
+      </div>
+
+      <RestaurantOpenIndicator hours={workingHours} />
 
       <Card className="p-6 shadow-card space-y-5">
-        <LocationPicker value={picked} onChange={setPicked} height={360} />
+        <LocationPicker value={picked} onChange={setPicked} height={360} allowManualCoords />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
@@ -170,10 +182,29 @@ const RestaurantLocationSettings = () => {
       </Card>
 
       {picked && (
-        <p className="mt-4 text-xs text-muted-foreground flex items-center gap-1">
+        <p className="text-xs text-muted-foreground flex items-center gap-1">
           <MapPin className="h-3 w-3" /> {picked.latitude.toFixed(5)}, {picked.longitude.toFixed(5)}
         </p>
       )}
+
+      <WorkingHoursEditor
+        value={hoursDraft ?? workingHours ?? DEFAULT_WORKING_HOURS}
+        onChange={(v) => setHoursDraft(v)}
+      />
+      <Button
+        variant="hero"
+        className="w-full"
+        onClick={() =>
+          saveHours.mutate(hoursDraft ?? workingHours ?? DEFAULT_WORKING_HOURS, {
+            onSuccess: () => toast({ title: "Working hours saved" }),
+            onError: (e) => toast({ title: "Save failed", description: e.message, variant: "destructive" }),
+          })
+        }
+        disabled={saveHours.isPending}
+      >
+        {saveHours.isPending ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Save className="h-4 w-4 mr-2" />}
+        Save Working Hours
+      </Button>
     </div>
   );
 };
