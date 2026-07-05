@@ -12,6 +12,10 @@ import { COUNTRY_BY_ISO, COUNTRY_CODES } from "@/lib/countryCodes";
 import {
   useRestaurantLocation, useSaveRestaurantLocation,
 } from "@/hooks/useDeliverySettings";
+import { useWorkingHours, useSaveWorkingHours } from "@/hooks/useWorkingHours";
+import { WorkingHoursEditor } from "./WorkingHoursEditor";
+import { DEFAULT_WORKING_HOURS, type WorkingHours } from "@/lib/workingHours";
+import { RestaurantOpenIndicator } from "@/components/common/RestaurantOpenIndicator";
 import { useToast } from "@/hooks/use-toast";
 
 const CUSTOM = "__custom__";
