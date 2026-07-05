@@ -102,14 +102,18 @@ const RestaurantLocationSettings = () => {
   }
 
   return (
-    <div className="max-w-3xl">
-      <h1 className="text-2xl font-bold font-heading mb-1">Restaurant Location</h1>
-      <p className="text-sm text-muted-foreground mb-6">
-        Pin your restaurant on the map. This powers delivery zones, nearby-restaurant discovery and customer distance checks.
-      </p>
+    <div className="max-w-3xl space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold font-heading mb-1">Restaurant Location</h1>
+        <p className="text-sm text-muted-foreground">
+          Pin your restaurant on the map. This powers delivery zones, nearby-restaurant discovery and customer distance checks.
+        </p>
+      </div>
+
+      <RestaurantOpenIndicator hours={workingHours} />
 
       <Card className="p-6 shadow-card space-y-5">
-        <LocationPicker value={picked} onChange={setPicked} height={360} />
+        <LocationPicker value={picked} onChange={setPicked} height={360} allowManualCoords />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
