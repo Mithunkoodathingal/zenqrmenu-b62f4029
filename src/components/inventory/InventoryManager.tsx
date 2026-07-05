@@ -102,7 +102,7 @@ export default function InventoryManager() {
       </div>
 
       {isLoading ? <div className="py-16 text-center text-muted-foreground">Loading…</div>
-        : !data?.length ? <EmptyState title="No ingredients yet" description="Add ingredients to enable stock tracking." icon={Package} />
+        : !data?.length ? <EmptyState title="No ingredients yet" description="Add ingredients to enable stock tracking." icon={<Package className="h-5 w-5 text-muted-foreground" />} />
         : <DataTable columns={cols} rows={data} rowKey={(r) => r.id} />}
 
       <IngredientDialog open={open} onOpenChange={setOpen} ingredient={editing} onSave={(payload) =>
