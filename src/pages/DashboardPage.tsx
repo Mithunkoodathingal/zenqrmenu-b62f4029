@@ -10,6 +10,7 @@ import {
   ClipboardList, ChevronUp, Sparkles, Crown,
   ChevronLeft, ChevronRight, CreditCard, MapPin, Bike,
   Receipt as ReceiptIcon, RefreshCcw, FileDown, Wallet,
+  ChefHat, Package, Ticket, Star, Bell, Users, LayoutDashboard, Search,
 } from "lucide-react";
 import MenuManager from "@/components/dashboard/MenuManager";
 import OrdersManager from "@/components/dashboard/OrdersManager";
@@ -23,6 +24,18 @@ import RefundsPage from "@/components/dashboard/RefundsPage";
 import ReceiptsPage from "@/components/dashboard/ReceiptsPage";
 import ReportsPage from "@/components/dashboard/ReportsPage";
 import OnboardingWizard from "@/components/dashboard/OnboardingWizard";
+import DashboardWidgets from "@/components/dashboard/DashboardWidgets";
+import KitchenBoard from "@/components/kitchen/KitchenBoard";
+import PartnerManager from "@/components/delivery/PartnerManager";
+import InventoryManager from "@/components/inventory/InventoryManager";
+import CouponsManager from "@/components/coupons/CouponsManager";
+import ReviewsManager from "@/components/reviews/ReviewsManager";
+import NotificationCenter from "@/components/notifications/NotificationCenter";
+import StaffManager from "@/components/staff/StaffManager";
+import SubscriptionCenter from "@/components/subscription/SubscriptionCenter";
+import { GlobalSearch } from "@/components/common/GlobalSearch";
+import { BranchSelector } from "@/components/branches/BranchSelector";
+import { Button } from "@/components/ui/button";
 import { getStoredUser, getToken, setStoredUser, clearStoredUser, clearToken } from "@/lib/auth";
 import { apiGetUser, apiLogout } from "@/lib/api";
 import { fetchOrders } from "@/lib/orderApi";
