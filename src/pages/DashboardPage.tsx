@@ -8,12 +8,14 @@ import AnalyticsDashboard from "@/components/dashboard/AnalyticsDashboard";
 import {
   QrCode, Utensils, Settings, BarChart3, LogOut,
   ClipboardList, ChevronUp, Sparkles, Crown,
-  ChevronLeft, ChevronRight, CreditCard,
+  ChevronLeft, ChevronRight, CreditCard, MapPin, Bike,
 } from "lucide-react";
 import MenuManager from "@/components/dashboard/MenuManager";
 import OrdersManager from "@/components/dashboard/OrdersManager";
 import QRManager from "@/components/dashboard/QRManager";
 import RestaurantSettings from "@/components/dashboard/RestaurantSettings";
+import RestaurantLocationSettings from "@/components/dashboard/RestaurantLocationSettings";
+import DeliveryZoneSettings from "@/components/dashboard/DeliveryZoneSettings";
 import PaymentSettings from "@/components/dashboard/PaymentSettings";
 import OnboardingWizard from "@/components/dashboard/OnboardingWizard";
 import { getStoredUser, getToken, setStoredUser, clearStoredUser, clearToken } from "@/lib/auth";
@@ -45,7 +47,8 @@ const PlanBadge = () => {
   );
 };
 
-type DashboardTab = "menu" | "orders" | "qr" | "restaurant" | "payments" | "analytics";
+type DashboardTab = "menu" | "orders" | "qr" | "restaurant" | "location" | "delivery" | "payments" | "analytics";
+const TAB_KEYS: DashboardTab[] = ["menu", "orders", "qr", "restaurant", "location", "delivery", "payments", "analytics"];
 
 const DashboardPage = () => {
   const { t } = useTranslation();
@@ -53,13 +56,13 @@ const DashboardPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialTab = (searchParams.get("tab") as DashboardTab) || "menu";
   const [activeTab, setActiveTab] = useState<DashboardTab>(
-    ["menu", "orders", "qr", "restaurant", "payments", "analytics"].includes(initialTab) ? initialTab : "menu"
+    TAB_KEYS.includes(initialTab) ? initialTab : "menu"
   );
 
   // Sync ?tab= query param when it changes externally (e.g. arriving from PaymentSuccess)
   useEffect(() => {
     const t = searchParams.get("tab") as DashboardTab | null;
-    if (t && ["menu", "orders", "qr", "restaurant", "payments", "analytics"].includes(t) && t !== activeTab) {
+    if (t && TAB_KEYS.includes(t) && t !== activeTab) {
       setActiveTab(t);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -204,6 +207,8 @@ const DashboardPage = () => {
     { key: "orders" as const, icon: ClipboardList, label: "View Order" },
     { key: "qr" as const, icon: QrCode, label: "Generate QR" },
     { key: "restaurant" as const, icon: Settings, label: t("dashboard.sidebar.restaurant") },
+    { key: "location" as const, icon: MapPin, label: "Location" },
+    { key: "delivery" as const, icon: Bike, label: "Delivery & Pickup" },
     { key: "payments" as const, icon: CreditCard, label: "Payment Settings" },
     { key: "analytics" as const, icon: BarChart3, label: t("dashboard.sidebar.analytics") },
   ];
@@ -364,6 +369,10 @@ const DashboardPage = () => {
             {activeTab === "restaurant" && (
               <RestaurantSettings onSavedFirstTime={() => setActiveTab("menu")} />
             )}
+
+            {activeTab === "location" && <RestaurantLocationSettings />}
+
+            {activeTab === "delivery" && <DeliveryZoneSettings />}
 
             {activeTab === "payments" && <PaymentSettings />}
 
