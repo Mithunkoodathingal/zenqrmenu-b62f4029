@@ -9,6 +9,7 @@ import {
   QrCode, Utensils, Settings, BarChart3, LogOut,
   ClipboardList, ChevronUp, Sparkles, Crown,
   ChevronLeft, ChevronRight, CreditCard, MapPin, Bike,
+  Receipt as ReceiptIcon, RefreshCcw, FileDown, Wallet,
 } from "lucide-react";
 import MenuManager from "@/components/dashboard/MenuManager";
 import OrdersManager from "@/components/dashboard/OrdersManager";
@@ -17,6 +18,10 @@ import RestaurantSettings from "@/components/dashboard/RestaurantSettings";
 import RestaurantLocationSettings from "@/components/dashboard/RestaurantLocationSettings";
 import DeliveryZoneSettings from "@/components/dashboard/DeliveryZoneSettings";
 import PaymentSettings from "@/components/dashboard/PaymentSettings";
+import PaymentHistory from "@/components/dashboard/PaymentHistory";
+import RefundsPage from "@/components/dashboard/RefundsPage";
+import ReceiptsPage from "@/components/dashboard/ReceiptsPage";
+import ReportsPage from "@/components/dashboard/ReportsPage";
 import OnboardingWizard from "@/components/dashboard/OnboardingWizard";
 import { getStoredUser, getToken, setStoredUser, clearStoredUser, clearToken } from "@/lib/auth";
 import { apiGetUser, apiLogout } from "@/lib/api";
@@ -47,8 +52,8 @@ const PlanBadge = () => {
   );
 };
 
-type DashboardTab = "menu" | "orders" | "qr" | "restaurant" | "location" | "delivery" | "payments" | "analytics";
-const TAB_KEYS: DashboardTab[] = ["menu", "orders", "qr", "restaurant", "location", "delivery", "payments", "analytics"];
+type DashboardTab = "menu" | "orders" | "qr" | "restaurant" | "location" | "delivery" | "payments" | "payment-history" | "refunds" | "receipts" | "reports" | "analytics";
+const TAB_KEYS: DashboardTab[] = ["menu", "orders", "qr", "restaurant", "location", "delivery", "payments", "payment-history", "refunds", "receipts", "reports", "analytics"];
 
 const DashboardPage = () => {
   const { t } = useTranslation();
@@ -210,6 +215,10 @@ const DashboardPage = () => {
     { key: "location" as const, icon: MapPin, label: "Location" },
     { key: "delivery" as const, icon: Bike, label: "Delivery & Pickup" },
     { key: "payments" as const, icon: CreditCard, label: "Payment Settings" },
+    { key: "payment-history" as const, icon: Wallet, label: "Payment History" },
+    { key: "refunds" as const, icon: RefreshCcw, label: "Refunds" },
+    { key: "receipts" as const, icon: ReceiptIcon, label: "Receipts" },
+    { key: "reports" as const, icon: FileDown, label: "Reports" },
     { key: "analytics" as const, icon: BarChart3, label: t("dashboard.sidebar.analytics") },
   ];
 
@@ -375,6 +384,14 @@ const DashboardPage = () => {
             {activeTab === "delivery" && <DeliveryZoneSettings />}
 
             {activeTab === "payments" && <PaymentSettings />}
+
+            {activeTab === "payment-history" && <PaymentHistory />}
+
+            {activeTab === "refunds" && <RefundsPage />}
+
+            {activeTab === "receipts" && <ReceiptsPage />}
+
+            {activeTab === "reports" && <ReportsPage />}
 
             {activeTab === "analytics" && <AnalyticsDashboard />}
           </>
