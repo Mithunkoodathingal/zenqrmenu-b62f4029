@@ -1,5 +1,12 @@
-// Barrel for future feature APIs. Each module owns its endpoint list so
-// swapping/adjusting a backend path stays local to one file.
-// TODO(backend-contract): fill in remaining domains once Django team shares
-// exact paths (receipts, refunds, otp, deliveryPartners, analytics, reconciliation).
+// Central export for the API service layer.
 export * from "./delivery";
+export * from "./payments";
+export * from "./receipts";
+export * from "./refunds";
+export * from "./otp";
+export * from "./reconciliation";
+export * from "./deliveryPartners";
+export * from "./analytics";
+export * from "./reports";
+export * from "./qr";
+export * from "./restaurantSettings";
