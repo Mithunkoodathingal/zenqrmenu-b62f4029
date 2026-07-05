@@ -42,16 +42,24 @@ export interface MapCircle {
   fillOpacity?: number;
 }
 
+export interface MapPolygon {
+  points: Array<[number, number]>; // [lat, lng]
+  color: string;
+  fillOpacity?: number;
+}
+
 interface Props {
   center: { latitude: number; longitude: number };
   zoom?: number;
   markers?: MapMarker[];
   circles?: MapCircle[];
+  polygons?: MapPolygon[];
   height?: number | string;
   className?: string;
   onClick?: (lat: number, lng: number) => void;
   /** If true, keep the map centered on `center` when it changes. */
   followCenter?: boolean;
+  tileProvider?: TileProvider;
 }
 
 function Recenter({ center, follow }: { center: Props["center"]; follow?: boolean }) {
@@ -71,12 +79,13 @@ function ClickHandler({ onClick }: { onClick?: Props["onClick"] }) {
   return null;
 }
 
-/** Reusable Leaflet + OSM map. Swap tile provider or wire to Google later
- * without changing consuming components. */
+/** Reusable Leaflet map with pluggable tile provider (OSM default, Carto light/dark,
+ * Esri satellite). Consumers stay the same when the provider swaps. */
 export function RestaurantMap({
-  center, zoom = 14, markers = [], circles = [], height = 320, className,
-  onClick, followCenter,
+  center, zoom = 14, markers = [], circles = [], polygons = [],
+  height = 320, className, onClick, followCenter, tileProvider = "osm",
 }: Props) {
+  const tile = TILES[tileProvider];
   return (
     <div className={cn("w-full rounded-lg overflow-hidden border", className)} style={{ height }}>
       <MapContainer
@@ -85,12 +94,16 @@ export function RestaurantMap({
         scrollWheelZoom
         style={{ height: "100%", width: "100%" }}
       >
-        <TileLayer
-          attribution='&copy; <a href="https://openstreetmap.org">OpenStreetMap</a>'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        />
+        <TileLayer attribution={tile.attribution} url={tile.url} />
         <Recenter center={center} follow={followCenter} />
         <ClickHandler onClick={onClick} />
+        {polygons.map((p, i) => (
+          <Polygon
+            key={`poly-${i}`}
+            positions={p.points}
+            pathOptions={{ color: p.color, fillColor: p.color, fillOpacity: p.fillOpacity ?? 0.12, weight: 2 }}
+          />
+        ))}
         {circles.map((c, i) => (
           <Circle
             key={i}
