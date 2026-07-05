@@ -29,7 +29,7 @@ export function QRTypeCard({ spec, size = 200, onDownload, onPrint }: Props) {
         <OrderTypeBadge type={spec.type} />
       </div>
       <div className="flex justify-center py-2">
-        <StyledQRCode value={spec.url} size={size} />
+        <StyledQRCode value={spec.url} size={size} style="minimal" />
       </div>
       <p className="text-[10px] text-muted-foreground break-all text-center">{spec.url}</p>
       <div className="flex flex-wrap gap-2 justify-center">
