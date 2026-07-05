@@ -85,20 +85,26 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [state]);
 
   const totals = useMemo(() => {
-    const subtotal = state.items.reduce((sum, i) => {
-      const addons = (i.addons ?? []).reduce((a, x) => a + x.price, 0);
-      return sum + (i.price + addons) * i.quantity;
-    }, 0);
     const c = state.charges;
-    const couponDiscount = c.couponDiscount ?? 0;
-    const discount = (c.discount ?? 0) + couponDiscount;
-    const tax = c.taxPercent ? Math.round(((subtotal - discount) * c.taxPercent) / 100) : 0;
-    const delivery = c.delivery ?? 0;
-    const packing = c.packing ?? 0;
-    const tip = c.tip ?? 0;
-    const grandTotal = Math.max(0, subtotal - discount + tax + delivery + packing + tip);
-    return { subtotal, tax, discount, delivery, packing, tip, grandTotal,
-      itemCount: state.items.reduce((n, i) => n + i.quantity, 0) };
+    const t = computeTotals({
+      items: state.items,
+      taxPercent: c.taxPercent,
+      discount: c.discount,
+      couponDiscount: c.couponDiscount,
+      packing: c.packing,
+      delivery: c.delivery,
+      tip: c.tip,
+    });
+    return {
+      subtotal: t.subtotal,
+      tax: t.tax,
+      discount: t.discount,
+      delivery: t.delivery,
+      packing: t.packing,
+      tip: t.tip,
+      grandTotal: t.grand_total,
+      itemCount: state.items.reduce((n, i) => n + i.quantity, 0),
+    };
   }, [state]);
 
   const value: CartCtxValue = {
