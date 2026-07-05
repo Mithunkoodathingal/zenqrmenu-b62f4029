@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { staffApi, type StaffMember } from "@/lib/api/staff";
+import { staffApi, type ShiftStatus, type StaffMember } from "@/lib/api/staff";
 
-const KEYS = { all: ["staff"] as const };
+const KEYS = { all: ["staff"] as const, activity: ["staffActivity"] as const };
 
 export function useStaff() {
   return useQuery<StaffMember[]>({ queryKey: KEYS.all, queryFn: staffApi.list });
@@ -19,5 +19,22 @@ export function useDeleteStaff() {
   return useMutation({
     mutationFn: (id: string | number) => staffApi.remove(id),
     onSuccess: () => qc.invalidateQueries({ queryKey: KEYS.all }),
+  });
+}
+export function useSetShift() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, status }: { id: string | number; status: ShiftStatus }) =>
+      staffApi.setShift(id, status),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: KEYS.all });
+      qc.invalidateQueries({ queryKey: KEYS.activity });
+    },
+  });
+}
+export function useStaffActivity(staffId?: string | number) {
+  return useQuery({
+    queryKey: [...KEYS.activity, staffId ?? "all"],
+    queryFn: () => staffApi.activity(staffId ? { staff_id: staffId } : undefined),
   });
 }

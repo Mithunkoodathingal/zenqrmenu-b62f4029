@@ -1,37 +1,72 @@
 import { useState } from "react";
-import { Plus } from "lucide-react";
+import { Plus, Activity } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { Card } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { DataTable, type Column } from "@/components/common/DataTable";
 import { EmptyState } from "@/components/common/EmptyState";
 import { ErrorState } from "@/components/common/ErrorState";
 import { LoadingOverlay } from "@/components/common/LoadingOverlay";
-import { useDeleteStaff, useSaveStaff, useStaff } from "@/hooks/useStaff";
-import { STAFF_ROLE_PERMISSIONS, type StaffMember, type StaffRole } from "@/lib/api/staff";
+import { useDeleteStaff, useSaveStaff, useSetShift, useStaff, useStaffActivity } from "@/hooks/useStaff";
+import { STAFF_ROLE_PERMISSIONS, type ShiftStatus, type StaffMember, type StaffRole } from "@/lib/api/staff";
 import { notify } from "@/lib/notify";
 
 const ROLES: StaffRole[] = ["owner", "manager", "cashier", "kitchen", "delivery"];
+
+function ShiftPill({ s }: { s?: ShiftStatus }) {
+  const map: Record<ShiftStatus, [string, string]> = {
+    on_shift: ["On shift", "bg-green-100 text-green-800 dark:bg-green-500/20 dark:text-green-300"],
+    on_break: ["On break", "bg-yellow-100 text-yellow-800 dark:bg-yellow-500/20 dark:text-yellow-300"],
+    off_shift: ["Off shift", "bg-muted text-muted-foreground"],
+  };
+  const [label, cls] = map[s ?? "off_shift"];
+  return <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${cls}`}>{label}</span>;
+}
 
 export default function StaffManager() {
   const { data, isLoading, isError, refetch, isFetching } = useStaff();
   const save = useSaveStaff();
   const del = useDeleteStaff();
+  const shift = useSetShift();
   const [editing, setEditing] = useState<StaffMember | null>(null);
   const [open, setOpen] = useState(false);
+  const [activityFor, setActivityFor] = useState<StaffMember | null>(null);
+  const activity = useStaffActivity(activityFor?.id);
 
   const cols: Column<StaffMember>[] = [
     { key: "name", header: "Name", cell: (r) => <span className="font-medium">{r.name}</span> },
     { key: "role", header: "Role", cell: (r) => <span className="capitalize">{r.role}</span> },
     { key: "email", header: "Email", cell: (r) => r.email ?? "—" },
     { key: "phone", header: "Phone", cell: (r) => r.phone ?? "—" },
+    { key: "shift", header: "Shift",
+      cell: (r) => (
+        <div className="flex items-center gap-2">
+          <ShiftPill s={r.shift_status} />
+          <select
+            className="text-xs border rounded-md h-7 px-1 bg-background capitalize"
+            value={r.shift_status ?? "off_shift"}
+            onClick={(e) => e.stopPropagation()}
+            onChange={(e) => shift.mutate({ id: r.id, status: e.target.value as ShiftStatus })}
+          >
+            <option value="on_shift">on shift</option>
+            <option value="on_break">on break</option>
+            <option value="off_shift">off shift</option>
+          </select>
+        </div>
+      ),
+    },
     { key: "active", header: "Active", cell: (r) => <Switch checked={r.is_active} onCheckedChange={(v) => save.mutate({ id: r.id, payload: { is_active: v } })} /> },
     { key: "last", header: "Last active", cell: (r) => r.last_active_at ? new Date(r.last_active_at).toLocaleString() : "—" },
     {
       key: "actions", header: "", cell: (r) => (
         <div className="flex gap-1 justify-end">
+          <Button size="sm" variant="ghost" title="Activity" onClick={(e) => { e.stopPropagation(); setActivityFor(r); }}>
+            <Activity className="h-3.5 w-3.5" />
+          </Button>
           <Button size="sm" variant="outline" onClick={() => { setEditing(r); setOpen(true); }}>Edit</Button>
           <Button size="sm" variant="destructive" onClick={async () => {
             if (!confirm("Remove this staff member?")) return;
@@ -47,24 +82,74 @@ export default function StaffManager() {
   return (
     <div className="relative space-y-4">
       {isFetching && <LoadingOverlay />}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold font-heading">Staff</h1>
-          <p className="text-sm text-muted-foreground">Manage roles and access. Owner / Manager / Cashier / Kitchen / Delivery.</p>
+      <Tabs defaultValue="members">
+        <div className="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <h1 className="text-2xl font-bold font-heading">Staff</h1>
+            <p className="text-sm text-muted-foreground">Roles, permissions, shifts, and login history.</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <TabsList>
+              <TabsTrigger value="members">Members</TabsTrigger>
+              <TabsTrigger value="activity">Login activity</TabsTrigger>
+            </TabsList>
+            <Button variant="hero" onClick={() => { setEditing(null); setOpen(true); }}>
+              <Plus className="h-4 w-4 mr-1" /> Add Staff
+            </Button>
+          </div>
         </div>
-        <Button variant="hero" onClick={() => { setEditing(null); setOpen(true); }}>
-          <Plus className="h-4 w-4 mr-1" /> Add Staff
-        </Button>
-      </div>
 
-      {isLoading ? <div className="py-16 text-center text-muted-foreground">Loading…</div>
-        : !data?.length ? <EmptyState title="No staff yet" description="Add owners, managers, cashiers, kitchen or delivery members." />
-        : <DataTable columns={cols} rows={data} rowKey={(r) => r.id} />}
+        <TabsContent value="members" className="mt-4">
+          {isLoading ? <div className="py-16 text-center text-muted-foreground">Loading…</div>
+            : !data?.length ? <EmptyState title="No staff yet" description="Add owners, managers, cashiers, kitchen or delivery members." />
+            : <DataTable columns={cols} rows={data} rowKey={(r) => r.id} />}
+        </TabsContent>
+
+        <TabsContent value="activity" className="mt-4">
+          <ActivityFeed staffId={undefined} />
+        </TabsContent>
+      </Tabs>
 
       <StaffDialog open={open} onOpenChange={setOpen} member={editing}
         onSave={(p) => save.mutateAsync({ id: editing?.id, payload: p }).then(() => {
           notify.success("Saved"); setOpen(false);
         }).catch((e) => notify.error("Failed", e))} />
+
+      <Dialog open={!!activityFor} onOpenChange={(v) => !v && setActivityFor(null)}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader><DialogTitle>Activity — {activityFor?.name}</DialogTitle></DialogHeader>
+          <div className="max-h-[60vh] overflow-y-auto space-y-2">
+            {activity.data?.length ? activity.data.map((a) => (
+              <Card key={a.id} className="p-3 text-sm">
+                <div className="flex justify-between">
+                  <span className="font-medium capitalize">{a.action.replace(/_/g, " ")}</span>
+                  <span className="text-xs text-muted-foreground">{new Date(a.created_at).toLocaleString()}</span>
+                </div>
+                {a.ip_address && <div className="text-xs text-muted-foreground">{a.ip_address}</div>}
+              </Card>
+            )) : <p className="text-sm text-muted-foreground py-4 text-center">No activity recorded.</p>}
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+function ActivityFeed({ staffId }: { staffId?: string | number }) {
+  const activity = useStaffActivity(staffId);
+  if (!activity.data?.length)
+    return <EmptyState title="No login activity yet" description="Logins, logouts, and shift changes will appear here." />;
+  return (
+    <div className="space-y-2">
+      {activity.data.map((a) => (
+        <Card key={a.id} className="p-3 flex justify-between text-sm">
+          <div>
+            <div className="font-medium">{a.staff_name}</div>
+            <div className="text-xs text-muted-foreground capitalize">{a.action.replace(/_/g, " ")}{a.ip_address ? ` · ${a.ip_address}` : ""}</div>
+          </div>
+          <span className="text-xs text-muted-foreground">{new Date(a.created_at).toLocaleString()}</span>
+        </Card>
+      ))}
     </div>
   );
 }
