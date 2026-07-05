@@ -35,9 +35,18 @@ export default function ReviewsManager() {
   return (
     <div className="relative space-y-4">
       {isFetching && <LoadingOverlay />}
-      <div>
-        <h1 className="text-2xl font-bold font-heading">Ratings & Reviews</h1>
-        <p className="text-sm text-muted-foreground">Read customer feedback, reply publicly, and moderate reviews.</p>
+      <div className="flex items-center justify-between flex-wrap gap-2">
+        <div>
+          <h1 className="text-2xl font-bold font-heading">Ratings & Reviews</h1>
+          <p className="text-sm text-muted-foreground">Read customer feedback, reply publicly, and moderate reviews.</p>
+        </div>
+        <div className="flex gap-1">
+          {(["all", "pending", "approved", "hidden"] as const).map((s) => (
+            <Button key={s} size="sm" variant={statusFilter === s ? "hero" : "outline"} onClick={() => setStatusFilter(s)} className="capitalize">
+              {s}
+            </Button>
+          ))}
+        </div>
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
