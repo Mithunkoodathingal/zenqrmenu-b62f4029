@@ -23,7 +23,8 @@ function Rating({ n }: { n?: number }) {
 }
 
 export default function ReviewsManager() {
-  const { data, isLoading, isError, refetch, isFetching } = useReviews();
+  const [statusFilter, setStatusFilter] = useState<"all" | "pending" | "approved" | "hidden">("all");
+  const { data, isLoading, isError, refetch, isFetching } = useReviews(statusFilter === "all" ? undefined : statusFilter);
   const summary = useReviewSummary();
   const reply = useReplyReview();
   const moderate = useModerateReview();
