@@ -42,10 +42,14 @@ function toPicked(g: GeocodeResult): PickedLocation {
   };
 }
 
-export function LocationPicker({ value, onChange, circles, height = 340, fallbackCenter }: Props) {
+export function LocationPicker({ value, onChange, circles, height = 340, fallbackCenter, allowManualCoords }: Props) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<GeocodeResult[]>([]);
   const [searching, setSearching] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [tile, setTile] = useState<TileProvider>("osm");
+  const [manualLat, setManualLat] = useState("");
+  const [manualLng, setManualLng] = useState("");
   const { request: getCurrent, loading: gettingGps } = useCurrentLocation();
   const abortRef = useRef<AbortController | null>(null);
   const { toast } = useToast();
