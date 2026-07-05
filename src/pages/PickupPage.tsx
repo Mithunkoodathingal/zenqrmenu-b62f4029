@@ -1,0 +1,117 @@
+import { useMemo, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { ArrowRight, MapPin, Loader2 } from "lucide-react";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import SEO from "@/components/SEO";
+import { useCart } from "@/context/CartContext";
+import { useWorkingHours } from "@/hooks/useWorkingHours";
+import { RestaurantAvailabilityBanner } from "@/components/customer/RestaurantAvailabilityBanner";
+import { ScheduledOrderPicker, type ScheduleChoice } from "@/components/customer/ScheduledOrderPicker";
+import { CartSummary } from "@/components/customer/CartSummary";
+import { CheckoutStepper } from "@/components/customer/CheckoutStepper";
+import { OrderTypeBadge } from "@/components/common/OrderType";
+import { rememberContact, loadProfile } from "@/lib/customerProfile";
+import { isRestaurantOpen } from "@/lib/workingHours";
+
+const STEPS = ["Details", "Schedule", "Review"];
+
+export default function PickupPage() {
+  const cart = useCart();
+  const navigate = useNavigate();
+  const [sp] = useSearchParams();
+  const restaurantId = Number(sp.get("restaurant") ?? cart.restaurantId ?? 0);
+  const { data: hours } = useWorkingHours();
+
+  const [step, setStep] = useState(0);
+  const profile = useMemo(() => loadProfile(), []);
+  const [name, setName] = useState(profile.name ?? "");
+  const [phone, setPhone] = useState(profile.phone ?? profile.savedPhones[0] ?? "");
+  const [email, setEmail] = useState(profile.email ?? profile.savedEmails[0] ?? "");
+  const [schedule, setSchedule] = useState<ScheduleChoice>({ mode: "asap" });
+  const [submitting, setSubmitting] = useState(false);
+
+  const open = isRestaurantOpen(hours);
+  const canContinue0 = name.trim() && phone.trim().length >= 8;
+  const canContinue1 = schedule.mode === "asap" || (schedule.mode === "later" && !!schedule.time);
+  const canPlace = cart.items.length > 0 && open.open;
+
+  const placeOrder = async () => {
+    setSubmitting(true);
+    rememberContact(phone, email);
+    // TODO(backend-contract): POST pickup order via orderApi.createOrder({ type:"pickup", ... })
+    setTimeout(() => {
+      cart.clear();
+      navigate("/payment-success");
+    }, 600);
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col bg-background">
+      <SEO title="Pickup Order | ZenQRMenu" description="Order and pick up from your favorite restaurant." noindex />
+      <Navbar />
+      <main className="flex-1 container py-6 space-y-6">
+        <header className="flex items-center gap-2">
+          <OrderTypeBadge type="pickup" />
+          <h1 className="text-2xl font-bold">Pickup Order</h1>
+        </header>
+        <RestaurantAvailabilityBanner hours={hours} pickupEnabled deliveryEnabled />
+        <CheckoutStepper steps={STEPS} current={step} />
+
+        <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
+          <div className="space-y-4">
+            {step === 0 && (
+              <Card className="p-4 space-y-3">
+                <h2 className="font-semibold">Your details</h2>
+                <div><Label>Name</Label><Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Full name" className="mt-1" /></div>
+                <div><Label>Phone</Label><Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="10-digit mobile" className="mt-1" /></div>
+                <div><Label>Email (optional)</Label><Input value={email} onChange={(e) => setEmail(e.target.value)} type="email" className="mt-1" /></div>
+                <div className="flex justify-end">
+                  <Button disabled={!canContinue0} onClick={() => setStep(1)}>Continue <ArrowRight className="h-4 w-4 ml-1" /></Button>
+                </div>
+              </Card>
+            )}
+            {step === 1 && (
+              <div className="space-y-3">
+                <h2 className="font-semibold">Pickup time</h2>
+                <ScheduledOrderPicker hours={hours ?? null} value={schedule} onChange={setSchedule} />
+                <div className="flex justify-between">
+                  <Button variant="ghost" onClick={() => setStep(0)}>Back</Button>
+                  <Button disabled={!canContinue1} onClick={() => setStep(2)}>Review <ArrowRight className="h-4 w-4 ml-1" /></Button>
+                </div>
+              </div>
+            )}
+            {step === 2 && (
+              <Card className="p-4 space-y-3">
+                <h2 className="font-semibold">Review & place order</h2>
+                <p className="text-sm text-muted-foreground">
+                  Pickup {schedule.mode === "asap" ? "ASAP" : `on ${schedule.date} at ${schedule.time}`}
+                </p>
+                <p className="text-sm"><span className="text-muted-foreground">Contact:</span> {name} · {phone}</p>
+                {!open.open && <p className="text-xs text-red-600">Restaurant is currently closed — please schedule for later.</p>}
+                <div className="flex justify-between">
+                  <Button variant="ghost" onClick={() => setStep(1)}>Back</Button>
+                  <Button disabled={!canPlace || submitting} onClick={placeOrder}>
+                    {submitting ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : null} Place order
+                  </Button>
+                </div>
+              </Card>
+            )}
+          </div>
+          <aside className="space-y-3">
+            <h2 className="font-semibold text-sm">Order summary</h2>
+            <CartSummary />
+            <p className="text-xs text-muted-foreground flex items-center gap-1">
+              <MapPin className="h-3 w-3" /> Restaurant #{restaurantId || "—"}
+            </p>
+          </aside>
+        </div>
+      </main>
+      <Footer />
+    </div>
+  );
+}
