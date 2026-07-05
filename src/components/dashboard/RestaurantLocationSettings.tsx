@@ -182,10 +182,29 @@ const RestaurantLocationSettings = () => {
       </Card>
 
       {picked && (
-        <p className="mt-4 text-xs text-muted-foreground flex items-center gap-1">
+        <p className="text-xs text-muted-foreground flex items-center gap-1">
           <MapPin className="h-3 w-3" /> {picked.latitude.toFixed(5)}, {picked.longitude.toFixed(5)}
         </p>
       )}
+
+      <WorkingHoursEditor
+        value={hoursDraft ?? workingHours ?? DEFAULT_WORKING_HOURS}
+        onChange={(v) => setHoursDraft(v)}
+      />
+      <Button
+        variant="hero"
+        className="w-full"
+        onClick={() =>
+          saveHours.mutate(hoursDraft ?? workingHours ?? DEFAULT_WORKING_HOURS, {
+            onSuccess: () => toast({ title: "Working hours saved" }),
+            onError: (e) => toast({ title: "Save failed", description: e.message, variant: "destructive" }),
+          })
+        }
+        disabled={saveHours.isPending}
+      >
+        {saveHours.isPending ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Save className="h-4 w-4 mr-2" />}
+        Save Working Hours
+      </Button>
     </div>
   );
 };
