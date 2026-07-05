@@ -2,6 +2,7 @@
 // Delivery. UI reads only through the useCart() hook so future backend cart
 // sync (Redis/session) can drop in without touching components.
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { computeTotals } from "@/lib/totals";
 
 export type OrderMode = "dinein" | "pickup" | "delivery";
 
