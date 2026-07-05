@@ -23,8 +23,9 @@ interface Props {
   onChange: (loc: PickedLocation) => void;
   circles?: MapCircle[];
   height?: number;
-  /** Center map on this location if value is null (e.g. restaurant location for the customer picker). */
   fallbackCenter?: { latitude: number; longitude: number };
+  /** Show manual latitude/longitude inputs (owner-side use). */
+  allowManualCoords?: boolean;
 }
 
 const DEFAULT_CENTER = { latitude: 20.5937, longitude: 78.9629 }; // India
