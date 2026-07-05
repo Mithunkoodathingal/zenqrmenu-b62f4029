@@ -40,10 +40,10 @@ export default function ReviewsManager() {
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <StatCard title="Overall" value={summary.data?.average_restaurant?.toFixed(1) ?? "—"} icon={<Star className="h-4 w-4" />} />
-        <StatCard title="Food" value={summary.data?.average_food?.toFixed(1) ?? "—"} icon={<Star className="h-4 w-4" />} />
-        <StatCard title="Delivery" value={summary.data?.average_delivery?.toFixed(1) ?? "—"} icon={<Star className="h-4 w-4" />} />
-        <StatCard title="Total Reviews" value={summary.data?.total_reviews ?? 0} icon={<Star className="h-4 w-4" />} />
+        <StatCard label="Overall"       value={summary.data?.average_restaurant?.toFixed(1) ?? "—"} icon={Star} />
+        <StatCard label="Food"          value={summary.data?.average_food?.toFixed(1) ?? "—"}       icon={Star} />
+        <StatCard label="Delivery"      value={summary.data?.average_delivery?.toFixed(1) ?? "—"}   icon={Star} />
+        <StatCard label="Total Reviews" value={summary.data?.total_reviews ?? 0}                    icon={Star} />
       </div>
 
       {isLoading ? (

@@ -32,9 +32,9 @@ export default function SubscriptionCenter() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <StatCard title="Current Plan" value={plan.data?.plan ? plan.data.plan.toUpperCase() : "—"} icon={<Crown className="h-4 w-4" />} />
-        <StatCard title="Days Remaining" value={plan.data?.days_remaining ?? "—"} icon={<Calendar className="h-4 w-4" />} />
-        <StatCard title="Renews On" value={plan.data?.renews_at ? new Date(plan.data.renews_at).toLocaleDateString() : "—"} icon={<Calendar className="h-4 w-4" />} />
+        <StatCard label="Current Plan"   value={plan.data?.plan ? plan.data.plan.toUpperCase() : "—"} icon={Crown} />
+        <StatCard label="Days Remaining" value={plan.data?.days_remaining ?? "—"}                     icon={Calendar} />
+        <StatCard label="Renews On"      value={plan.data?.renews_at ? new Date(plan.data.renews_at).toLocaleDateString() : "—"} icon={Calendar} />
       </div>
 
       <Card className="p-4">
