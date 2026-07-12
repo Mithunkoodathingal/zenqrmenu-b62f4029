@@ -4795,8 +4795,9 @@ const ml: Dict = {
     download: "ഡൗൺലോഡ്",
     delete: "ഇല്ലാതാക്കുക",
   },
-
-  restaurant: {
+  
+  restaurant:{
+    restaurant: {
     title: "റസ്റ്റോറന്റ് ക്രമീകരണങ്ങൾ",
     coverPhoto: "കവർ ചിത്രം",
     logo: "റസ്റ്റോറന്റ് ലോഗോ",
@@ -4811,7 +4812,8 @@ const ml: Dict = {
     openingHours: "പ്രവർത്തന സമയം",
     save: "മാറ്റങ്ങൾ സംരക്ഷിക്കുക",
     saving: "സംരക്ഷിക്കുന്നു...",
-  },
+},
+    },
 
   analytics: {
     title: "വിശകലനം",
