@@ -54,6 +54,7 @@ const createEmptyItemForm = (defaultCategory?: number): MenuItemFormState => ({
 });
 
 const MenuManager = ({ onNavigateToRestaurant, onFirstItemCreated }: { onNavigateToRestaurant?: () => void; onFirstItemCreated?: () => void }) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { data: restaurant, isLoading: restaurantLoading } = useRestaurantProfile();
   const { data: categories = [], isLoading: catsLoading } = useCategories();
