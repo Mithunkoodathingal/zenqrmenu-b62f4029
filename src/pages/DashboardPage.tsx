@@ -233,27 +233,27 @@ const DashboardPage = () => {
 
   const [searchOpen, setSearchOpen] = useState(false);
   const sidebarItems = [
-    { key: "overview" as const, icon: LayoutDashboard, label: "Overview" },
-    { key: "menu" as const, icon: Utensils, label: "Manage Menu" },
-    { key: "orders" as const, icon: ClipboardList, label: "View Order" },
-    { key: "kitchen" as const, icon: ChefHat, label: "Kitchen (KDS)" },
-    { key: "qr" as const, icon: QrCode, label: "Generate QR" },
-    { key: "restaurant" as const, icon: Settings, label: t("dashboard.sidebar.restaurant") },
-    { key: "location" as const, icon: MapPin, label: "Location" },
-    { key: "delivery" as const, icon: Bike, label: "Delivery & Pickup" },
-    { key: "partners" as const, icon: Bike, label: "Delivery Partners" },
-    { key: "inventory" as const, icon: Package, label: "Inventory" },
-    { key: "coupons" as const, icon: Ticket, label: "Coupons" },
-    { key: "reviews" as const, icon: Star, label: "Reviews" },
-    { key: "notifications" as const, icon: Bell, label: "Notifications" },
-    { key: "staff" as const, icon: Users, label: "Staff" },
-    { key: "payments" as const, icon: CreditCard, label: "Payment Settings" },
-    { key: "payment-history" as const, icon: Wallet, label: "Payment History" },
-    { key: "refunds" as const, icon: RefreshCcw, label: "Refunds" },
-    { key: "receipts" as const, icon: ReceiptIcon, label: "Receipts" },
-    { key: "reports" as const, icon: FileDown, label: "Reports" },
-    { key: "analytics" as const, icon: BarChart3, label: t("dashboard.sidebar.analytics") },
-    { key: "subscription" as const, icon: Crown, label: "Subscription" },
+    { key: "overview" as const, icon: LayoutDashboard, label: t("dashboard.sidebar.overview", "Overview") },
+    { key: "menu" as const, icon: Utensils, label: t("dashboard.sidebar.manageMenu", "Manage Menu") },
+    { key: "orders" as const, icon: ClipboardList, label: t("dashboard.sidebar.viewOrders", "View Order") },
+    { key: "kitchen" as const, icon: ChefHat, label: t("dashboard.sidebar.kitchen", "Kitchen (KDS)") },
+    { key: "qr" as const, icon: QrCode, label: t("dashboard.sidebar.generateQR", "Generate QR") },
+    { key: "restaurant" as const, icon: Settings, label: t("dashboard.sidebar.restaurant", "Restaurant") },
+    { key: "location" as const, icon: MapPin, label: t("dashboard.sidebar.location", "Location") },
+    { key: "delivery" as const, icon: Bike, label: t("dashboard.sidebar.delivery", "Delivery & Pickup") },
+    { key: "partners" as const, icon: Bike, label: t("dashboard.sidebar.partners", "Delivery Partners") },
+    { key: "inventory" as const, icon: Package, label: t("dashboard.sidebar.inventory", "Inventory") },
+    { key: "coupons" as const, icon: Ticket, label: t("dashboard.sidebar.coupons", "Coupons") },
+    { key: "reviews" as const, icon: Star, label: t("dashboard.sidebar.reviews", "Reviews") },
+    { key: "notifications" as const, icon: Bell, label: t("dashboard.sidebar.notifications", "Notifications") },
+    { key: "staff" as const, icon: Users, label: t("dashboard.sidebar.staff", "Staff") },
+    { key: "payments" as const, icon: CreditCard, label: t("dashboard.sidebar.paymentSettings", "Payment Settings") },
+    { key: "payment-history" as const, icon: Wallet, label: t("dashboard.sidebar.paymentHistory", "Payment History") },
+    { key: "refunds" as const, icon: RefreshCcw, label: t("dashboard.sidebar.refunds", "Refunds") },
+    { key: "receipts" as const, icon: ReceiptIcon, label: t("dashboard.sidebar.receipts", "Receipts") },
+    { key: "reports" as const, icon: FileDown, label: t("dashboard.sidebar.reports", "Reports") },
+    { key: "analytics" as const, icon: BarChart3, label: t("dashboard.sidebar.analytics", "Analytics") },
+    { key: "subscription" as const, icon: Crown, label: t("dashboard.sidebar.subscription", "Subscription") },
   ];
 
 
@@ -271,7 +271,7 @@ const DashboardPage = () => {
           </Link>
           <ThemeToggle size="icon" />
         </div>
-        <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
+        <nav className="flex-1 p-3 space-y-1 overflow-y-auto sidebar-scroll">
           {sidebarItems.map((item) => (
             <button
               key={item.key}
@@ -303,7 +303,7 @@ const DashboardPage = () => {
                 className="flex items-center gap-3 px-4 py-3 text-sm font-medium hover:bg-muted transition-colors"
               >
                 <Sparkles className="h-4 w-4 text-primary" />
-                <span>{hasActivePaidSubscription(subscription) ? "Upgrade Plan" : "Subscribe Now"}</span>
+                <span>{hasActivePaidSubscription(subscription) ? t("dashboard.sidebar.upgradePlan", "Upgrade Plan") : t("dashboard.sidebar.subscribeNow", "Subscribe Now")}</span>
               </Link>
               <div className="border-t" />
               <button
@@ -311,7 +311,7 @@ const DashboardPage = () => {
                 className="w-full flex items-center gap-3 px-4 py-3 text-sm font-medium text-destructive hover:bg-muted transition-colors"
               >
                 <LogOut className="h-4 w-4" />
-                Log Out
+                {t("dashboard.sidebar.logout", "Log Out")}
               </button>
             </div>
           )}

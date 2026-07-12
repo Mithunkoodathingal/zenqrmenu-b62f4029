@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -53,6 +54,7 @@ const createEmptyItemForm = (defaultCategory?: number): MenuItemFormState => ({
 });
 
 const MenuManager = ({ onNavigateToRestaurant, onFirstItemCreated }: { onNavigateToRestaurant?: () => void; onFirstItemCreated?: () => void }) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { data: restaurant, isLoading: restaurantLoading } = useRestaurantProfile();
   const { data: categories = [], isLoading: catsLoading } = useCategories();
@@ -315,7 +317,7 @@ const MenuManager = ({ onNavigateToRestaurant, onFirstItemCreated }: { onNavigat
   return (
     <div>
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-xl sm:text-2xl font-bold font-heading">Manage Menu</h1>
+        <h1 className="text-xl sm:text-2xl font-bold font-heading">{t("dashboard.manageMenu.title", "Manage Menu")}</h1>
         {/* Desktop / tablet: single row, AI button first (unchanged) */}
         <div className="hidden sm:flex flex-wrap gap-2">
           <Button
@@ -323,23 +325,23 @@ const MenuManager = ({ onNavigateToRestaurant, onFirstItemCreated }: { onNavigat
             onClick={() => setShowAIImport(true)}
             className="bg-gradient-to-r from-primary to-primary/70 text-primary-foreground hover:opacity-90 shadow-sm"
           >
-            <Sparkles className="mr-1 h-4 w-4" /> Create Menu with AI
+            <Sparkles className="mr-1 h-4 w-4" /> {t("dashboard.manageMenu.createWithAI", "Create Menu with AI")}
           </Button>
           <Button variant="outline" size="sm" onClick={() => { setShowAddItem(false); setShowAddCategory((prev) => !prev); }}>
-            <Plus className="mr-1 h-4 w-4" /> Category
+            <Plus className="mr-1 h-4 w-4" /> {t("dashboard.manageMenu.category", "Category")}
           </Button>
           <Button variant="hero" size="sm" onClick={handleOpenAddItem} disabled={isCheckingSubscription}>
-            {isCheckingSubscription ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Plus className="mr-1 h-4 w-4" />} Item {showItemUsage ? `(${items.length}/${itemLimit})` : ""}
+            {isCheckingSubscription ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Plus className="mr-1 h-4 w-4" />} {t("dashboard.manageMenu.item", "Item")} {showItemUsage ? `(${items.length}/${itemLimit})` : ""}
           </Button>
         </div>
         {/* Mobile only: Category + Item on top row, AI button full-width below */}
         <div className="sm:hidden flex flex-col gap-2">
           <div className="grid grid-cols-2 gap-2">
             <Button variant="outline" size="sm" onClick={() => { setShowAddItem(false); setShowAddCategory((prev) => !prev); }}>
-              <Plus className="mr-1 h-4 w-4" /> Category
+              <Plus className="mr-1 h-4 w-4" /> {t("dashboard.manageMenu.category", "Category")}
             </Button>
             <Button variant="hero" size="sm" onClick={handleOpenAddItem} disabled={isCheckingSubscription}>
-              {isCheckingSubscription ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Plus className="mr-1 h-4 w-4" />} Item {showItemUsage ? `(${items.length}/${itemLimit})` : ""}
+              {isCheckingSubscription ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Plus className="mr-1 h-4 w-4" />} {t("dashboard.manageMenu.item", "Item")} {showItemUsage ? `(${items.length}/${itemLimit})` : ""}
             </Button>
           </div>
           <Button
@@ -347,7 +349,7 @@ const MenuManager = ({ onNavigateToRestaurant, onFirstItemCreated }: { onNavigat
             onClick={() => setShowAIImport(true)}
             className="w-full justify-center bg-gradient-to-r from-primary to-primary/70 text-primary-foreground hover:opacity-90 shadow-sm"
           >
-            <Sparkles className="mr-1 h-4 w-4" /> Create Menu with AI
+            <Sparkles className="mr-1 h-4 w-4" /> {t("dashboard.manageMenu.createWithAI", "Create Menu with AI")}
           </Button>
         </div>
       </div>

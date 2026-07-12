@@ -149,6 +149,25 @@ type DashboardDict = {
     generateQR: string;
     restaurant: string;
     analytics: string;
+    overview?: string;
+    kitchen?: string;
+    location?: string;
+    delivery?: string;
+    partners?: string;
+    inventory?: string;
+    coupons?: string;
+    reviews?: string;
+    notifications?: string;
+    staff?: string;
+    paymentSettings?: string;
+    paymentHistory?: string;
+    refunds?: string;
+    receipts?: string;
+    reports?: string;
+    subscription?: string;
+    logout?: string;
+    upgradePlan?: string;
+    subscribeNow?: string;
   };
 
   manageMenu: {
@@ -841,10 +860,29 @@ const en: Dict = {
   dashboard: {
   sidebar: {
     manageMenu: "Manage Menu",
-    viewOrders: "View Orders",
+    viewOrders: "View Order",
     generateQR: "Generate QR",
     restaurant: "Restaurant",
     analytics: "Analytics",
+    overview: "Overview",
+    kitchen: "Kitchen (KDS)",
+    location: "Location",
+    delivery: "Delivery & Pickup",
+    partners: "Delivery Partners",
+    inventory: "Inventory",
+    coupons: "Coupons",
+    reviews: "Reviews",
+    notifications: "Notifications",
+    staff: "Staff",
+    paymentSettings: "Payment Settings",
+    paymentHistory: "Payment History",
+    refunds: "Refunds",
+    receipts: "Receipts",
+    reports: "Reports",
+    subscription: "Subscription",
+    logout: "Log Out",
+    upgradePlan: "Upgrade Plan",
+    subscribeNow: "Subscribe Now",
   },
 
   manageMenu: {
@@ -4681,10 +4719,29 @@ const ml: Dict = {
   dashboard: {
   sidebar: {
     manageMenu: "മെനു നിയന്ത്രണം",
-    viewOrders: "ഓർഡറുകൾ കാണുക",
+    viewOrders: "ഓർഡർ കാണുക",
     generateQR: "QR സൃഷ്ടിക്കുക",
     restaurant: "റസ്റ്റോറന്റ്",
     analytics: "വിശകലനം",
+    overview: "അവലോകനം",
+    kitchen: "അടുക്കള (KDS)",
+    location: "സ്ഥലം",
+    delivery: "ഡെലിവറി & പിക്കപ്പ്",
+    partners: "ഡെലിവറി പങ്കാളികൾ",
+    inventory: "സ്റ്റോക്ക്",
+    coupons: "കൂപ്പണുകൾ",
+    reviews: "അവലോകനങ്ങൾ",
+    notifications: "അറിയിപ്പുകൾ",
+    staff: "ജീവനക്കാർ",
+    paymentSettings: "പേയ്‌മെന്റ് ക്രമീകരണങ്ങൾ",
+    paymentHistory: "പേയ്‌മെന്റ് ചരിത്രം",
+    refunds: "റീഫണ്ടുകൾ",
+    receipts: "രസീതുകൾ",
+    reports: "റിപ്പോർട്ടുകൾ",
+    subscription: "സബ്സ്ക്രിപ്ഷൻ",
+    logout: "പുറത്തുകടക്കുക",
+    upgradePlan: "പ്ലാൻ അപ്ഗ്രേഡ് ചെയ്യുക",
+    subscribeNow: "ഇപ്പോൾ സബ്സ്ക്രൈബ് ചെയ്യുക",
   },
 
   manageMenu: {
