@@ -311,7 +311,7 @@ const DashboardPage = () => {
                 className="w-full flex items-center gap-3 px-4 py-3 text-sm font-medium text-destructive hover:bg-muted transition-colors"
               >
                 <LogOut className="h-4 w-4" />
-                Log Out
+                {t("dashboard.sidebar.logout", "Log Out")}
               </button>
             </div>
           )}
