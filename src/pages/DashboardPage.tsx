@@ -303,7 +303,7 @@ const DashboardPage = () => {
                 className="flex items-center gap-3 px-4 py-3 text-sm font-medium hover:bg-muted transition-colors"
               >
                 <Sparkles className="h-4 w-4 text-primary" />
-                <span>{hasActivePaidSubscription(subscription) ? "Upgrade Plan" : "Subscribe Now"}</span>
+                <span>{hasActivePaidSubscription(subscription) ? t("dashboard.sidebar.upgradePlan", "Upgrade Plan") : t("dashboard.sidebar.subscribeNow", "Subscribe Now")}</span>
               </Link>
               <div className="border-t" />
               <button
