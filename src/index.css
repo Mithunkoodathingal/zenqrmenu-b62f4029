@@ -82,6 +82,11 @@
     --sidebar-accent-foreground: 24 100% 70%;
     --sidebar-border: 20 15% 18%;
     --sidebar-ring: 24 95% 53%;
+
+    /* Dark-mode overrides for custom tokens */
+    --gradient-hero: linear-gradient(180deg, hsl(20, 15%, 8%) 0%, hsl(20, 20%, 12%) 100%);
+    --shadow-card: 0 4px 24px -4px hsl(0 0% 0% / 0.35);
+    --shadow-elevated: 0 12px 40px -8px hsl(0 0% 0% / 0.5);
   }
 }
 
