@@ -149,6 +149,25 @@ type DashboardDict = {
     generateQR: string;
     restaurant: string;
     analytics: string;
+    overview?: string;
+    kitchen?: string;
+    location?: string;
+    delivery?: string;
+    partners?: string;
+    inventory?: string;
+    coupons?: string;
+    reviews?: string;
+    notifications?: string;
+    staff?: string;
+    paymentSettings?: string;
+    paymentHistory?: string;
+    refunds?: string;
+    receipts?: string;
+    reports?: string;
+    subscription?: string;
+    logout?: string;
+    upgradePlan?: string;
+    subscribeNow?: string;
   };
 
   manageMenu: {
