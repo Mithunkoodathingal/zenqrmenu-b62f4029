@@ -1,6 +1,7 @@
 // Wraps a QR with a decorative frame + optional bottom label.
-// Frame color supports single or gradient. Pure CSS/HTML — download flow re-runs
-// this via html2canvas in a future pass (for now download uses raw QR only).
+// Frame color supports single or gradient. The download flow mirrors this layout
+// on a canvas in downloadCustomQR() (CustomQRCode.tsx) — keep both in sync.
+
 import type { ReactNode } from "react";
 import type { QRCustomConfig } from "./qrConfig";
 
