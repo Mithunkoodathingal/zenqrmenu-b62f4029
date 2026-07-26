@@ -36,6 +36,7 @@ import SubscriptionCenter from "@/components/subscription/SubscriptionCenter";
 import { GlobalSearch } from "@/components/common/GlobalSearch";
 import { BranchSelector } from "@/components/branches/BranchSelector";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { getStoredUser, getToken, setStoredUser, clearStoredUser, clearToken } from "@/lib/auth";
 import { apiGetUser, apiLogout } from "@/lib/api";
 import { fetchOrders } from "@/lib/orderApi";
