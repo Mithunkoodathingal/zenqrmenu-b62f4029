@@ -168,6 +168,7 @@ type DashboardDict = {
     logout?: string;
     upgradePlan?: string;
     subscribeNow?: string;
+    comingSoon?: string;
   };
 
   manageMenu: {
