@@ -884,6 +884,7 @@ const en: Dict = {
     logout: "Log Out",
     upgradePlan: "Upgrade Plan",
     subscribeNow: "Subscribe Now",
+    comingSoon: "Coming Soon",
   },
 
   manageMenu: {
