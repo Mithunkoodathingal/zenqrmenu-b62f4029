@@ -284,7 +284,12 @@ const DashboardPage = () => {
               }`}
             >
               <item.icon className="h-4 w-4" />
-              {item.label}
+              <span className="flex-1 text-left truncate">{item.label}</span>
+              {item.comingSoon && (
+                <Badge variant="outline" className="ml-auto text-[10px] px-1.5 py-0 h-auto font-normal bg-primary/10 text-primary border-primary/20">
+                  {t("dashboard.sidebar.comingSoon", "Coming Soon")}
+                </Badge>
+              )}
               {item.key === "orders" && pendingOrderCount > 0 && (
                 <span className="ml-auto h-5 w-5 rounded-full bg-primary text-primary-foreground text-xs flex items-center justify-center font-bold">{pendingOrderCount}</span>
               )}
