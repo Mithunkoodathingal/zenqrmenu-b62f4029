@@ -36,6 +36,7 @@ import SubscriptionCenter from "@/components/subscription/SubscriptionCenter";
 import { GlobalSearch } from "@/components/common/GlobalSearch";
 import { BranchSelector } from "@/components/branches/BranchSelector";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { getStoredUser, getToken, setStoredUser, clearStoredUser, clearToken } from "@/lib/auth";
 import { apiGetUser, apiLogout } from "@/lib/api";
 import { fetchOrders } from "@/lib/orderApi";
@@ -236,22 +237,22 @@ const DashboardPage = () => {
     { key: "overview" as const, icon: LayoutDashboard, label: t("dashboard.sidebar.overview", "Overview") },
     { key: "menu" as const, icon: Utensils, label: t("dashboard.sidebar.manageMenu", "Manage Menu") },
     { key: "orders" as const, icon: ClipboardList, label: t("dashboard.sidebar.viewOrders", "View Order") },
-    { key: "kitchen" as const, icon: ChefHat, label: t("dashboard.sidebar.kitchen", "Kitchen (KDS)") },
+    { key: "kitchen" as const, icon: ChefHat, label: t("dashboard.sidebar.kitchen", "Kitchen (KDS)"), comingSoon: true },
     { key: "qr" as const, icon: QrCode, label: t("dashboard.sidebar.generateQR", "Generate QR") },
     { key: "restaurant" as const, icon: Settings, label: t("dashboard.sidebar.restaurant", "Restaurant") },
-    { key: "location" as const, icon: MapPin, label: t("dashboard.sidebar.location", "Location") },
-    { key: "delivery" as const, icon: Bike, label: t("dashboard.sidebar.delivery", "Delivery & Pickup") },
-    { key: "partners" as const, icon: Bike, label: t("dashboard.sidebar.partners", "Delivery Partners") },
-    { key: "inventory" as const, icon: Package, label: t("dashboard.sidebar.inventory", "Inventory") },
-    { key: "coupons" as const, icon: Ticket, label: t("dashboard.sidebar.coupons", "Coupons") },
-    { key: "reviews" as const, icon: Star, label: t("dashboard.sidebar.reviews", "Reviews") },
+    { key: "location" as const, icon: MapPin, label: t("dashboard.sidebar.location", "Location"), comingSoon: true },
+    { key: "delivery" as const, icon: Bike, label: t("dashboard.sidebar.delivery", "Delivery & Pickup"), comingSoon: true },
+    { key: "partners" as const, icon: Bike, label: t("dashboard.sidebar.partners", "Delivery Partners"), comingSoon: true },
+    { key: "inventory" as const, icon: Package, label: t("dashboard.sidebar.inventory", "Inventory"), comingSoon: true },
+    { key: "coupons" as const, icon: Ticket, label: t("dashboard.sidebar.coupons", "Coupons"), comingSoon: true },
+    { key: "reviews" as const, icon: Star, label: t("dashboard.sidebar.reviews", "Reviews"), comingSoon: true },
     { key: "notifications" as const, icon: Bell, label: t("dashboard.sidebar.notifications", "Notifications") },
-    { key: "staff" as const, icon: Users, label: t("dashboard.sidebar.staff", "Staff") },
-    { key: "payments" as const, icon: CreditCard, label: t("dashboard.sidebar.paymentSettings", "Payment Settings") },
-    { key: "payment-history" as const, icon: Wallet, label: t("dashboard.sidebar.paymentHistory", "Payment History") },
-    { key: "refunds" as const, icon: RefreshCcw, label: t("dashboard.sidebar.refunds", "Refunds") },
-    { key: "receipts" as const, icon: ReceiptIcon, label: t("dashboard.sidebar.receipts", "Receipts") },
-    { key: "reports" as const, icon: FileDown, label: t("dashboard.sidebar.reports", "Reports") },
+    { key: "staff" as const, icon: Users, label: t("dashboard.sidebar.staff", "Staff"), comingSoon: true },
+    { key: "payments" as const, icon: CreditCard, label: t("dashboard.sidebar.paymentSettings", "Payment Settings"), comingSoon: true },
+    { key: "payment-history" as const, icon: Wallet, label: t("dashboard.sidebar.paymentHistory", "Payment History"), comingSoon: true },
+    { key: "refunds" as const, icon: RefreshCcw, label: t("dashboard.sidebar.refunds", "Refunds"), comingSoon: true },
+    { key: "receipts" as const, icon: ReceiptIcon, label: t("dashboard.sidebar.receipts", "Receipts"), comingSoon: true },
+    { key: "reports" as const, icon: FileDown, label: t("dashboard.sidebar.reports", "Reports"), comingSoon: true },
     { key: "analytics" as const, icon: BarChart3, label: t("dashboard.sidebar.analytics", "Analytics") },
     { key: "subscription" as const, icon: Crown, label: t("dashboard.sidebar.subscription", "Subscription") },
   ];
@@ -283,7 +284,12 @@ const DashboardPage = () => {
               }`}
             >
               <item.icon className="h-4 w-4" />
-              {item.label}
+              <span className="flex-1 text-left truncate">{item.label}</span>
+              {item.comingSoon && (
+                <Badge variant="outline" className="ml-auto text-[10px] px-1.5 py-0 h-auto font-normal bg-primary/10 text-primary border-primary/20">
+                  {t("dashboard.sidebar.comingSoon", "Coming Soon")}
+                </Badge>
+              )}
               {item.key === "orders" && pendingOrderCount > 0 && (
                 <span className="ml-auto h-5 w-5 rounded-full bg-primary text-primary-foreground text-xs flex items-center justify-center font-bold">{pendingOrderCount}</span>
               )}

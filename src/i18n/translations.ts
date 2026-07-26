@@ -168,6 +168,7 @@ type DashboardDict = {
     logout?: string;
     upgradePlan?: string;
     subscribeNow?: string;
+    comingSoon?: string;
   };
 
   manageMenu: {
@@ -883,6 +884,7 @@ const en: Dict = {
     logout: "Log Out",
     upgradePlan: "Upgrade Plan",
     subscribeNow: "Subscribe Now",
+    comingSoon: "Coming Soon",
   },
 
   manageMenu: {
@@ -4745,6 +4747,7 @@ const ml: Dict = {
         logout: "പുറത്തുകടക്കുക",
         upgradePlan: "പ്ലാൻ അപ്ഗ്രേഡ് ചെയ്യുക",
         subscribeNow: "ഇപ്പോൾ സബ്സ്ക്രൈബ് ചെയ്യുക",
+        comingSoon: "വരുന്നു",
     },
 
     manageMenu: {
