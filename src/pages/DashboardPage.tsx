@@ -243,7 +243,7 @@ const DashboardPage = () => {
     { key: "restaurant" as const, icon: Settings, label: t("dashboard.sidebar.restaurant", "Restaurant") },
     { key: "location" as const, icon: MapPin, label: t("dashboard.sidebar.location", "Location"), comingSoon: true },
     { key: "delivery" as const, icon: Bike, label: t("dashboard.sidebar.delivery", "Delivery & Pickup"), comingSoon: true },
-    { key: "partners" as const, icon: Bike, label: t("dashboard.sidebar.partners", "Delivery Partners"), comingSoon: true },
+    { key: "partners" as const, icon: Truck, label: t("dashboard.sidebar.partners", "Delivery Partners"), comingSoon: true },
     { key: "inventory" as const, icon: Package, label: t("dashboard.sidebar.inventory", "Inventory"), comingSoon: true },
     { key: "coupons" as const, icon: Ticket, label: t("dashboard.sidebar.coupons", "Coupons"), comingSoon: true },
     { key: "reviews" as const, icon: Star, label: t("dashboard.sidebar.reviews", "Reviews"), comingSoon: true },
