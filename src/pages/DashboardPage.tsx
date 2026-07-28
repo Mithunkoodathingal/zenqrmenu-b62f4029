@@ -10,8 +10,9 @@ import {
   ClipboardList, ChevronUp, Sparkles, Crown,
   ChevronLeft, ChevronRight, CreditCard, MapPin, Bike,
   Receipt as ReceiptIcon, RefreshCcw, FileDown, Wallet,
-  ChefHat, Package, Ticket, Star, Bell, Users, LayoutDashboard, Search,
+  ChefHat, Package, Ticket, Star, Bell, Users, LayoutDashboard, Search, Truck,
 } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import MenuManager from "@/components/dashboard/MenuManager";
 import OrdersManager from "@/components/dashboard/OrdersManager";
 import QRManager from "@/components/dashboard/QRManager";
@@ -242,7 +243,7 @@ const DashboardPage = () => {
     { key: "restaurant" as const, icon: Settings, label: t("dashboard.sidebar.restaurant", "Restaurant") },
     { key: "location" as const, icon: MapPin, label: t("dashboard.sidebar.location", "Location"), comingSoon: true },
     { key: "delivery" as const, icon: Bike, label: t("dashboard.sidebar.delivery", "Delivery & Pickup"), comingSoon: true },
-    { key: "partners" as const, icon: Bike, label: t("dashboard.sidebar.partners", "Delivery Partners"), comingSoon: true },
+    { key: "partners" as const, icon: Truck, label: t("dashboard.sidebar.partners", "Delivery Partners"), comingSoon: true },
     { key: "inventory" as const, icon: Package, label: t("dashboard.sidebar.inventory", "Inventory"), comingSoon: true },
     { key: "coupons" as const, icon: Ticket, label: t("dashboard.sidebar.coupons", "Coupons"), comingSoon: true },
     { key: "reviews" as const, icon: Star, label: t("dashboard.sidebar.reviews", "Reviews"), comingSoon: true },
@@ -273,28 +274,39 @@ const DashboardPage = () => {
           <ThemeToggle size="icon" />
         </div>
         <nav className="flex-1 p-3 space-y-1 overflow-y-auto sidebar-scroll">
-          {sidebarItems.map((item) => (
-            <button
-              key={item.key}
-              onClick={() => setActiveTab(item.key)}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                activeTab === item.key
-                  ? "bg-accent text-accent-foreground"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted"
-              }`}
-            >
-              <item.icon className="h-4 w-4" />
-              <span className="flex-1 text-left truncate">{item.label}</span>
-              {item.comingSoon && (
-                <Badge variant="outline" className="ml-auto text-[10px] px-1.5 py-0 h-auto font-normal bg-primary/10 text-primary border-primary/20">
-                  {t("dashboard.sidebar.comingSoon", "Coming Soon")}
-                </Badge>
-              )}
-              {item.key === "orders" && pendingOrderCount > 0 && (
-                <span className="ml-auto h-5 w-5 rounded-full bg-primary text-primary-foreground text-xs flex items-center justify-center font-bold">{pendingOrderCount}</span>
-              )}
-            </button>
-          ))}
+          {sidebarItems.map((item) => {
+            const button = (
+              <button
+                key={item.key}
+                onClick={() => setActiveTab(item.key)}
+                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                  activeTab === item.key
+                    ? "bg-accent text-accent-foreground"
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                }`}
+              >
+                <item.icon className="h-4 w-4 shrink-0" />
+                <span className="flex-1 text-left truncate">{item.label}</span>
+                {item.key === "orders" && pendingOrderCount > 0 && (
+                  <span className="ml-auto h-5 w-5 rounded-full bg-primary text-primary-foreground text-xs flex items-center justify-center font-bold">{pendingOrderCount}</span>
+                )}
+              </button>
+            );
+
+            if (!item.comingSoon) return button;
+
+            return (
+              <Tooltip key={item.key} delayDuration={150}>
+                <TooltipTrigger asChild>{button}</TooltipTrigger>
+                <TooltipContent side="right" className="flex items-center gap-2">
+                  <span>{item.label}</span>
+                  <Badge variant="outline" className="text-[10px] px-1.5 py-0 h-auto font-normal bg-primary/10 text-primary border-primary/20">
+                    {t("dashboard.sidebar.comingSoon", "Coming Soon")}
+                  </Badge>
+                </TooltipContent>
+              </Tooltip>
+            );
+          })}
         </nav>
         <div className="p-3 border-t relative" ref={accountMenuRef}>
           {/* Pop-up menu */}
