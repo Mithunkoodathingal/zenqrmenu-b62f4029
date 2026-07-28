@@ -10,8 +10,9 @@ import {
   ClipboardList, ChevronUp, Sparkles, Crown,
   ChevronLeft, ChevronRight, CreditCard, MapPin, Bike,
   Receipt as ReceiptIcon, RefreshCcw, FileDown, Wallet,
-  ChefHat, Package, Ticket, Star, Bell, Users, LayoutDashboard, Search,
+  ChefHat, Package, Ticket, Star, Bell, Users, LayoutDashboard, Search, Truck,
 } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import MenuManager from "@/components/dashboard/MenuManager";
 import OrdersManager from "@/components/dashboard/OrdersManager";
 import QRManager from "@/components/dashboard/QRManager";
