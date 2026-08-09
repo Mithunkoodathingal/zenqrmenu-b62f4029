@@ -26,11 +26,11 @@ export async function runCheckout(order: CheckoutOrder): Promise<CheckoutResult>
   const loaded = await loadRazorpayScript();
   if (!loaded) throw new Error("Razorpay SDK failed to load");
 
+  // Amount/currency are owned by the backend order — never sent from the client.
   const created = (await paymentsApi.createRazorpayOrder({
     order_id: order.order_id,
-    amount: order.amount,
-    currency: order.currency ?? "INR",
   })) as any;
+
 
   return await new Promise<CheckoutResult>((resolve, reject) => {
     const opts = {
