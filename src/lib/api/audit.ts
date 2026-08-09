@@ -1,10 +1,8 @@
-import { apiClient } from "@/lib/apiClient";
-
-// TODO(backend-contract)
-const P = {
-  payment: (id: string | number) => `/menu/api/payments/${id}/audit/`,
-  order:   (id: string | number) => `/menu/api/orders/${id}/audit/`,
-};
+// Audit log — wired to the Django backend `/audit/logs/`.
+// NOTE: the backend applies an extra permission check, so an authenticated user
+// can still receive 403. Callers must not show audit data on 403.
+import { auditApiRaw } from "@/api/payments";
+import { paymentsApiRaw } from "@/api/payments";
 
 export interface AuditEvent {
   id: string | number;
@@ -15,9 +13,29 @@ export interface AuditEvent {
   metadata?: Record<string, unknown>;
 }
 
+function unwrap(res: unknown): any[] {
+  if (Array.isArray(res)) return res;
+  const r = res as { logs?: any[]; results?: any[] };
+  return r?.logs ?? r?.results ?? [];
+}
+
+function map(row: any): AuditEvent {
+  return {
+    id: row.id,
+    timestamp: row.created_at ?? row.timestamp ?? "",
+    action: row.action ?? row.event ?? "",
+    description: row.description ?? row.message,
+    user: row.user ?? null,
+    metadata: row.metadata,
+  };
+}
+
 export const auditApi = {
-  paymentTimeline: (paymentId: string | number) =>
-    apiClient.get<AuditEvent[]>(P.payment(paymentId)),
-  orderTimeline: (orderId: string | number) =>
-    apiClient.get<AuditEvent[]>(P.order(orderId)),
+  /** Payment audit trail comes back with the payment detail response. */
+  paymentTimeline: async (paymentId: string | number): Promise<AuditEvent[]> => {
+    const detail = await paymentsApiRaw.paymentDetail(paymentId);
+    return (detail?.audit_logs ?? []).map(map);
+  },
+  logs: async (params?: Record<string, unknown>): Promise<AuditEvent[]> =>
+    unwrap(await auditApiRaw.logs(params)).map(map),
 };
