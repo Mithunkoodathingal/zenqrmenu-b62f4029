@@ -1,29 +1,36 @@
-// ------------------------------------------------------------------
-// EMPTY SERVICE STUBS
-// ------------------------------------------------------------------
-// Each service file below owns its endpoint list. Real payloads land in
-// Phase 4 / 5 / 6. Kept as thin objects so importers can already reference
-// stable names (`paymentsApi`, `receiptsApi`, ...) and only path strings
-// need updating once the Django team publishes the contract.
-import { apiClient } from "@/lib/apiClient";
-
-// TODO(backend-contract) — placeholder paths, safe to swap in one place.
-const P = {
-  createOrder:  "/menu/api/payments/create-order/",
-  verify:       "/menu/api/payments/verify/",
-  history:      "/menu/api/payments/",
-  detail:       (id: string | number) => `/menu/api/payments/${id}/`,
-};
+// Payments service — wired to the Django backend `/payments/` routes.
+import { paymentsApiRaw } from "@/api/payments";
+import type { Payment } from "@/api/types";
 
 export const paymentsApi = {
-  createRazorpayOrder: (payload: { order_id: number | string; amount: number; currency?: string }) =>
-    apiClient.post(P.createOrder, payload),
+  /** Razorpay order creation is owned by the backend (amount comes from the order). */
+  createRazorpayOrder: (payload: { order_id: number | string }) =>
+    paymentsApiRaw.createPayment(payload.order_id),
+
   verify: (payload: {
     razorpay_order_id: string;
     razorpay_payment_id: string;
     razorpay_signature: string;
     order_id: number | string;
-  }) => apiClient.post(P.verify, payload),
-  list: (params?: Record<string, unknown>) => apiClient.get(P.history, { query: params }),
-  get: (id: string | number) => apiClient.get(P.detail(id)),
+  }) =>
+    paymentsApiRaw.verifyPayment(payload.order_id, {
+      razorpay_order_id: payload.razorpay_order_id,
+      razorpay_payment_id: payload.razorpay_payment_id,
+      razorpay_signature: payload.razorpay_signature,
+    }),
+
+  list: async (params?: Record<string, unknown>): Promise<Payment[]> => {
+    const res = await paymentsApiRaw.history(params as never);
+    return res?.payments ?? [];
+  },
+
+  get: (id: string | number) => paymentsApiRaw.paymentDetail(id),
+
+  settings: () => paymentsApiRaw.getSettings(),
+  saveSettings: (payload: Record<string, unknown>) => paymentsApiRaw.saveSettings(payload),
+  verifySettings: () => paymentsApiRaw.verifySettings(),
+
+  generateOtp: (orderId: number | string) => paymentsApiRaw.generateOtp(orderId),
+  verifyOtp: (orderId: number | string, otp: string) => paymentsApiRaw.verifyOtp(orderId, otp),
+  complete: (orderId: number | string) => paymentsApiRaw.completeOrder(orderId),
 };

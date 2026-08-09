@@ -1,12 +1,8 @@
-import { apiClient } from "@/lib/apiClient";
-
-// TODO(backend-contract)
-const P = {
-  list: "/menu/api/kds/orders/",
-  updateStatus: (id: string | number) => `/menu/api/kds/orders/${id}/status/`,
-  updatePriority: (id: string | number) => `/menu/api/kds/orders/${id}/priority/`,
-  updateKitchenNote: (id: string | number) => `/menu/api/kds/orders/${id}/kitchen-note/`,
-};
+// KDS service — wired to the Django backend `/kds/` routes.
+// Backend fields are `kitchen_status` / `kitchen_priority`; they are mapped to the
+// UI's `status` / `priority` here (documented mapping, single place).
+import { kdsApiRaw } from "@/api/kds";
+import type { KDSOrder } from "@/api/types";
 
 export type KdsStatus = "pending" | "confirmed" | "preparing" | "ready" | "completed" | "cancelled";
 export type KdsOrderType = "dinein" | "pickup" | "delivery";
@@ -39,13 +35,47 @@ export interface KdsOrder {
   updated_at?: string;
 }
 
+function unwrap(res: unknown): KDSOrder[] {
+  if (Array.isArray(res)) return res as KDSOrder[];
+  const r = res as { orders?: KDSOrder[]; results?: KDSOrder[] };
+  return r?.orders ?? r?.results ?? [];
+}
+
+function mapOrder(o: KDSOrder): KdsOrder {
+  const pinned = (o.kitchen_notes ?? []).find((n) => n.is_pinned) ?? (o.kitchen_notes ?? [])[0];
+  return {
+    id: o.id,
+    order_number: o.order_number,
+    table_number: o.table_number != null ? String(o.table_number) : null,
+    customer_name: o.customer_name ?? null,
+    customer_phone: o.customer_phone ?? null,
+    order_type: (o.order_type as KdsOrderType) ?? "dinein",
+    status: ((o.kitchen_status ?? o.status) as KdsStatus) ?? "pending",
+    priority: (o.kitchen_priority as KdsPriority) ?? "normal",
+    payment_status: o.payment_status,
+    otp_verified: o.pickup_verified || o.delivery_verified,
+    special_instructions: o.customer_note,
+    kitchen_note: pinned?.note ?? null,
+    items: (o.order_items ?? []).map((i) => ({
+      id: i.id,
+      name: i.food_item_name ?? i.name ?? "Item",
+      quantity: i.quantity,
+    })),
+    created_at: o.created_at,
+  };
+}
+
 export const kdsApi = {
-  list: (params?: { restaurant_id?: string | number }) =>
-    apiClient.get<KdsOrder[]>(P.list, { query: params as Record<string, unknown> }),
-  updateStatus: (id: string | number, status: KdsStatus) =>
-    apiClient.patch<KdsOrder>(P.updateStatus(id), { status }),
-  updatePriority: (id: string | number, priority: KdsPriority) =>
-    apiClient.patch<KdsOrder>(P.updatePriority(id), { priority }),
+  list: async (params?: { kitchen_status?: string; priority?: string; order_type?: string }) =>
+    unwrap(await kdsApiRaw.orders(params)).map(mapOrder),
+  updateStatus: (id: string | number, status: KdsStatus) => kdsApiRaw.setStatus(id, status),
+  updatePriority: (id: string | number, priority: KdsPriority) => kdsApiRaw.setPriority(id, priority),
   updateKitchenNote: (id: string | number, kitchen_note: string) =>
-    apiClient.patch<KdsOrder>(P.updateKitchenNote(id), { kitchen_note }),
+    kdsApiRaw.addNote(id, {
+      note: kitchen_note,
+      note_type: "kitchen",
+      is_internal: true,
+      is_pinned: true,
+    }),
+  statistics: () => kdsApiRaw.statistics(),
 };
