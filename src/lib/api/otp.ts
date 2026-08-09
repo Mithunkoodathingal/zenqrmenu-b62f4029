@@ -3,7 +3,10 @@
 import { paymentsApiRaw } from "@/api/payments";
 
 export const otpApi = {
-  generate: (payload: { order_id: string | number }) => paymentsApiRaw.generateOtp(payload.order_id),
+  // `channel` is accepted for UI copy only — the backend chooses the delivery channel.
+  generate: (payload: { order_id: string | number; channel?: string }) =>
+    paymentsApiRaw.generateOtp(payload.order_id),
+
   verify: (payload: { order_id: string | number; code: string }) =>
     paymentsApiRaw.verifyOtp(payload.order_id, payload.code),
   /** The backend regenerates on the same endpoint. */
