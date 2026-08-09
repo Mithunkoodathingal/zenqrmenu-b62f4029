@@ -1,12 +1,7 @@
-import { apiClient } from "@/lib/apiClient";
-
-// TODO(backend-contract)
-const P = {
-  order: (id: string | number) => `/menu/api/orders/${id}/tracking/`,
-  assign: (orderId: string | number) => `/menu/api/orders/${orderId}/assign/`,
-  reassign: (orderId: string | number) => `/menu/api/orders/${orderId}/reassign/`,
-  unassign: (orderId: string | number) => `/menu/api/orders/${orderId}/unassign/`,
-};
+// Order tracking — wired to the Django backend public order-status endpoint.
+// Live partner GPS / ETA are only present if the backend includes them; nothing
+// is fabricated client-side.
+import { ordersApi } from "@/api/orders";
 
 export type TrackingStage =
   | "received" | "confirmed" | "preparing" | "ready"
@@ -38,11 +33,62 @@ export interface OrderTracking {
   updated_at?: string;
 }
 
+function mapTracking(o: any): OrderTracking {
+  const status = (o.status ?? "received") as TrackingStage;
+  const events: TrackingEvent[] = Array.isArray(o.status_history)
+    ? o.status_history.map((e: any) => ({ stage: e.status, at: e.created_at ?? e.at }))
+    : [{ stage: status, at: o.updated_at ?? o.created_at ?? new Date().toISOString() }];
+
+  return {
+    order_id: o.id,
+    order_number: o.order_number,
+    status,
+    events,
+    restaurant: o.restaurant_name
+      ? {
+          name: o.restaurant_name,
+          latitude: Number(o.restaurant_latitude ?? 0),
+          longitude: Number(o.restaurant_longitude ?? 0),
+          phone: o.restaurant_phone,
+        }
+      : undefined,
+    customer: {
+      name: o.customer_name,
+      latitude: o.delivery_latitude != null ? Number(o.delivery_latitude) : undefined,
+      longitude: o.delivery_longitude != null ? Number(o.delivery_longitude) : undefined,
+      address: o.customer_address,
+    },
+    partner: o.delivery_partner
+      ? {
+          id: o.delivery_partner.id,
+          name: o.delivery_partner.name,
+          phone: o.delivery_partner.phone,
+          photoUrl: o.delivery_partner.photo ?? null,
+          latitude: o.delivery_partner.latitude != null ? Number(o.delivery_partner.latitude) : undefined,
+          longitude: o.delivery_partner.longitude != null ? Number(o.delivery_partner.longitude) : undefined,
+          updated_at: o.delivery_partner.updated_at,
+        }
+      : null,
+    eta_minutes: o.eta_minutes ?? undefined,
+    remaining_distance_km: o.remaining_distance_km ?? undefined,
+    updated_at: o.updated_at,
+  };
+}
+
+const UNSUPPORTED = "Delivery partner assignment is not available on the backend yet.";
+
 export const trackingApi = {
-  get: (orderId: string | number) => apiClient.get<OrderTracking>(P.order(orderId)),
-  assign:   (orderId: string | number, partnerId: string | number) =>
-    apiClient.post(P.assign(orderId), { partner_id: partnerId }),
-  reassign: (orderId: string | number, partnerId: string | number) =>
-    apiClient.post(P.reassign(orderId), { partner_id: partnerId }),
-  unassign: (orderId: string | number) => apiClient.post(P.unassign(orderId)),
+  get: async (orderId: string | number): Promise<OrderTracking> =>
+    mapTracking(await ordersApi.publicStatus(orderId)),
+
+  /** Status changes go through the standard order update endpoint. */
+  setStatus: (orderId: string | number, status: TrackingStage) =>
+    ordersApi.update(orderId, { status }),
+
+  assign:   (_orderId: string | number, _partnerId: string | number): Promise<never> =>
+    Promise.reject(new Error(UNSUPPORTED)),
+  reassign: (_orderId: string | number, _partnerId: string | number): Promise<never> =>
+    Promise.reject(new Error(UNSUPPORTED)),
+  unassign: (_orderId: string | number): Promise<never> =>
+    Promise.reject(new Error(UNSUPPORTED)),
 };
