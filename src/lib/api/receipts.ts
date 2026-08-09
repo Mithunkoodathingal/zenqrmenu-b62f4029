@@ -12,7 +12,7 @@ export const receiptsApi = {
    * authoritative payment history (paid payments carry a receipt).
    */
   list: async (params?: Record<string, unknown>): Promise<Receipt[]> => {
-    const history = await paymentsApiRaw.history({ status: "paid", ...(params as never) });
+    const history = await paymentsApiRaw.history({ status: "paid", ...(params ?? {}) } as never);
     const payments = (history?.payments ?? []).slice(0, MAX_DERIVED);
     const results = await Promise.all(
       payments.map(async (p) => {
