@@ -124,6 +124,7 @@ export default function KitchenBoard() {
             </div>
           ))}
         </div>
+        </div>
       )}
     </div>
   );
