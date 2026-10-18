@@ -3,6 +3,7 @@
 // UI's `status` / `priority` here (documented mapping, single place).
 import { kdsApiRaw } from "@/api/kds";
 import type { KDSOrder } from "@/api/types";
+import { updateOrderStatus } from "@/lib/orderApi";
 
 export type KdsStatus = "pending" | "confirmed" | "preparing" | "ready" | "completed" | "cancelled";
 export type KdsOrderType = "dinein" | "pickup" | "delivery";
