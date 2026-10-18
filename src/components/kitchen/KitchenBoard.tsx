@@ -49,10 +49,22 @@ export default function KitchenBoard() {
     return m;
   }, [filtered]);
 
-  const onDrop = (status: KdsStatus) => {
-    if (!dragId) return;
-    update.mutate({ id: dragId, status }, { onSuccess: () => notify.success("Order moved", `Marked as ${status}`) });
+  const onDrop = (status: KdsStatus, e: React.DragEvent) => {
+    e.preventDefault();
+    // Prefer the id carried by the drag event itself; fall back to React state.
+    const raw = e.dataTransfer.getData("text/plain");
+    const id = raw || (dragId != null ? String(dragId) : "");
     setDragId(null);
+    if (!id) return;
+    const order = (orders || []).find((o) => String(o.id) === id);
+    if (!order || order.status === status) return; // already in this column — no request
+    update.mutate(
+      { id: order.id, status },
+      {
+        onSuccess: () => notify.success("Order moved", `Marked as ${status}`),
+        onError: (err) => notify.error("Move failed", err as Error),
+      },
+    );
   };
 
   const toggleSound = () => {
