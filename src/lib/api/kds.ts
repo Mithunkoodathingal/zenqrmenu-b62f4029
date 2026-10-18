@@ -3,6 +3,7 @@
 // UI's `status` / `priority` here (documented mapping, single place).
 import { kdsApiRaw } from "@/api/kds";
 import type { KDSOrder } from "@/api/types";
+import { updateOrderStatus } from "@/lib/orderApi";
 
 export type KdsStatus = "pending" | "confirmed" | "preparing" | "ready" | "completed" | "cancelled";
 export type KdsOrderType = "dinein" | "pickup" | "delivery";
@@ -68,7 +69,17 @@ function mapOrder(o: KDSOrder): KdsOrder {
 export const kdsApi = {
   list: async (params?: { kitchen_status?: string; priority?: string; order_type?: string }) =>
     unwrap(await kdsApiRaw.orders(params)).map(mapOrder),
-  updateStatus: (id: string | number, status: KdsStatus) => kdsApiRaw.setStatus(id, status),
+  updateStatus: async (id: string | number, status: KdsStatus) => {
+    const res = await kdsApiRaw.setStatus(id, status);
+    // Keep the order's workflow `status` in sync so View Order reflects KDS
+    // moves. Best-effort: a failure here must not undo the KDS update.
+    try {
+      await updateOrderStatus(Number(id), status);
+    } catch {
+      /* backend may already sync the fields; ignore */
+    }
+    return res;
+  },
   updatePriority: (id: string | number, priority: KdsPriority) => kdsApiRaw.setPriority(id, priority),
   updateKitchenNote: (id: string | number, kitchen_note: string) =>
     kdsApiRaw.addNote(id, {

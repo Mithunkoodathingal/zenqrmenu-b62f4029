@@ -49,10 +49,22 @@ export default function KitchenBoard() {
     return m;
   }, [filtered]);
 
-  const onDrop = (status: KdsStatus) => {
-    if (!dragId) return;
-    update.mutate({ id: dragId, status }, { onSuccess: () => notify.success("Order moved", `Marked as ${status}`) });
+  const onDrop = (status: KdsStatus, e: React.DragEvent) => {
+    e.preventDefault();
+    // Prefer the id carried by the drag event itself; fall back to React state.
+    const raw = e.dataTransfer.getData("text/plain");
+    const id = raw || (dragId != null ? String(dragId) : "");
     setDragId(null);
+    if (!id) return;
+    const order = (orders || []).find((o) => String(o.id) === id);
+    if (!order || order.status === status) return; // already in this column — no request
+    update.mutate(
+      { id: order.id, status },
+      {
+        onSuccess: () => notify.success("Order moved", `Marked as ${status}`),
+        onError: (err) => notify.error("Move failed", err as Error),
+      },
+    );
   };
 
   const toggleSound = () => {
@@ -91,13 +103,14 @@ export default function KitchenBoard() {
       ) : filtered.length === 0 ? (
         <EmptyState title="No active orders" description="New orders will appear here in real time." />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3">
+        <div className="overflow-x-auto -mx-1 px-1">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-[repeat(5,minmax(230px,1fr))] gap-3 min-w-0">
           {STATUSES.map((s) => (
             <div
               key={s.key}
-              onDragOver={(e) => e.preventDefault()}
-              onDrop={() => onDrop(s.key)}
-              className="bg-muted/40 rounded-lg p-2 min-h-[300px] flex flex-col"
+              onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = "move"; }}
+              onDrop={(e) => onDrop(s.key, e)}
+              className="bg-muted/40 rounded-lg p-2 min-h-[300px] min-w-[230px] flex flex-col"
             >
               <div className="flex items-center justify-between px-1 mb-2">
                 <span className="text-sm font-semibold">{s.label}</span>
@@ -110,6 +123,7 @@ export default function KitchenBoard() {
               </div>
             </div>
           ))}
+        </div>
         </div>
       )}
     </div>
