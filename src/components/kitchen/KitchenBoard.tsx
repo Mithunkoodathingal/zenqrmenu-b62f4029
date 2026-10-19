@@ -37,7 +37,7 @@ export default function KitchenBoard() {
 
   const filtered = useMemo(() => {
     const list = (orders || []).filter((o) => type === "all" || o.order_type === type);
-    const rank: Record<string, number> = { urgent: 0, high: 1, normal: 2 };
+    const rank: Record<string, number> = { urgent: 0, high: 1, normal: 2, low: 3 };
     return list.sort((a, b) => (rank[a.priority ?? "normal"] ?? 2) - (rank[b.priority ?? "normal"] ?? 2));
   }, [orders, type]);
 
