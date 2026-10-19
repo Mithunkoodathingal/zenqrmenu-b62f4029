@@ -49,20 +49,24 @@ export default function KitchenBoard() {
     return m;
   }, [filtered]);
 
+  const [pendingIds, setPendingIds] = useState<Set<string>>(new Set());
+
   const onDrop = (status: KdsStatus, e: React.DragEvent) => {
     e.preventDefault();
-    // Prefer the id carried by the drag event itself; fall back to React state.
     const raw = e.dataTransfer.getData("text/plain");
     const id = raw || (dragId != null ? String(dragId) : "");
     setDragId(null);
-    if (!id) return;
+    if (!id || pendingIds.has(id)) return; // no id, or a move for this order is in flight
     const order = (orders || []).find((o) => String(o.id) === id);
-    if (!order || order.status === status) return; // already in this column — no request
+    if (!order || order.status === status) return;
+    setPendingIds((s) => new Set(s).add(id));
+    const label = STATUSES.find((s) => s.key === status)?.label ?? status;
     update.mutate(
       { id: order.id, status },
       {
-        onSuccess: () => notify.success("Order moved", `Marked as ${status}`),
-        onError: (err) => notify.error("Move failed", err as Error),
+        onSuccess: () => notify.success("Order moved", `#${order.id} → ${label}`),
+        onError: (err) => notify.error(`Couldn't move #${order.id} to ${label}`, (err as Error).message),
+        onSettled: () => setPendingIds((s) => { const n = new Set(s); n.delete(id); return n; }),
       },
     );
   };
