@@ -182,12 +182,19 @@ export async function updateOrderStatus(
       Accept: "application/json",
     },
     credentials: "include",
-    // Send both fields so KDS (kitchen_status) and View Order (status) stay in
-    // sync. DRF ignores input keys the serializer doesn't declare, so this is
-    // safe whether or not the backend exposes kitchen_status on this endpoint.
-    body: JSON.stringify({ status, kitchen_status: status }),
+    // Order.status is the authoritative workflow field shared with KDS
+    // (the KDS board reads Order.status first).
+    body: JSON.stringify({ status }),
   });
-  if (!res.ok) throw new Error("Failed to update order status");
+  if (!res.ok) {
+    const body = await res.text().catch(() => "");
+    let msg = "Failed to update order status";
+    try {
+      const d = JSON.parse(body);
+      msg = d.detail || d.error || Object.entries(d).map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(", ") : v}`).join(" · ") || msg;
+    } catch { /* keep default */ }
+    throw new Error(msg);
+  }
   return res.json();
 }
 

@@ -89,25 +89,25 @@ export function KitchenOrderCard({ order, onDragStart, onClick }: Props) {
       onClick={onClick}
       className={`p-3 shadow-card cursor-grab active:cursor-grabbing border-l-4 ${priorityBorder}`}
     >
-      {/* Header: full order number (wraps, never truncated) + elapsed timer */}
-      <div className="flex items-start justify-between gap-2 mb-2">
-        <div className="flex items-start gap-1.5 min-w-0">
-          <Icon className="h-4 w-4 shrink-0 text-primary mt-0.5" />
-          <span className="font-semibold text-sm leading-snug break-all">
-            #{order.order_number}
+      {/* Header: short order number (same as View Order) + elapsed timer */}
+      <div className="flex items-center justify-between gap-2 mb-2">
+        <div className="flex items-center gap-1.5 min-w-0">
+          <Icon className="h-4 w-4 shrink-0 text-primary" />
+          <span className="font-bold text-base leading-none whitespace-nowrap" title={order.order_number}>
+            #{order.id}
           </span>
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); copyOrderNumber(); }}
-            className="shrink-0 mt-0.5 text-muted-foreground hover:text-foreground transition-colors"
-            title="Copy order number"
-            aria-label="Copy order number"
+            className="shrink-0 rounded p-0.5 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors"
+            title={`Copy full order number (${order.order_number})`}
+            aria-label="Copy full order number"
           >
             {copied ? <Check className="h-3.5 w-3.5 text-green-600" /> : <Copy className="h-3.5 w-3.5" />}
           </button>
         </div>
         <div
-          className={`flex items-center gap-1 text-xs shrink-0 whitespace-nowrap ${
+          className={`flex items-center gap-1 text-xs shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 bg-muted ${
             overdue ? "text-red-600 font-semibold" : warning ? "text-yellow-600" : "text-muted-foreground"
           }`}
           title={`Elapsed / SLA ${sla}m`}
@@ -119,11 +119,16 @@ export function KitchenOrderCard({ order, onDragStart, onClick }: Props) {
       </div>
 
       {/* Order details */}
-      <div className="text-xs text-muted-foreground flex flex-wrap gap-x-2 gap-y-1 mb-2">
-        {order.table_number && (
+      <div className="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1 mb-2">
+        {order.order_type === "dinein" && order.table_number && (
           <span className="font-semibold text-foreground">Table {order.table_number}</span>
         )}
-        {order.customer_name && <span className="break-all">· {order.customer_name}</span>}
+        {order.customer_name && <span className="break-words">{order.customer_name}</span>}
+        {order.special_instructions && (
+          <span className="inline-flex items-center gap-1 text-yellow-700 dark:text-yellow-300" title="Has special instructions">
+            <StickyNote className="h-3 w-3" /> Instructions
+          </span>
+        )}
       </div>
 
       <div className="flex flex-wrap items-center gap-1 mb-2">
@@ -149,11 +154,15 @@ export function KitchenOrderCard({ order, onDragStart, onClick }: Props) {
       {/* Items — readable, no clipping */}
       <ul className="space-y-0.5 text-sm mb-2">
         {order.items.map((it) => (
-          <li key={it.id} className="flex justify-between gap-2">
-            <span className="break-words min-w-0">
-              <span className="font-medium">{it.quantity}×</span> {it.name}
-            </span>
-            {it.notes && <span className="text-xs text-muted-foreground italic shrink-0">{it.notes}</span>}
+          <li key={it.id} className="min-w-0">
+            <div className="flex gap-1.5">
+              <span className="font-semibold shrink-0">{it.quantity}×</span>
+              <span className="break-words min-w-0">{it.name}</span>
+            </div>
+            {it.addons && it.addons.length > 0 && (
+              <div className="pl-6 text-xs text-muted-foreground break-words">+ {it.addons.join(", ")}</div>
+            )}
+            {it.notes && <div className="pl-6 text-xs text-muted-foreground italic break-words">{it.notes}</div>}
           </li>
         ))}
       </ul>
@@ -179,7 +188,7 @@ export function KitchenOrderCard({ order, onDragStart, onClick }: Props) {
             </Button>
           </PopoverTrigger>
           <PopoverContent className="w-40 p-2" onClick={(e) => e.stopPropagation()}>
-            {(["normal", "high", "urgent"] as KdsPriority[]).map((p) => (
+            {(["low", "normal", "high", "urgent"] as KdsPriority[]).map((p) => (
               <Button
                 key={p} size="sm" variant={order.priority === p ? "hero" : "ghost"}
                 className="w-full justify-start capitalize"

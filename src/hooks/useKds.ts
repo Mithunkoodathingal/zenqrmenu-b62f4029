@@ -50,16 +50,28 @@ export function useKdsNewOrderSound(orders: KdsOrder[] | undefined, enabled: boo
 export function useUpdateKdsStatus() {
   const qc = useQueryClient();
   return useMutation({
+    mutationKey: ["kds", "status"],
     mutationFn: ({ id, status }: { id: string | number; status: KdsStatus }) =>
       kdsApi.updateStatus(id, status),
     onMutate: async ({ id, status }) => {
+      // Cancel in-flight polls so stale data can't overwrite the optimistic move.
       await qc.cancelQueries({ queryKey: KDS_KEYS.all });
       const prev = qc.getQueryData<KdsOrder[]>(KDS_KEYS.all);
-      if (prev) qc.setQueryData<KdsOrder[]>(KDS_KEYS.all, prev.map((o) => (o.id === id ? { ...o, status } : o)));
+      if (prev) qc.setQueryData<KdsOrder[]>(KDS_KEYS.all, prev.map((o) => (String(o.id) === String(id) ? { ...o, status } : o)));
       return { prev };
     },
+    onSuccess: (server, { id, status }) => {
+      // Reconcile with the server's authoritative status.
+      const confirmed = (server as { status?: string })?.status ?? status;
+      qc.setQueryData<KdsOrder[]>(KDS_KEYS.all, (list) =>
+        list?.map((o) => (String(o.id) === String(id) ? { ...o, status: confirmed as KdsStatus } : o)),
+      );
+    },
     onError: (_e, _v, ctx) => ctx?.prev && qc.setQueryData(KDS_KEYS.all, ctx.prev),
-    onSettled: () => qc.invalidateQueries({ queryKey: KDS_KEYS.all }),
+    onSettled: () => {
+      // Only refetch once no other move is still pending.
+      if (qc.isMutating({ mutationKey: ["kds", "status"] }) <= 1) qc.invalidateQueries({ queryKey: KDS_KEYS.all });
+    },
   });
 }
 
