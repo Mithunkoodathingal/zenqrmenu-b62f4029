@@ -1,12 +1,11 @@
 import { apiClient } from "@/lib/apiClient";
 
-// TODO(backend-contract)
+// Django: OwnerReviewListAPIView (GET /api/reviews/), ReviewDetailAPIView (PATCH),
+// ReviewListCreateAPIView (public GET/POST per restaurant).
 const P = {
-  list: "/menu/api/reviews/",
-  detail: (id: string | number) => `/menu/api/reviews/${id}/`,
-  reply: (id: string | number) => `/menu/api/reviews/${id}/reply/`,
-  moderate: (id: string | number) => `/menu/api/reviews/${id}/moderate/`,
-  summary: "/menu/api/reviews/summary/",
+  ownerList: "/api/reviews/",
+  detail: (id: string | number) => `/api/reviews/${id}/`,
+  publicList: (restaurantId: string | number) => `/api/restaurants/${restaurantId}/reviews/`,
 };
 
 export interface Review {
@@ -19,23 +18,73 @@ export interface Review {
   comment?: string;
   photos?: string[];
   reply?: string | null;
+  /** Backend publishes reviews immediately, so "pending" never occurs. */
   status: "pending" | "approved" | "hidden";
   created_at: string;
 }
 
+/** Backend stores one overall rating only; food/delivery are not tracked. */
 export interface ReviewSummary {
   average_restaurant: number;
-  average_food: number;
-  average_delivery: number;
+  average_food?: number;
+  average_delivery?: number;
   total_reviews: number;
 }
 
+interface BackendReview {
+  id: number;
+  customer_name: string;
+  rating: number;
+  comment: string;
+  owner_response: string;
+  created_at: string;
+  is_published?: boolean;
+  order_id?: number | null;
+}
+
+interface OwnerListResponse {
+  reviews: BackendReview[];
+  average_rating: number | string;
+  total_reviews: number;
+}
+
+function fromBackend(r: BackendReview): Review {
+  return {
+    id: r.id,
+    order_id: r.order_id ?? undefined,
+    customer_name: r.customer_name,
+    restaurant_rating: r.rating,
+    comment: r.comment,
+    reply: r.owner_response || null,
+    status: r.is_published === false ? "hidden" : "approved",
+    created_at: r.created_at,
+  };
+}
+
+const STATUS_TO_BACKEND: Record<string, string> = { approved: "published", hidden: "hidden" };
+
 export const reviewsApi = {
-  list: (params?: { status?: string }) => apiClient.get<Review[]>(P.list, { query: params }),
-  reply: (id: string | number, reply: string) =>
-    apiClient.post<Review>(P.reply(id), { reply }),
-  moderate: (id: string | number, status: "approved" | "hidden") =>
-    apiClient.post<Review>(P.moderate(id), { status }),
-  summary: () => apiClient.get<ReviewSummary>(P.summary),
-  submit: (payload: Partial<Review>) => apiClient.post<Review>(P.list, payload, { auth: false }),
+  list: async (params?: { status?: string }) => {
+    if (params?.status === "pending") return [] as Review[];
+    const res = await apiClient.get<OwnerListResponse>(P.ownerList, {
+      query: { status: params?.status ? STATUS_TO_BACKEND[params.status] : undefined },
+    });
+    return (res?.reviews ?? []).map(fromBackend);
+  },
+  reply: async (id: string | number, reply: string) => {
+    const res = await apiClient.patch<{ review: BackendReview }>(P.detail(id), { owner_response: reply });
+    return fromBackend(res.review);
+  },
+  moderate: async (id: string | number, status: "approved" | "hidden") => {
+    const res = await apiClient.patch<{ review: BackendReview }>(P.detail(id), { is_published: status === "approved" });
+    return fromBackend(res.review);
+  },
+  summary: async (): Promise<ReviewSummary> => {
+    const res = await apiClient.get<OwnerListResponse>(P.ownerList);
+    return { average_restaurant: Number(res?.average_rating ?? 0), total_reviews: res?.total_reviews ?? 0 };
+  },
+  submit: async (restaurantId: string | number, payload: { rating: number; comment?: string; customer_name?: string; customer_email?: string; order_id?: number | string }) => {
+    const res = await apiClient.post<{ review: BackendReview }>(P.publicList(restaurantId), payload, { auth: false });
+    return fromBackend(res.review);
+  },
 };
