@@ -559,6 +559,9 @@ const MenuViewPage = () => {
                     <p className="text-xs text-muted-foreground mt-0.5">
                       {t("pages.menuView.completedSub")}
                     </p>
+                    <Button size="sm" className="mt-3 mr-2 h-8 text-xs" onClick={() => window.dispatchEvent(new Event("open-review-form"))}>
+                      Rate your meal
+                    </Button>
                     <Button size="sm" variant="outline" className="mt-3 h-8 text-xs" onClick={() => dismissOrder(order.id)}>
                       {t("pages.menuView.dismiss")}
                     </Button>
