@@ -19,7 +19,8 @@ export const receiptsApi = {
         try {
           const detail = await paymentsApiRaw.paymentDetail(p.id);
           if (!detail?.receipt) return null;
-          return { ...detail.receipt, order: detail.payment?.order ?? detail.receipt.order } as Receipt;
+          const order = detail.payment?.order ?? detail.receipt.order;
+          return { ...detail.receipt, order, order_id: order } as Receipt;
         } catch {
           return null;
         }
