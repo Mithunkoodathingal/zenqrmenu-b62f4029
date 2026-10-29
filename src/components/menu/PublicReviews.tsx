@@ -73,7 +73,7 @@ export function PublicReviews({ restaurantId, lastOrderId }: { restaurantId: num
   };
 
   return (
-    <section className="max-w-2xl mx-auto px-4 pb-32 pt-6" aria-labelledby="reviews-heading">
+    <section className="max-w-lg mx-auto px-4 pb-32 pt-2" aria-labelledby="reviews-heading">
       <div className="flex items-center justify-between mb-3">
         <div>
           <h2 id="reviews-heading" className="text-lg font-bold font-heading">Reviews</h2>
