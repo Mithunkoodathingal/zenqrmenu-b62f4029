@@ -42,6 +42,11 @@ export function PublicReviews({ restaurantId, lastOrderId }: { restaurantId: num
     reviewsApi.publicList(restaurantId).then(setData).catch((e) => setLoadError(e instanceof Error ? e.message : "Couldn't load reviews."));
   };
   useEffect(load, [restaurantId]);
+  useEffect(() => {
+    const h = () => { setOpen(true); setTimeout(() => document.getElementById("reviews")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50); };
+    window.addEventListener("open-review-form", h);
+    return () => window.removeEventListener("open-review-form", h);
+  }, []);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -73,7 +78,7 @@ export function PublicReviews({ restaurantId, lastOrderId }: { restaurantId: num
   };
 
   return (
-    <section className="max-w-lg mx-auto px-4 pb-32 pt-2" aria-labelledby="reviews-heading">
+    <section id="reviews" className="max-w-lg mx-auto px-4 pb-32 pt-2" aria-labelledby="reviews-heading">
       <div className="flex items-center justify-between mb-3">
         <div>
           <h2 id="reviews-heading" className="text-lg font-bold font-heading">Reviews</h2>
