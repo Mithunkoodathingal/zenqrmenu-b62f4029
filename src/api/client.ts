@@ -67,7 +67,12 @@ async function refreshAccessToken(): Promise<string | null> {
         }
         return null;
       })
-      .catch(() => null)
+      .catch((err: AxiosError) => {
+        const status = err.response?.status;
+        // Only a definitive auth rejection ends the session; network/5xx errors keep it.
+        if (status === 401 || status === 403) return null;
+        return undefined as unknown as string | null;
+      })
       .finally(() => {
         // Allow a new refresh attempt for future 401s.
         setTimeout(() => (refreshPromise = null), 0);
@@ -95,7 +100,8 @@ apiClient.interceptors.response.use(
         cfg.headers.set?.("Authorization", `Bearer ${access}`);
         return apiClient.request(cfg);
       }
-      forceLogout();
+      // undefined = transient refresh failure: keep the session, surface the error.
+      if (access === null) forceLogout();
     }
     return Promise.reject(error);
   }

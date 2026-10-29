@@ -46,9 +46,12 @@ export function ReceiptPreviewModal({ receipt, open, onOpenChange }: Props) {
     }
   };
 
+  const orderId = receipt.order_id;
+  const needOrder = () => { if (orderId == null) throw new Error("This receipt has no linked order."); return orderId; };
+
   const download = () =>
     run("Download", async () => {
-      const blob = (await receiptsApi.downloadPdf(receipt.id)) as unknown as Blob;
+      const blob = (await receiptsApi.downloadPdf(needOrder())) as unknown as Blob;
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url; a.download = `receipt-${receipt.invoice_number ?? receipt.id}.pdf`; a.click();
@@ -57,15 +60,14 @@ export function ReceiptPreviewModal({ receipt, open, onOpenChange }: Props) {
 
   const print = () =>
     run("Print", async () => {
-      await receiptsApi.markPrinted(receipt.id);
       window.print();
     }, "Sent to printer");
 
   const email = () =>
-    run("Email", () => receiptsApi.email(receipt.id), "Receipt emailed");
+    run("Email", () => receiptsApi.email(needOrder()), "Receipt emailed");
 
   const whatsapp = () =>
-    run("WhatsApp", () => receiptsApi.whatsapp(receipt.id), "Sent on WhatsApp");
+    run("WhatsApp", () => receiptsApi.whatsapp(needOrder()), "Sent on WhatsApp");
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
