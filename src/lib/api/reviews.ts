@@ -31,6 +31,12 @@ export interface ReviewSummary {
   total_reviews: number;
 }
 
+export interface PublicReviewList {
+  count: number;
+  average_rating: number;
+  reviews: Review[];
+}
+
 interface BackendReview {
   id: number;
   customer_name: string;
@@ -82,6 +88,18 @@ export const reviewsApi = {
   summary: async (): Promise<ReviewSummary> => {
     const res = await apiClient.get<OwnerListResponse>(P.ownerList);
     return { average_restaurant: Number(res?.average_rating ?? 0), total_reviews: res?.total_reviews ?? 0 };
+  },
+  /** Public: GET /api/restaurants/<id>/reviews/ → published reviews only. */
+  publicList: async (restaurantId: string | number): Promise<PublicReviewList> => {
+    const res = await apiClient.get<{ count: number; average_rating: number | string; reviews: BackendReview[] }>(
+      P.publicList(restaurantId),
+      { auth: false },
+    );
+    return {
+      count: res?.count ?? 0,
+      average_rating: Number(res?.average_rating ?? 0),
+      reviews: (res?.reviews ?? []).map(fromBackend),
+    };
   },
   submit: async (restaurantId: string | number, payload: { rating: number; comment?: string; customer_name?: string; customer_email?: string; order_id?: number | string }) => {
     const res = await apiClient.post<{ review: BackendReview }>(P.publicList(restaurantId), payload, { auth: false });
