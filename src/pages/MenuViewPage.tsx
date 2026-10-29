@@ -11,6 +11,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { usePublicMenu } from "@/hooks/useRestaurantData";
 import { resolveImageUrl } from "@/lib/restaurantApi";
 import { createOrder, fetchPublicOrder, type Order } from "@/lib/orderApi";
+import { CouponBox, type AppliedCoupon } from "@/components/menu/CouponBox";
+import { PublicReviews } from "@/components/menu/PublicReviews";
 import { toast } from "sonner";
 import { useForceLightMode } from "@/components/ThemeProvider";
 import { translateMany } from "@/lib/translateMenu";
@@ -227,6 +229,9 @@ const MenuViewPage = () => {
   const getItemQty = (id: number) => cart.find((c) => c.id === id)?.quantity || 0;
   const totalItems = cart.reduce((s, c) => s + c.quantity, 0);
   const totalPrice = cart.reduce((s, c) => s + c.price * c.quantity, 0);
+  const [appliedCoupon, setAppliedCoupon] = useState<AppliedCoupon | null>(null);
+  const [lastOrderId, setLastOrderId] = useState<number | undefined>(undefined);
+  const payableTotal = Math.max(0, totalPrice - (appliedCoupon?.discount ?? 0));
 
   // ─── Restore active orders from localStorage on mount ───
   useEffect(() => {
@@ -350,10 +355,14 @@ const MenuViewPage = () => {
           quantity: c.quantity,
           selected_addons_ids: [],
         })),
-      });
+        // Backend order create does not accept a coupon yet; DRF ignores unknown
+        // keys, so this is forward-compatible and never changes the stored total.
+        ...(appliedCoupon ? { coupon_code: appliedCoupon.code } : {}),
+      } as Parameters<typeof createOrder>[0]);
       setOrderPlaced(true);
       if (newOrder) {
         setActiveOrders((prev) => [...prev, normalizeClientOrder(newOrder)]);
+        setLastOrderId(Number(newOrder.id));
       }
       setTimeout(() => {
         setCart([]);
@@ -361,6 +370,7 @@ const MenuViewPage = () => {
         setOrderPlaced(false);
         setCustomerName("");
         setCustomerPhone("");
+        setAppliedCoupon(null);
       }, 2000);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Failed to place order. Please try again.");
@@ -721,6 +731,8 @@ const MenuViewPage = () => {
         </div>
       </main>
 
+      <PublicReviews restaurantId={restaurant.id} lastOrderId={lastOrderId} />
+
       {/* Cart Bar */}
       {totalItems > 0 && !showCart && (
         <motion.div
@@ -809,10 +821,27 @@ const MenuViewPage = () => {
                       </div>
                     </div>
 
+                    <CouponBox
+                      restaurantId={restaurant.id}
+                      orderAmount={totalPrice}
+                      orderType="dinein"
+                      customerPhone={customerPhone}
+                      applied={appliedCoupon}
+                      onChange={setAppliedCoupon}
+                    />
+                    {appliedCoupon && (
+                      <div className="space-y-1 border-t pt-3 text-sm">
+                        <div className="flex justify-between text-muted-foreground"><span>Subtotal</span><span>₹{totalPrice}</span></div>
+                        <div className="flex justify-between text-primary"><span>Discount ({appliedCoupon.code})</span><span>−₹{appliedCoupon.discount.toFixed(2)}</span></div>
+                      </div>
+                    )}
                     <div className="flex items-center justify-between py-3 border-t font-bold">
                       <span>{t("pages.menuView.total")}</span>
-                      <span>₹{totalPrice}</span>
+                      <span>₹{appliedCoupon ? payableTotal.toFixed(2) : totalPrice}</span>
                     </div>
+                    {appliedCoupon && (
+                      <p className="text-[11px] text-muted-foreground -mt-2 mb-1">Final amount is confirmed by the restaurant.</p>
+                    )}
                     <Button
                       variant="hero"
                       className="w-full py-6 text-base mt-2"

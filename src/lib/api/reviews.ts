@@ -31,6 +31,12 @@ export interface ReviewSummary {
   total_reviews: number;
 }
 
+export interface PublicReviewList {
+  count: number;
+  average_rating: number;
+  reviews: Review[];
+}
+
 interface BackendReview {
   id: number;
   customer_name: string;
