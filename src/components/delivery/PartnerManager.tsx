@@ -5,12 +5,13 @@ import { EmptyState } from "@/components/common/EmptyState";
 import { ErrorState } from "@/components/common/ErrorState";
 import { LoadingOverlay } from "@/components/common/LoadingOverlay";
 import { DeliveryPartnerCard, type DeliveryPartner } from "@/components/common/DeliveryPartnerCard";
-import { useDeliveryPartners, useSaveDeliveryPartner } from "@/hooks/useDeliveryPartners";
+import { useDeliveryPartners, useSetPartnerAvailability } from "@/hooks/useDeliveryPartners";
 import { PartnerFormDialog } from "./PartnerFormDialog";
+import { notify } from "@/lib/notify";
 
 export default function PartnerManager() {
   const { data, isLoading, isError, refetch, isFetching } = useDeliveryPartners();
-  const save = useSaveDeliveryPartner();
+  const availability = useSetPartnerAvailability();
   const [editing, setEditing] = useState<DeliveryPartner | null>(null);
   const [open, setOpen] = useState(false);
 
@@ -40,13 +41,13 @@ export default function PartnerManager() {
               key={p.id}
               partner={p}
               onEdit={() => { setEditing(p); setOpen(true); }}
-              onToggleAvailable={(v) => save.mutate({ id: p.id, payload: { available: v } })}
+              onToggleAvailable={(v) => availability.mutate({ id: p.id, available: v }, { onError: (e) => notify.error("Availability not updated", e) })}
             />
           ))}
         </div>
       )}
 
-      <PartnerFormDialog open={open} onOpenChange={setOpen} partner={editing} />
+      <PartnerFormDialog key={editing?.id ?? "new"} open={open} onOpenChange={setOpen} partner={editing} />
     </div>
   );
 }
