@@ -10,7 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { SearchBar } from "@/components/common/SearchBar";
 import { EmptyState } from "@/components/common/EmptyState";
 import { RestaurantCard } from "@/components/customer/RestaurantCard";
-import { deliveryApi } from "@/lib/api/delivery";
+import { plannedApi, isNotAvailable } from "@/lib/api/planned";
+import { ServerPending } from "@/components/common/ServerPending";
 import { useCurrentLocation, type Coords } from "@/hooks/useCurrentLocation";
 import { loadProfile, toggleFavoriteRestaurant } from "@/lib/customerProfile";
 import Navbar from "@/components/Navbar";
@@ -35,12 +36,8 @@ export default function NearbyRestaurantsPage() {
   const nearbyQuery = useQuery({
     queryKey: ["nearby-restaurants", location?.latitude, location?.longitude, sort],
     enabled: !!location,
-    queryFn: () =>
-      deliveryApi.nearby({
-        latitude: location!.latitude,
-        longitude: location!.longitude,
-        sort,
-      }),
+    retry: false,
+    queryFn: () => plannedApi.nearby(location!.latitude, location!.longitude, 50),
   });
 
   const favorites = useMemo(() => loadProfile().favoriteRestaurants, [favVersion]);
@@ -129,10 +126,13 @@ export default function NearbyRestaurantsPage() {
                 ))}
               </div>
             )}
-            {nearbyQuery.isError && (
+            {isNotAvailable(nearbyQuery.error) && (
+              <ServerPending feature="Nearby restaurant search" endpoint={nearbyQuery.error.endpoint} />
+            )}
+            {nearbyQuery.isError && !isNotAvailable(nearbyQuery.error) && (
               <EmptyState title="Could not load restaurants" description="Please try again in a moment." />
             )}
-            {!nearbyQuery.isLoading && items.length === 0 && (
+            {!nearbyQuery.isLoading && !nearbyQuery.isError && items.length === 0 && (
               <EmptyState title="No restaurants found" description="Try widening the distance or clearing filters." />
             )}
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

@@ -449,6 +449,12 @@ const MenuViewPage = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <AddonPicker
+        open={!!addonItem}
+        item={addonItem}
+        onClose={() => setAddonItem(null)}
+        onConfirm={(addons) => { if (addonItem) addLine(addonItem, addons); setAddonItem(null); }}
+      />
       {/* Cover Photo with overlapping logo */}
       <div className="relative">
         {restaurant.cover_image ? (

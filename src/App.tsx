@@ -30,6 +30,10 @@ import PickupPage from "./pages/PickupPage";
 import DeliveryPage from "./pages/DeliveryPage";
 import CheckoutPage from "./pages/CheckoutPage";
 import CustomerProfilePage from "./pages/CustomerProfilePage";
+import CustomerLoginPage from "./pages/CustomerLoginPage";
+import CustomerAccountPage from "./pages/CustomerAccountPage";
+import DeliveryStaffPage from "./pages/DeliveryStaffPage";
+import StaffHomePage from "./pages/StaffHomePage";
 import KitchenPage from "./pages/KitchenPage";
 import CustomerTrackingPage from "./pages/CustomerTrackingPage";
 import DevFlowTesterPage from "./pages/DevFlowTesterPage";
@@ -71,6 +75,10 @@ const App = () => (
               <Route path="/delivery" element={<DeliveryPage />} />
               <Route path="/checkout" element={<CheckoutPage />} />
               <Route path="/profile" element={<CustomerProfilePage />} />
+              <Route path="/account" element={<CustomerAccountPage />} />
+              <Route path="/account/login" element={<CustomerLoginPage />} />
+              <Route path="/staff" element={<StaffHomePage />} />
+              <Route path="/staff/deliveries" element={<DeliveryStaffPage />} />
               <Route path="/pricing" element={<PricingPage />} />
               <Route path="/payment-success" element={<PaymentSuccessPage />} />
               <Route path="/payment-failure" element={<PaymentFailurePage />} />

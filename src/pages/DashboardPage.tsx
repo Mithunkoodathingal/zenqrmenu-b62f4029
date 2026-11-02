@@ -1,3 +1,5 @@
+import { BranchesManager, RecipesManager, PaymentIncentiveSettings } from "@/components/dashboard/PlannedOwnerTools";
+import { BookOpen, Store } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import zenLogo from "@/assets/zen-logo.png";
@@ -68,6 +70,8 @@ const PlanBadge = () => {
 };
 
 type DashboardTab =
+  | "recipes"
+  | "branches"
   | "overview" | "menu" | "orders" | "kitchen" | "qr"
   | "restaurant" | "location" | "delivery" | "partners" | "inventory"
   | "coupons" | "reviews" | "notifications" | "staff"
@@ -245,6 +249,8 @@ const DashboardPage = () => {
     { key: "delivery" as const, icon: Bike, label: t("dashboard.sidebar.delivery", "Delivery & Pickup"), comingSoon: true },
     { key: "partners" as const, icon: Truck, label: t("dashboard.sidebar.partners", "Delivery Partners"), comingSoon: true },
     { key: "inventory" as const, icon: Package, label: t("dashboard.sidebar.inventory", "Inventory"), comingSoon: true },
+    { key: "recipes" as const, icon: BookOpen, label: t("dashboard.sidebar.recipes", "Recipes") },
+    { key: "branches" as const, icon: Store, label: t("dashboard.sidebar.branches", "Branches") },
     { key: "coupons" as const, icon: Ticket, label: t("dashboard.sidebar.coupons", "Coupons") },
     { key: "reviews" as const, icon: Star, label: t("dashboard.sidebar.reviews", "Reviews") },
     { key: "notifications" as const, icon: Bell, label: t("dashboard.sidebar.notifications", "Notifications") },
@@ -445,7 +451,9 @@ const DashboardPage = () => {
             {activeTab === "staff" && <StaffManager />}
             {activeTab === "subscription" && <SubscriptionCenter />}
 
-            {activeTab === "payments" && <PaymentSettings />}
+            {activeTab === "payments" && <div className="space-y-6"><PaymentSettings /><PaymentIncentiveSettings /></div>}
+            {activeTab === "recipes" && <RecipesManager />}
+            {activeTab === "branches" && <BranchesManager />}
             {activeTab === "payment-history" && <PaymentHistory />}
             {activeTab === "refunds" && <RefundsPage />}
             {activeTab === "receipts" && <ReceiptsPage />}
