@@ -24,14 +24,12 @@ import {
   CheckCircle2,
   XCircle,
   Zap,
-  PlugZap,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import {
   usePaymentSettings,
   useSavePaymentSettings,
   useVerifyRazorpay,
-  useTestRazorpayConnection,
 } from "@/hooks/usePaymentSettings";
 import type { PaymentEnvironment } from "@/lib/paymentSettingsApi";
 
@@ -39,7 +37,6 @@ const PaymentSettings = () => {
   const { data, isLoading, refetch } = usePaymentSettings();
   const saveMutation = useSavePaymentSettings();
   const verifyMutation = useVerifyRazorpay();
-  const testMutation = useTestRazorpayConnection();
   const { toast } = useToast();
 
   const exists = !!data;
