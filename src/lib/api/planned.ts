@@ -47,6 +47,11 @@ export interface StaffMe { id: number; name: string; role: string; restaurant_id
 export interface PaymentIncentive { enabled: boolean; type: "percent" | "fixed"; value: number; max_discount?: number | null; min_order?: number | null; order_types: string[] }
 
 const CUST = "/api/customers";
+/** Customer endpoints use the customer's own token, never the owner's. */
+const co = () => {
+  const t = customerSession.get()?.access;
+  return { skipAuth: true, headers: t ? { Authorization: `Bearer ${t}` } : {} };
+};
 
 export const plannedApi = {
   // Customer auth (email OTP — approved decision)
@@ -55,14 +60,14 @@ export const plannedApi = {
   verifyEmailOtp: (email: string, code: string, name?: string) =>
     planned(`${CUST}/auth/email/verify-otp/`, () =>
       http.post<{ access: string; refresh: string; customer: CustomerMe }>(`${CUST}/auth/email/verify-otp/`, { email, code, name }, { skipAuth: true })),
-  me: () => planned(`${CUST}/me/`, () => http.get<CustomerMe>(`${CUST}/me/`)),
-  updateMe: (p: Partial<CustomerMe>) => planned(`${CUST}/me/`, () => http.patch<CustomerMe>(`${CUST}/me/`, p)),
-  myOrders: () => planned(`${CUST}/me/orders/`, () => http.get<CustomerOrderSummary[]>(`${CUST}/me/orders/`)),
-  myOrder: (id: number) => planned(`${CUST}/me/orders/{id}/`, () => http.get<CustomerOrderSummary & { items: { name: string; quantity: number; price: number }[] }>(`${CUST}/me/orders/${id}/`)),
+  me: () => planned(`${CUST}/me/`, () => http.get<CustomerMe>(`${CUST}/me/`, co())),
+  updateMe: (p: Partial<CustomerMe>) => planned(`${CUST}/me/`, () => http.patch<CustomerMe>(`${CUST}/me/`, p, co())),
+  myOrders: () => planned(`${CUST}/me/orders/`, () => http.get<CustomerOrderSummary[]>(`${CUST}/me/orders/`, co())),
+  myOrder: (id: number) => planned(`${CUST}/me/orders/{id}/`, () => http.get<CustomerOrderSummary & { items: { name: string; quantity: number; price: number }[] }>(`${CUST}/me/orders/${id}/`, co())),
   reviewEligibility: (orderId: number) =>
-    planned(`${CUST}/me/orders/{id}/review-eligibility/`, () => http.get<ReviewEligibility>(`${CUST}/me/orders/${orderId}/review-eligibility/`)),
+    planned(`${CUST}/me/orders/{id}/review-eligibility/`, () => http.get<ReviewEligibility>(`${CUST}/me/orders/${orderId}/review-eligibility/`, co())),
   submitVerifiedReview: (orderId: number, body: { rating: number; comment: string }) =>
-    planned(`${CUST}/me/orders/{id}/review/`, () => http.post(`${CUST}/me/orders/${orderId}/review/`, body)),
+    planned(`${CUST}/me/orders/{id}/review/`, () => http.post(`${CUST}/me/orders/${orderId}/review/`, body, co())),
 
   // Branches (shared menu + per-branch overrides — approved decision)
   branches: () => planned("/api/branches/", () => http.get<BranchRow[]>("/api/branches/")),
