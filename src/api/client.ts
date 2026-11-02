@@ -1,4 +1,5 @@
 // ============================================================================
+import { formatServerError } from "@/lib/api/serverError";
 // CENTRAL API CLIENT — Django REST Framework + SimpleJWT (ZenQRMenu backend)
 // ----------------------------------------------------------------------------
 // Single axios instance. Every request URL is built from VITE_API_BASE_URL.
