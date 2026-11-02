@@ -3,6 +3,7 @@
 // modules should use this so URL & auth handling stays in one place and can be
 // swapped later (e.g. axios) without touching feature code.
 import { authFetch } from "./auth";
+import { formatServerError } from "./api/serverError";
 
 export const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || "https://api.zenqrmenu.com";
@@ -77,11 +78,7 @@ async function request<T>(
   if (res.status === 401) throw new ApiError("LOGIN_REQUIRED", 401, null);
   const data = await parseBody(res);
   if (!res.ok) {
-    const msg =
-      (data && typeof data === "object" && (data as any).detail) ||
-      (data && typeof data === "object" && (data as any).error) ||
-      (data && typeof data === "object" && (data as any).message) ||
-      `Request failed with ${res.status}`;
+    const msg = formatServerError(data, `Request failed with ${res.status}`);
     throw new ApiError(String(msg), res.status, data);
   }
   return data as T;

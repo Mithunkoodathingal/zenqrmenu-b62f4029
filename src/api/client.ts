@@ -103,6 +103,11 @@ apiClient.interceptors.response.use(
       // undefined = transient refresh failure: keep the session, surface the error.
       if (access === null) forceLogout();
     }
+    // Surface Django's real validation message instead of "status code 400".
+    if (error.response) {
+      const msg = formatServerError(error.response.data, error.message);
+      error.message = `${msg} (HTTP ${error.response.status})`;
+    }
     return Promise.reject(error);
   }
 );
