@@ -36,6 +36,7 @@ export interface PublicMenuData {
     is_available: boolean;
     image?: string | null;
     is_veg?: boolean;
+    addons?: { id: number; name: string; price: number }[];
   }[];
 }
 
@@ -66,6 +67,7 @@ type RawMenuItem = {
   fooditemType?: string | null;
   item_type?: string | null;
   itemType?: string | null;
+  addons?: unknown;
 };
 
 function toNumber(value: unknown): number | undefined {
@@ -120,6 +122,11 @@ function normalizeItem(item: RawMenuItem) {
       item.item_type,
       item.itemType,
     ),
+    addons: Array.isArray(item.addons)
+      ? (item.addons as { id?: unknown; name?: unknown; price?: unknown }[])
+          .map((a) => ({ id: toNumber(a?.id) ?? 0, name: String(a?.name ?? "").trim(), price: toNumber(a?.price) ?? 0 }))
+          .filter((a) => a.id > 0 && a.name)
+      : [],
   };
 }
 
