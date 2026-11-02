@@ -1,3 +1,4 @@
+import { AddonPicker, type MenuAddon } from "@/components/menu/AddonPicker";
 import { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams, useParams } from "react-router-dom";
@@ -109,11 +110,18 @@ function mergeOrderUpdate(currentOrder: Order, incomingOrder: Order): Order {
 }
 
 type CartItem = {
+  /** Unique per item + add-on combination. */
+  key: string;
   id: number;
   name: string;
+  /** Unit price including selected add-ons. */
   price: number;
   quantity: number;
+  addons: MenuAddon[];
 };
+
+const lineKey = (id: number, addons: MenuAddon[]) =>
+  `${id}:${addons.map((a) => a.id).sort((x, y) => x - y).join(",")}`;
 
 const MenuViewPage = () => {
   const { t } = useTranslation();
@@ -212,21 +220,43 @@ const MenuViewPage = () => {
     return () => { cancelled = true; };
   }, [menuLang, translatableStrings]);
 
-  const addToCart = (item: { id: number; name: string; price: number }) => {
+  const [addonItem, setAddonItem] = useState<{ id: number; name: string; price: number; addons?: MenuAddon[] } | null>(null);
+
+  const addLine = (item: { id: number; name: string; price: number }, addons: MenuAddon[]) => {
+    const key = lineKey(item.id, addons);
+    const unit = item.price + addons.reduce((s, a) => s + a.price, 0);
     setCart((prev) => {
-      const existing = prev.find((c) => c.id === item.id);
-      if (existing) return prev.map((c) => c.id === item.id ? { ...c, quantity: c.quantity + 1 } : c);
-      return [...prev, { id: item.id, name: item.name, price: item.price, quantity: 1 }];
+      const existing = prev.find((c) => c.key === key);
+      if (existing) return prev.map((c) => c.key === key ? { ...c, quantity: c.quantity + 1 } : c);
+      return [...prev, { key, id: item.id, name: item.name, price: unit, quantity: 1, addons }];
     });
   };
 
-  const updateQuantity = (id: number, delta: number) => {
+  const addToCart = (item: { id: number; name: string; price: number; addons?: MenuAddon[] }) => {
+    if (item.addons && item.addons.length > 0) { setAddonItem(item); return; }
+    addLine(item, []);
+  };
+
+  const updateLine = (key: string, delta: number) => {
     setCart((prev) =>
-      prev.map((c) => c.id === id ? { ...c, quantity: Math.max(0, c.quantity + delta) } : c).filter((c) => c.quantity > 0)
+      prev.map((c) => c.key === key ? { ...c, quantity: Math.max(0, c.quantity + delta) } : c).filter((c) => c.quantity > 0)
     );
   };
 
-  const getItemQty = (id: number) => cart.find((c) => c.id === id)?.quantity || 0;
+  /** Menu-card +/- : for items with add-ons, "+" opens the picker and "-" removes from the latest line. */
+  const updateQuantity = (id: number, delta: number) => {
+    const lines = cart.filter((c) => c.id === id);
+    if (delta > 0) {
+      const item = menuData?.items.find((i) => i.id === id);
+      if (item?.addons?.length) { setAddonItem(item); return; }
+      if (lines[0]) updateLine(lines[0].key, 1);
+      return;
+    }
+    const last = lines[lines.length - 1];
+    if (last) updateLine(last.key, -1);
+  };
+
+  const getItemQty = (id: number) => cart.filter((c) => c.id === id).reduce((s, c) => s + c.quantity, 0);
   const totalItems = cart.reduce((s, c) => s + c.quantity, 0);
   const totalPrice = cart.reduce((s, c) => s + c.price * c.quantity, 0);
   const [appliedCoupon, setAppliedCoupon] = useState<AppliedCoupon | null>(null);
@@ -353,7 +383,7 @@ const MenuViewPage = () => {
         items: cart.map((c) => ({
           food_item_id: c.id,
           quantity: c.quantity,
-          selected_addons_ids: [],
+          selected_addons_ids: c.addons.map((a) => a.id),
         })),
         // Backend order create does not accept a coupon yet; DRF ignores unknown
         // keys, so this is forward-compatible and never changes the stored total.
@@ -780,16 +810,19 @@ const MenuViewPage = () => {
                   <>
                     <div className="space-y-3 mb-4">
                       {cart.map((item) => (
-                        <div key={item.id} className="flex items-center justify-between py-2 border-b last:border-0">
+                        <div key={item.key} className="flex items-center justify-between py-2 border-b last:border-0">
                           <div>
                             <p className="font-medium text-sm">{tx(item.name)}</p>
+                            {item.addons.length > 0 && (
+                              <p className="text-xs text-muted-foreground">+ {item.addons.map((a) => a.name).join(", ")}</p>
+                            )}
                             <p className="text-xs text-muted-foreground">₹{item.price} {t("pages.menuView.each")}</p>
                           </div>
                           <div className="flex items-center gap-3">
                             <div className="flex items-center gap-1.5 bg-muted rounded-lg px-1">
-                              <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => updateQuantity(item.id, -1)}><Minus className="h-3 w-3" /></Button>
+                              <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => updateLine(item.key, -1)}><Minus className="h-3 w-3" /></Button>
                               <span className="text-sm font-semibold w-4 text-center">{item.quantity}</span>
-                              <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => updateQuantity(item.id, 1)}><Plus className="h-3 w-3" /></Button>
+                              <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => updateLine(item.key, 1)}><Plus className="h-3 w-3" /></Button>
                             </div>
                             <span className="font-semibold text-sm w-14 text-right">₹{item.price * item.quantity}</span>
                           </div>
