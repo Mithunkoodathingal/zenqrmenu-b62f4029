@@ -2,6 +2,7 @@
 // Live partner GPS / ETA are only present if the backend includes them; nothing
 // is fabricated client-side.
 import { ordersApi } from "@/api/orders";
+import { deliveryPartnersApi } from "@/lib/api/deliveryPartners";
 
 export type TrackingStage =
   | "received" | "confirmed" | "preparing" | "ready"
@@ -75,8 +76,6 @@ function mapTracking(o: any): OrderTracking {
   };
 }
 
-const UNSUPPORTED = "Delivery partner assignment is not available on the backend yet.";
-
 export const trackingApi = {
   get: async (orderId: string | number): Promise<OrderTracking> =>
     mapTracking(await ordersApi.publicStatus(orderId)),
@@ -85,10 +84,12 @@ export const trackingApi = {
   setStatus: (orderId: string | number, status: TrackingStage) =>
     ordersApi.update(orderId, { status }),
 
-  assign:   (_orderId: string | number, _partnerId: string | number): Promise<never> =>
-    Promise.reject(new Error(UNSUPPORTED)),
-  reassign: (_orderId: string | number, _partnerId: string | number): Promise<never> =>
-    Promise.reject(new Error(UNSUPPORTED)),
-  unassign: (_orderId: string | number): Promise<never> =>
-    Promise.reject(new Error(UNSUPPORTED)),
+  assign: (orderId: string | number, partnerId: string | number) =>
+    deliveryPartnersApi.assignOrder(orderId, partnerId),
+  /** Backend refuses assign while one exists, so reassign = unassign + assign. */
+  reassign: async (orderId: string | number, partnerId: string | number) => {
+    await deliveryPartnersApi.unassignOrder(orderId);
+    return deliveryPartnersApi.assignOrder(orderId, partnerId);
+  },
+  unassign: (orderId: string | number) => deliveryPartnersApi.unassignOrder(orderId),
 };
