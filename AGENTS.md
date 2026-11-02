@@ -1,0 +1,1 @@
+- Unshipped backend endpoints are called only through `src/lib/api/planned.ts`; 404/405/501 becomes `NotAvailableYet` and screens render `ServerPending` — never mock data.
