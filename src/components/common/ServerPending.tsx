@@ -6,7 +6,7 @@ export function ServerPending({ feature, endpoint }: { feature: string; endpoint
   return (
     <Card className="p-6 text-center space-y-2 border-dashed">
       <ServerCog className="h-9 w-9 mx-auto text-primary" />
-      <p className="font-semibold">{feature} isn't available on the server yet</p>
+      <p className="font-semibold">{feature}: not available on the server yet</p>
       <p className="text-sm text-muted-foreground">
         This screen is ready and will start working as soon as the restaurant server is updated.
       </p>
