@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { deliveryPartnersApi } from "@/lib/api/deliveryPartners";
+import { deliveryPartnersApi, type PartnerFormInput } from "@/lib/api/deliveryPartners";
 import type { DeliveryPartner } from "@/components/common/DeliveryPartnerCard";
 
 export const PARTNER_KEYS = {
@@ -37,9 +37,18 @@ export function usePartnerLiveLocation(id: string | number | null, intervalMs = 
 
 export function useSaveDeliveryPartner() {
   const qc = useQueryClient();
-  return useMutation<DeliveryPartner, Error, { id?: string | number; payload: Partial<DeliveryPartner> }>({
+  return useMutation<DeliveryPartner, Error, { id?: string | number; payload: PartnerFormInput }>({
     mutationFn: ({ id, payload }) =>
       id ? deliveryPartnersApi.update(id, payload) : deliveryPartnersApi.create(payload),
+    onSuccess: () => qc.invalidateQueries({ queryKey: PARTNER_KEYS.all }),
+  });
+}
+
+/** Uses the dedicated availability endpoint (PATCH on the partner ignores it). */
+export function useSetPartnerAvailability() {
+  const qc = useQueryClient();
+  return useMutation<unknown, Error, { id: string | number; available: boolean }>({
+    mutationFn: ({ id, available }) => deliveryPartnersApi.setAvailability(id, available),
     onSuccess: () => qc.invalidateQueries({ queryKey: PARTNER_KEYS.all }),
   });
 }

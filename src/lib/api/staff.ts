@@ -3,20 +3,31 @@ import { staffApiRaw } from "@/api/staff";
 import { attendanceApi, breaksApi } from "@/api/attendance";
 import type { Staff } from "@/api/types";
 
-export type StaffRole = "owner" | "manager" | "cashier" | "kitchen" | "delivery";
+/** Exactly Staff.ROLE_CHOICES in the Django model. */
+export const STAFF_ROLES = [
+  "owner", "manager", "chef", "cashier", "waiter", "delivery_manager", "inventory_manager",
+] as const;
+export type StaffRole = (typeof STAFF_ROLES)[number];
 export type ShiftStatus = "on_shift" | "off_shift" | "on_break";
 
 export const STAFF_ROLE_PERMISSIONS: Record<StaffRole, string[]> = {
   owner:    ["*"],
   manager:  ["orders.*", "menu.*", "staff.read", "analytics.*", "payments.*", "inventory.*", "coupons.*"],
+  chef:     ["orders.read", "orders.update_status", "kds.*"],
   cashier:  ["orders.read", "orders.update_status", "payments.read", "receipts.*"],
-  kitchen:  ["orders.read", "orders.update_status", "kds.*"],
-  delivery: ["orders.read", "delivery.*"],
+  waiter:   ["orders.read", "orders.create", "orders.update_status"],
+  delivery_manager:  ["orders.read", "delivery.*"],
+  inventory_manager: ["inventory.*", "menu.read"],
 };
 
 export interface StaffMember {
   id: number | string;
   name: string;
+  employee_id?: string;
+  first_name?: string;
+  last_name?: string;
+  country_code?: string;
+  designation?: string;
   email?: string;
   phone?: string;
   role: StaffRole;
@@ -44,16 +55,39 @@ function unwrapStaff(res: unknown): Staff[] {
 }
 
 function mapStaff(s: Staff): StaffMember {
+  const a = s as any;
+  const name = a.full_name ?? s.name ?? [a.first_name, a.last_name].filter(Boolean).join(" ");
+  const [first, ...rest] = String(name).trim().split(/\s+/);
   return {
     id: s.id,
-    name: s.name ?? s.full_name ?? "",
+    name,
+    employee_id: a.employee_id,
+    first_name: a.first_name ?? first ?? "",
+    last_name: a.last_name ?? rest.join(" "),
+    designation: a.designation,
     email: s.email,
     phone: s.phone,
     role: (s.role as StaffRole) ?? "cashier",
     is_active: s.is_active ?? true,
-    shift_status: (s.shift_status as ShiftStatus) ?? undefined,
+    shift_status: ((a.staff_status ?? s.shift_status) as ShiftStatus) ?? undefined,
     created_at: s.created_at,
   };
+}
+
+/** Maps the form to StaffSerializer field names; only sends fields that were set. */
+export function toStaffPayload(p: Partial<StaffMember>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  const str = (v?: string) => (typeof v === "string" ? v.trim() : v);
+  if (p.first_name !== undefined) out.first_name = str(p.first_name);
+  if (p.last_name !== undefined) out.last_name = str(p.last_name);
+  if (p.employee_id !== undefined) out.employee_id = str(p.employee_id)?.toUpperCase();
+  if (p.phone !== undefined) out.phone = str(p.phone);
+  if (p.country_code !== undefined) out.country_code = str(p.country_code);
+  if (p.email !== undefined) out.email = str(p.email);
+  if (p.designation !== undefined) out.designation = str(p.designation);
+  if (p.role !== undefined) out.role = p.role;
+  if (p.is_active !== undefined) out.is_active = p.is_active;
+  return out;
 }
 
 const SHIFT_ACTION: Record<ShiftStatus, "clock_in" | "clock_out" | "start_break" | "end_break"> = {
@@ -64,9 +98,9 @@ const SHIFT_ACTION: Record<ShiftStatus, "clock_in" | "clock_out" | "start_break"
 
 export const staffApi = {
   list: async () => unwrapStaff(await staffApiRaw.list()).map(mapStaff),
-  create: (payload: Partial<StaffMember>) => staffApiRaw.create(payload as Record<string, unknown>),
+  create: (payload: Partial<StaffMember>) => staffApiRaw.create(toStaffPayload(payload)),
   update: (id: string | number, payload: Partial<StaffMember>) =>
-    staffApiRaw.update(id, payload as Record<string, unknown>),
+    staffApiRaw.update(id, toStaffPayload(payload)),
   remove: (id: string | number) => staffApiRaw.remove(id),
   setShift: (id: string | number, status: ShiftStatus) =>
     staffApiRaw.shift(id, SHIFT_ACTION[status]),

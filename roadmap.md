@@ -12,4 +12,6 @@
 ## Feature Completion spec (Nov 2026)
 - [x] Phase A/B audit + architecture (decisions approved)
 - [x] Phase C frontend: customer login/account, order history, verified reviews, coupon flow, add-on picker, branches, recipes/inventory, delivery staff + customer tracking, staff role dashboards, nearby restaurants — then demo
-- [ ] Phase D–F backend, integration, tests (after demo approval)
+- [x] Phase D1: frontend integration fixes (payment URLs/fields, Test Connection removed, staff fields/roles, partner fields/availability/assign, single branch URL, real server errors) — awaiting signed-in test by owner
+- [ ] Phase D2 (strict order): 1 inventory adjust/purchase/history + data structure → 2 branches API (shared menu + overrides, branch inventory) → 3 recipes on inventory ingredients → 4 reserve/deduct/release on order status → 5 customer auth → 6 other missing APIs
+- [ ] Delivery partner photo upload (server create view ignores files)

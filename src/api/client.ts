@@ -1,4 +1,5 @@
 // ============================================================================
+import { formatServerError } from "@/lib/api/serverError";
 // CENTRAL API CLIENT — Django REST Framework + SimpleJWT (ZenQRMenu backend)
 // ----------------------------------------------------------------------------
 // Single axios instance. Every request URL is built from VITE_API_BASE_URL.
@@ -102,6 +103,11 @@ apiClient.interceptors.response.use(
       }
       // undefined = transient refresh failure: keep the session, surface the error.
       if (access === null) forceLogout();
+    }
+    // Surface Django's real validation message instead of "status code 400".
+    if (error.response) {
+      const msg = formatServerError(error.response.data, error.message);
+      error.message = `${msg} (HTTP ${error.response.status})`;
     }
     return Promise.reject(error);
   }

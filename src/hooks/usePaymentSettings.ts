@@ -3,7 +3,6 @@ import {
   fetchPaymentSettings,
   savePaymentSettings,
   verifyRazorpayCredentials,
-  testRazorpayConnection,
   type PaymentSettings,
   type PaymentSettingsPayload,
   type VerifyResponse,
@@ -36,17 +35,12 @@ export function useVerifyRazorpay() {
   return useMutation<
     VerifyResponse,
     Error,
-    { razorpay_key_id: string; razorpay_key_secret?: string; environment?: "test" | "live" }
+    void
   >({
-    mutationFn: verifyRazorpayCredentials,
+    mutationFn: () => verifyRazorpayCredentials(),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["paymentSettings"] });
     },
   });
 }
 
-export function useTestRazorpayConnection() {
-  return useMutation<VerifyResponse, Error, void>({
-    mutationFn: () => testRazorpayConnection(),
-  });
-}

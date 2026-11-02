@@ -24,14 +24,12 @@ import {
   CheckCircle2,
   XCircle,
   Zap,
-  PlugZap,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import {
   usePaymentSettings,
   useSavePaymentSettings,
   useVerifyRazorpay,
-  useTestRazorpayConnection,
 } from "@/hooks/usePaymentSettings";
 import type { PaymentEnvironment } from "@/lib/paymentSettingsApi";
 
@@ -39,7 +37,6 @@ const PaymentSettings = () => {
   const { data, isLoading, refetch } = usePaymentSettings();
   const saveMutation = useSavePaymentSettings();
   const verifyMutation = useVerifyRazorpay();
-  const testMutation = useTestRazorpayConnection();
   const { toast } = useToast();
 
   const exists = !!data;
@@ -84,7 +81,7 @@ const PaymentSettings = () => {
 
     const payload: Record<string, unknown> = {
       razorpay_key_id: keyId.trim(),
-      accept_online_payment: acceptOnline,
+      accept_online: acceptOnline,
       accept_cash_delivery: acceptDelivery,
       accept_cash_pickup: acceptPickup,
       environment,
@@ -114,6 +111,7 @@ const PaymentSettings = () => {
     }
   };
 
+  // Sequence: save (if anything typed) → server stores credentials → verify saved creds.
   const handleVerify = async () => {
     if (!keyId.trim()) {
       toast({ title: "Enter Razorpay Key ID first", variant: "destructive" });
@@ -122,27 +120,36 @@ const PaymentSettings = () => {
     if (!data?.has_secret && !keySecret.trim()) {
       toast({
         title: "Enter Razorpay Key Secret",
-        description: "Key Secret is required to verify your Razorpay account.",
+        description: "Save your Key Secret first, then verify.",
         variant: "destructive",
       });
       return;
     }
     try {
-      const res = await verifyMutation.mutateAsync({
-        razorpay_key_id: keyId.trim(),
-        razorpay_key_secret: keySecret.trim() || undefined,
-        environment,
-      });
+      const unsaved =
+        keySecret.trim() !== "" ||
+        webhookSecret.trim() !== "" ||
+        keyId.trim() !== (data?.razorpay_key_id || "") ||
+        environment !== (data?.environment || "live");
+      if (unsaved) {
+        const payload: Record<string, unknown> = {
+          razorpay_key_id: keyId.trim(),
+          environment,
+          currency,
+        };
+        if (keySecret.trim()) payload.razorpay_key_secret = keySecret.trim();
+        if (webhookSecret.trim()) payload.webhook_secret = webhookSecret.trim();
+        await saveMutation.mutateAsync({ payload, exists });
+        setKeySecret("");
+        setWebhookSecret("");
+      }
+      const res = await verifyMutation.mutateAsync();
       await refetch();
       if (res.verified) {
         toast({
           title: "✓ Razorpay account connected",
-          description:
-            res.merchant_name ||
-            res.message ||
-            "Credentials verified successfully.",
+          description: res.merchant_name || res.message || "Credentials verified successfully.",
         });
-        setKeySecret("");
       } else {
         toast({
           title: "Verification failed",
@@ -153,32 +160,6 @@ const PaymentSettings = () => {
     } catch (err) {
       toast({
         title: "Verification failed",
-        description: err instanceof Error ? err.message : "Unknown error",
-        variant: "destructive",
-      });
-    }
-  };
-
-  const handleTest = async () => {
-    try {
-      const res = await testMutation.mutateAsync();
-      if (res.verified) {
-        toast({
-          title: "Connection healthy",
-          description: res.merchant_name
-            ? `Connected to ${res.merchant_name}`
-            : res.message || "Razorpay credentials are working.",
-        });
-      } else {
-        toast({
-          title: "Connection problem",
-          description: res.message || "Razorpay credentials are not working.",
-          variant: "destructive",
-        });
-      }
-    } catch (err) {
-      toast({
-        title: "Test failed",
         description: err instanceof Error ? err.message : "Unknown error",
         variant: "destructive",
       });
@@ -336,19 +317,6 @@ const PaymentSettings = () => {
               <Zap className="h-4 w-4 mr-2" />
             )}
             Verify Razorpay
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handleTest}
-            disabled={testMutation.isPending || !data?.has_secret}
-          >
-            {testMutation.isPending ? (
-              <Loader2 className="h-4 w-4 animate-spin mr-2" />
-            ) : (
-              <PlugZap className="h-4 w-4 mr-2" />
-            )}
-            Test Connection
           </Button>
           {data?.verified === false && data?.has_secret && (
             <span className="text-xs text-muted-foreground flex items-center gap-1">

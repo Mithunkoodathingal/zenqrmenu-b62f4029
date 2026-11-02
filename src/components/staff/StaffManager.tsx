@@ -12,10 +12,11 @@ import { EmptyState } from "@/components/common/EmptyState";
 import { ErrorState } from "@/components/common/ErrorState";
 import { LoadingOverlay } from "@/components/common/LoadingOverlay";
 import { useDeleteStaff, useSaveStaff, useSetShift, useStaff, useStaffActivity } from "@/hooks/useStaff";
-import { STAFF_ROLE_PERMISSIONS, type ShiftStatus, type StaffMember, type StaffRole } from "@/lib/api/staff";
+import { STAFF_ROLES, STAFF_ROLE_PERMISSIONS, type ShiftStatus, type StaffMember, type StaffRole } from "@/lib/api/staff";
 import { notify } from "@/lib/notify";
 
-const ROLES: StaffRole[] = ["owner", "manager", "cashier", "kitchen", "delivery"];
+const ROLES: readonly StaffRole[] = STAFF_ROLES;
+const roleLabel = (r: string) => r.replace(/_/g, " ");
 
 function ShiftPill({ s }: { s?: ShiftStatus }) {
   const map: Record<ShiftStatus, [string, string]> = {
@@ -39,7 +40,7 @@ export default function StaffManager() {
 
   const cols: Column<StaffMember>[] = [
     { key: "name", header: "Name", cell: (r) => <span className="font-medium">{r.name}</span> },
-    { key: "role", header: "Role", cell: (r) => <span className="capitalize">{r.role}</span> },
+    { key: "role", header: "Role", cell: (r) => <span className="capitalize">{roleLabel(r.role)}</span> },
     { key: "email", header: "Email", cell: (r) => r.email ?? "—" },
     { key: "phone", header: "Phone", cell: (r) => r.phone ?? "—" },
     { key: "shift", header: "Shift",
@@ -110,7 +111,7 @@ export default function StaffManager() {
         </TabsContent>
       </Tabs>
 
-      <StaffDialog open={open} onOpenChange={setOpen} member={editing}
+      <StaffDialog key={editing?.id ?? "new"} open={open} onOpenChange={setOpen} member={editing}
         onSave={(p) => save.mutateAsync({ id: editing?.id, payload: p }).then(() => {
           notify.success("Saved"); setOpen(false);
         }).catch((e) => notify.error("Failed", e))} />
@@ -158,25 +159,40 @@ function StaffDialog({ open, onOpenChange, member, onSave }: {
   open: boolean; onOpenChange: (v: boolean) => void; member: StaffMember | null;
   onSave: (p: Partial<StaffMember>) => void;
 }) {
-  const [f, setF] = useState<Partial<StaffMember>>(member ?? { role: "cashier", is_active: true });
+  const [f, setF] = useState<Partial<StaffMember>>(
+    member
+      ? { first_name: member.first_name, last_name: member.last_name, employee_id: member.employee_id,
+          phone: member.phone, role: member.role, is_active: member.is_active }
+      : { role: "cashier", is_active: true, country_code: "+91", first_name: "", last_name: "", employee_id: "", phone: "", email: "" },
+  );
+  const submit = () => {
+    if ((f.first_name ?? "").trim().length < 2) return notify.error("First name must be at least 2 characters");
+    if ((f.employee_id ?? "").trim().length < 2) return notify.error("Employee ID is required (min 2 characters)");
+    if (((f.phone ?? "").match(/\d/g) ?? []).length < 8) return notify.error("Enter a valid phone number (8+ digits)");
+    onSave(f);
+  };
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader><DialogTitle>{member ? "Edit" : "Add"} Staff Member</DialogTitle></DialogHeader>
         <div className="space-y-3">
-          <div><Label>Name</Label><Input value={f.name ?? ""} onChange={(e) => setF({ ...f, name: e.target.value })} /></div>
+          <div className="grid grid-cols-2 gap-2">
+            <div><Label>First name *</Label><Input value={f.first_name ?? ""} onChange={(e) => setF({ ...f, first_name: e.target.value })} /></div>
+            <div><Label>Last name</Label><Input value={f.last_name ?? ""} onChange={(e) => setF({ ...f, last_name: e.target.value })} /></div>
+          </div>
+          <div><Label>Employee ID *</Label><Input placeholder="EMP001" value={f.employee_id ?? ""} onChange={(e) => setF({ ...f, employee_id: e.target.value })} /></div>
           <div className="grid grid-cols-2 gap-2">
             <div><Label>Email</Label><Input type="email" value={f.email ?? ""} onChange={(e) => setF({ ...f, email: e.target.value })} /></div>
-            <div><Label>Phone</Label><Input value={f.phone ?? ""} onChange={(e) => setF({ ...f, phone: e.target.value })} /></div>
+            <div><Label>Phone *</Label><Input value={f.phone ?? ""} onChange={(e) => setF({ ...f, phone: e.target.value })} /></div>
           </div>
           <div>
             <Label>Role</Label>
             <select className="w-full border rounded-md h-10 px-2 bg-background capitalize" value={f.role} onChange={(e) => setF({ ...f, role: e.target.value as StaffRole })}>
-              {ROLES.map((r) => <option key={r} value={r}>{r}</option>)}
+              {ROLES.map((r) => <option key={r} value={r}>{roleLabel(r)}</option>)}
             </select>
             {f.role && (
               <p className="text-xs text-muted-foreground mt-1">
-                Permissions: {STAFF_ROLE_PERMISSIONS[f.role as StaffRole].join(", ")}
+                Permissions: {(STAFF_ROLE_PERMISSIONS[f.role as StaffRole] ?? []).join(", ")}
               </p>
             )}
           </div>
@@ -187,7 +203,7 @@ function StaffDialog({ open, onOpenChange, member, onSave }: {
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button variant="hero" onClick={() => onSave(f)}>Save</Button>
+          <Button variant="hero" onClick={submit}>Save</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
