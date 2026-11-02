@@ -5,6 +5,7 @@
  */
 import axios from "axios";
 import { http } from "@/api/client";
+import type { NearbyRestaurant } from "@/lib/api/delivery";
 
 export class NotAvailableYet extends Error {
   constructor(public endpoint: string) {
@@ -99,7 +100,7 @@ export const plannedApi = {
   // Nearby search
   nearby: (lat: number, lng: number, radius: number) =>
     planned("/api/public/restaurants/nearby/", () =>
-      http.get<{ id: number; name: string; city: string; distance_km: number; delivery_enabled: boolean; pickup_enabled: boolean }[]>(
+      http.get<NearbyRestaurant[]>(
         "/api/public/restaurants/nearby/", { params: { lat, lng, radius }, skipAuth: true })),
 };
 

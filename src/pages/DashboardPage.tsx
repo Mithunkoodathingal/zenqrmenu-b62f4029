@@ -70,6 +70,8 @@ const PlanBadge = () => {
 };
 
 type DashboardTab =
+  | "recipes"
+  | "branches"
   | "overview" | "menu" | "orders" | "kitchen" | "qr"
   | "restaurant" | "location" | "delivery" | "partners" | "inventory"
   | "coupons" | "reviews" | "notifications" | "staff"
