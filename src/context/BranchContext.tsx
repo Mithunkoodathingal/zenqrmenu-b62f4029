@@ -27,7 +27,7 @@ export function BranchProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const remote = await branchesApi.list();
+      const remote = await branchesApi.list().catch(() => [] as Branch[]);
       const list = remote.length
         ? remote
         : restaurant?.id
