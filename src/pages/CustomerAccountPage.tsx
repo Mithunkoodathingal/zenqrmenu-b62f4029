@@ -1,0 +1,128 @@
+import { useState } from "react";
+import { Link, Navigate, useNavigate } from "react-router-dom";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Loader2, LogOut, Star } from "lucide-react";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Textarea } from "@/components/ui/textarea";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import SEO from "@/components/SEO";
+import { ServerPending } from "@/components/common/ServerPending";
+import { EmptyState } from "@/components/common/EmptyState";
+import { plannedApi, customerSession, isNotAvailable, type CustomerOrderSummary } from "@/lib/api/planned";
+import { normalizeError } from "@/api/client";
+import { notify } from "@/lib/notify";
+
+function QueryState({ q, feature }: { q: { isLoading: boolean; error: unknown }; feature: string }) {
+  if (q.isLoading) return <div className="py-8 flex justify-center"><Loader2 className="h-5 w-5 animate-spin text-primary" /></div>;
+  if (isNotAvailable(q.error)) return <ServerPending feature={feature} endpoint={q.error.endpoint} />;
+  if (q.error) return <Card className="p-4 text-sm text-destructive">{normalizeError(q.error).message}</Card>;
+  return null;
+}
+
+function ReviewDialog({ order, onClose }: { order: CustomerOrderSummary | null; onClose: () => void }) {
+  const [rating, setRating] = useState(0);
+  const [comment, setComment] = useState("");
+  const qc = useQueryClient();
+  const elig = useQuery({ queryKey: ["review-elig", order?.id], enabled: !!order, retry: false, queryFn: () => plannedApi.reviewEligibility(order!.id) });
+  const submit = useMutation({
+    mutationFn: () => plannedApi.submitVerifiedReview(order!.id, { rating, comment: comment.trim() }),
+    onSuccess: () => { notify.success("Thanks for your review!"); qc.invalidateQueries({ queryKey: ["my-orders"] }); onClose(); },
+    onError: (e) => notify.error(isNotAvailable(e) ? e.message : normalizeError(e).message),
+  });
+  return (
+    <Dialog open={!!order} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-md">
+        <DialogHeader><DialogTitle>Review {order?.restaurant_name}</DialogTitle></DialogHeader>
+        {elig.isLoading || elig.error ? <QueryState q={elig} feature="Verified reviews" /> : !elig.data?.eligible ? (
+          <p className="text-sm text-muted-foreground">{elig.data?.reason || "This order can't be reviewed."}</p>
+        ) : (
+          <div className="space-y-3">
+            <Badge variant="secondary">Verified order</Badge>
+            <div className="flex gap-1">
+              {[1, 2, 3, 4, 5].map((n) => (
+                <button key={n} aria-label={`${n} stars`} onClick={() => setRating(n)}>
+                  <Star className={`h-7 w-7 ${n <= rating ? "fill-primary text-primary" : "text-muted-foreground"}`} />
+                </button>
+              ))}
+            </div>
+            <Textarea maxLength={1000} value={comment} onChange={(e) => setComment(e.target.value)} placeholder="How was your food?" />
+            <p className="text-xs text-muted-foreground">You can edit your review for 7 days.</p>
+          </div>
+        )}
+        <DialogFooter>
+          <Button disabled={!elig.data?.eligible || rating === 0 || submit.isPending} onClick={() => submit.mutate()}>
+            {submit.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}Submit review
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export default function CustomerAccountPage() {
+  const nav = useNavigate();
+  const session = customerSession.get();
+  const me = useQuery({ queryKey: ["customer-me"], enabled: !!session, retry: false, queryFn: plannedApi.me });
+  const orders = useQuery({ queryKey: ["my-orders"], enabled: !!session, retry: false, queryFn: plannedApi.myOrders });
+  const [reviewing, setReviewing] = useState<CustomerOrderSummary | null>(null);
+  if (!session) return <Navigate to="/account/login" replace />;
+
+  return (
+    <div className="min-h-screen flex flex-col bg-background">
+      <SEO title="My Account | ZenQRMenu" description="Your orders, reviews and details." noindex />
+      <Navbar />
+      <main className="flex-1 container max-w-3xl py-6 space-y-5">
+        <header className="flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-bold">Hi, {session.customer.name || session.customer.email}</h1>
+            <p className="text-sm text-muted-foreground">{session.customer.email}</p>
+          </div>
+          <Button variant="outline" size="sm" onClick={() => { customerSession.clear(); nav("/account/login"); }}>
+            <LogOut className="h-4 w-4 mr-2" />Sign out
+          </Button>
+        </header>
+        <Tabs defaultValue="orders">
+          <TabsList><TabsTrigger value="orders">Order history</TabsTrigger><TabsTrigger value="profile">My details</TabsTrigger></TabsList>
+          <TabsContent value="orders" className="space-y-3 mt-4">
+            <QueryState q={orders} feature="Order history" />
+            {orders.data && orders.data.length === 0 && <EmptyState title="No orders yet" description="Orders you place while signed in show up here." />}
+            {orders.data?.map((o) => (
+              <Card key={o.id} className="p-4 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p className="font-semibold">{o.restaurant_name} <span className="text-muted-foreground font-normal">#{o.id}</span></p>
+                  <p className="text-xs text-muted-foreground">{new Date(o.created_at).toLocaleString()} · {o.order_type}</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Badge variant="outline" className="capitalize">{o.status}</Badge>
+                  <span className="font-semibold">₹{o.total_price}</span>
+                  {o.order_type !== "dine_in" && o.status !== "completed" && (
+                    <Button asChild size="sm" variant="outline"><Link to={`/track/${o.id}`}>Track</Link></Button>
+                  )}
+                  {o.can_review && !o.reviewed && <Button size="sm" onClick={() => setReviewing(o)}>Rate</Button>}
+                  {o.reviewed && <Badge variant="secondary">Reviewed</Badge>}
+                </div>
+              </Card>
+            ))}
+          </TabsContent>
+          <TabsContent value="profile" className="mt-4">
+            <QueryState q={me} feature="Customer profile" />
+            {me.data && (
+              <Card className="p-4 space-y-1 text-sm">
+                <p><b>Name:</b> {me.data.name || "—"}</p>
+                <p><b>Email:</b> {me.data.email} {me.data.email_verified && <Badge variant="secondary" className="ml-1">Verified</Badge>}</p>
+                <p><b>Phone:</b> {me.data.phone || "—"}</p>
+              </Card>
+            )}
+          </TabsContent>
+        </Tabs>
+      </main>
+      <ReviewDialog order={reviewing} onClose={() => setReviewing(null)} />
+      <Footer />
+    </div>
+  );
+}
