@@ -1,10 +1,6 @@
-import { apiClient } from "@/lib/apiClient";
-
-// TODO(backend-contract) — future multi-branch support.
-const P = {
-  list: "/menu/api/branches/",
-  detail: (id: string | number) => `/menu/api/branches/${id}/`,
-};
+// Branch selector adapter. The single source of the branch URL is
+// `plannedApi` (/api/branches/) — do not define branch URLs anywhere else.
+import { plannedApi, isNotAvailable, type BranchRow } from "@/lib/api/planned";
 
 export interface Branch {
   id: number | string;
@@ -14,20 +10,19 @@ export interface Branch {
   is_active?: boolean;
 }
 
-/**
- * When backend does not yet expose branches, this returns a single virtual
- * branch derived from the restaurant profile so components can be built now.
- */
+const toBranch = (b: BranchRow): Branch => ({
+  id: b.id, name: b.name, address: b.address, is_primary: b.is_main, is_active: b.is_active,
+});
+
 export const branchesApi = {
+  /** Empty list while the server has no branch API (selector hides itself). */
   list: async (): Promise<Branch[]> => {
     try {
-      return await apiClient.get<Branch[]>(P.list);
-    } catch {
-      return [];
+      const rows = await plannedApi.branches();
+      return (Array.isArray(rows) ? rows : []).map(toBranch);
+    } catch (e) {
+      if (isNotAvailable(e)) return [];
+      throw e;
     }
   },
-  create: (payload: Partial<Branch>) => apiClient.post<Branch>(P.list, payload),
-  update: (id: string | number, payload: Partial<Branch>) =>
-    apiClient.patch<Branch>(P.detail(id), payload),
-  remove: (id: string | number) => apiClient.delete<void>(P.detail(id)),
 };
