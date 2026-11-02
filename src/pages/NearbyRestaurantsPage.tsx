@@ -126,10 +126,13 @@ export default function NearbyRestaurantsPage() {
                 ))}
               </div>
             )}
-            {nearbyQuery.isError && (
+            {isNotAvailable(nearbyQuery.error) && (
+              <ServerPending feature="Nearby restaurant search" endpoint={nearbyQuery.error.endpoint} />
+            )}
+            {nearbyQuery.isError && !isNotAvailable(nearbyQuery.error) && (
               <EmptyState title="Could not load restaurants" description="Please try again in a moment." />
             )}
-            {!nearbyQuery.isLoading && items.length === 0 && (
+            {!nearbyQuery.isLoading && !nearbyQuery.isError && items.length === 0 && (
               <EmptyState title="No restaurants found" description="Try widening the distance or clearing filters." />
             )}
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
