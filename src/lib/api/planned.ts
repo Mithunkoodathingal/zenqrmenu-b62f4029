@@ -6,6 +6,7 @@
 import axios from "axios";
 import { http } from "@/api/client";
 import type { NearbyRestaurant } from "@/lib/api/delivery";
+import { DEMO_ENABLED, DEMO_CUSTOMER_EMAIL, DEMO_OTP, DEMO_TOKEN, demoNearby, demoStore, isDemoToken } from "@/lib/demo/demoData";
 
 export class NotAvailableYet extends Error {
   constructor(public endpoint: string) {
@@ -59,7 +60,7 @@ const co = () => {
   return { skipAuth: true, headers: t ? { Authorization: `Bearer ${t}` } : {} };
 };
 
-export const plannedApi = {
+const realApi = {
   // Customer auth (email OTP — approved decision)
   requestEmailOtp: (email: string) =>
     planned(`${CUST}/auth/email/request-otp/`, () => http.post<{ detail: string }>(`${CUST}/auth/email/request-otp/`, { email }, { skipAuth: true })),
@@ -113,6 +114,71 @@ export const plannedApi = {
     planned("/api/public/restaurants/nearby/", () =>
       http.get<NearbyRestaurant[]>(
         "/api/public/restaurants/nearby/", { params: { lat, lng, radius }, skipAuth: true })),
+};
+
+/** TEMPORARY demo layer: demo account + Kozhikode restaurants. Remove with src/lib/demo. */
+const isDemoSession = () => isDemoToken(customerSession.get()?.access);
+const store = () => demoStore.get();
+const save = (fn: (s: ReturnType<typeof demoStore.get>) => void) => { const s = store(); fn(s); demoStore.set(s); };
+const later = <T,>(v: T) => new Promise<T>((r) => setTimeout(() => r(v), 250));
+
+export const plannedApi: typeof realApi = {
+  ...realApi,
+  requestEmailOtp: (email) =>
+    DEMO_ENABLED && email.trim().toLowerCase() === DEMO_CUSTOMER_EMAIL ? later({ detail: "Demo code sent" }) : realApi.requestEmailOtp(email),
+  verifyEmailOtp: (email, code, name) => {
+    if (!(DEMO_ENABLED && email.trim().toLowerCase() === DEMO_CUSTOMER_EMAIL)) return realApi.verifyEmailOtp(email, code, name);
+    if (code.trim() !== DEMO_OTP) return Promise.reject(new Error("Wrong code. For the demo account use 123456."));
+    return later({ access: DEMO_TOKEN, refresh: DEMO_TOKEN, customer: store().me });
+  },
+  me: () => (isDemoSession() ? later(store().me) : realApi.me()),
+  updateMe: (p) => (isDemoSession() ? (save((s) => { s.me = { ...s.me, ...p }; }), later(store().me)) : realApi.updateMe(p)),
+  myOrders: () => (isDemoSession() ? later(store().orders) : realApi.myOrders()),
+  myOrder: (id) => (isDemoSession() ? later(store().orders.find((o) => o.id === id)!) : realApi.myOrder(id)),
+  addresses: () => (isDemoSession() ? later(store().addresses) : realApi.addresses()),
+  createAddress: (a) => {
+    if (!isDemoSession()) return realApi.createAddress(a);
+    let row!: CustomerAddress;
+    save((s) => {
+      row = { ...(a as CustomerAddress), id: Date.now(), is_default: s.addresses.length === 0 };
+      s.addresses.push(row);
+    });
+    return later(row);
+  },
+  updateAddress: (id, a) => {
+    if (!isDemoSession()) return realApi.updateAddress(id, a);
+    save((s) => { s.addresses = s.addresses.map((x) => (x.id === id ? { ...x, ...a } : x)); });
+    return later(store().addresses.find((x) => x.id === id)!);
+  },
+  deleteAddress: (id) => {
+    if (!isDemoSession()) return realApi.deleteAddress(id);
+    save((s) => {
+      s.addresses = s.addresses.filter((x) => x.id !== id);
+      if (s.addresses.length && !s.addresses.some((x) => x.is_default)) s.addresses[0].is_default = true;
+    });
+    return later(undefined as never);
+  },
+  setDefaultAddress: (id) => {
+    if (!isDemoSession()) return realApi.setDefaultAddress(id);
+    save((s) => { s.addresses = s.addresses.map((x) => ({ ...x, is_default: x.id === id })); });
+    return later(store().addresses.find((x) => x.id === id)!);
+  },
+  reviewEligibility: (orderId) => {
+    if (!isDemoSession()) return realApi.reviewEligibility(orderId);
+    const o = store().orders.find((x) => x.id === orderId);
+    return later(o && !o.reviewed ? { eligible: true } : { eligible: false, reason: "Already reviewed" });
+  },
+  submitVerifiedReview: (orderId, body) => {
+    if (!isDemoSession()) return realApi.submitVerifiedReview(orderId, body);
+    save((s) => { s.orders = s.orders.map((o) => (o.id === orderId ? { ...o, reviewed: true, can_review: false } : o)); });
+    return later(undefined as never);
+  },
+  nearby: async (lat, lng, radius) => {
+    if (!DEMO_ENABLED) return realApi.nearby(lat, lng, radius);
+    let real: Awaited<ReturnType<typeof realApi.nearby>> = [];
+    try { real = await realApi.nearby(lat, lng, radius); } catch { /* server not ready — demo only */ }
+    return [...real, ...demoNearby(lat, lng)];
+  },
 };
 
 // Customer session (separate from owner/staff tokens)

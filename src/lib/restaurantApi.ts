@@ -1,4 +1,5 @@
 import { authHeaders, authFetch } from "./auth";
+import { isDemoTable, demoMenu } from "@/lib/demo/demoData";
 import { extractMenuItemType, resolveMenuItemIsVeg } from "./menuItemType";
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://api.zenqrmenu.com";
@@ -493,6 +494,7 @@ export async function deleteTable(tableId: number): Promise<void> {
 // ─── Public Menu (no auth) ───
 
 export async function fetchPublicMenu(tableId: string): Promise<PublicMenuData> {
+  if (isDemoTable(tableId)) return demoMenu(tableId);
   const url = `${BASE_URL}/menu/api/table/${tableId}/`;
   let res: Response;
   try {

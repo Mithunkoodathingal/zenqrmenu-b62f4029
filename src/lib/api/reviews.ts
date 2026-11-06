@@ -1,3 +1,4 @@
+import { isDemoRestaurant, demoReviews } from "@/lib/demo/demoData";
 import { apiClient } from "@/lib/apiClient";
 
 // Django: OwnerReviewListAPIView (GET /api/reviews/), ReviewDetailAPIView (PATCH),
@@ -91,6 +92,7 @@ export const reviewsApi = {
   },
   /** Public: GET /api/restaurants/<id>/reviews/ → published reviews only. */
   publicList: async (restaurantId: string | number): Promise<PublicReviewList> => {
+    if (isDemoRestaurant(restaurantId)) return demoReviews(restaurantId) as unknown as PublicReviewList;
     const res = await apiClient.get<{ count: number; average_rating: number | string; reviews: BackendReview[] }>(
       P.publicList(restaurantId),
       { auth: false },

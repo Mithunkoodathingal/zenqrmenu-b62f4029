@@ -22,3 +22,4 @@
 - [ ] Phase 3: order handover code (email) for pickup/delivery, fulfilment status, suspension rule, admin compliance
 - [ ] Phases 4–8: discounted prices + coupon visibility, branch payments, marketing emails + offers, discovery, final testing
 - [ ] Then resume D2: inventory → branches → recipes → stock reserve/deduct
+- [ ] Remove demo data (src/lib/demo) once real backend is connected

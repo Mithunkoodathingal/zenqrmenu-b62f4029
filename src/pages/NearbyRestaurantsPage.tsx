@@ -17,12 +17,14 @@ import { loadProfile, toggleFavoriteRestaurant } from "@/lib/customerProfile";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SEO from "@/components/SEO";
+import { DEMO_ENABLED, KOZHIKODE } from "@/lib/demo/demoData";
 
 type SortKey = "distance" | "eta" | "rating";
 
 export default function NearbyRestaurantsPage() {
   const { request, loading: locLoading, error: locError } = useCurrentLocation();
-  const [location, setLocation] = useState<Coords | null>(null);
+  const [location, setLocation] = useState<Coords | null>(() =>
+    DEMO_ENABLED && new URLSearchParams(window.location.search).get("q") ? ({ ...KOZHIKODE } as Coords) : null);
   const askLocation = async () => {
     try { setLocation(await request()); } catch { /* handled */ }
   };
@@ -77,6 +79,11 @@ export default function NearbyRestaurantsPage() {
               {locLoading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <MapPin className="h-4 w-4 mr-2" />}
               Use Current Location
             </Button>
+            {DEMO_ENABLED && (
+              <Button variant="outline" className="ml-2" onClick={() => setLocation({ ...KOZHIKODE } as Coords)}>
+                Show Kozhikode (demo)
+              </Button>
+            )}
             {locError && <p className="text-xs text-red-600">{locError}</p>}
           </Card>
         )}
@@ -139,6 +146,7 @@ export default function NearbyRestaurantsPage() {
               {items.map((r) => (
                 <RestaurantCard
                   key={r.id} r={r}
+                  href={(r as { href?: string }).href}
                   favorite={favorites.includes(r.id)}
                   onFavorite={(id) => { toggleFavoriteRestaurant(id); setFavVersion((v) => v + 1); }}
                 />

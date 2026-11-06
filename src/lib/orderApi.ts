@@ -1,3 +1,4 @@
+import { isDemoTable, isDemoOrder, demoCreateOrder, demoGetOrder } from "@/lib/demo/demoData";
 import { authHeaders, authFetch } from "./auth";
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://api.zenqrmenu.com";
@@ -76,6 +77,7 @@ function customerToken(): string | null {
 }
 
 export async function createOrder(payload: CreateOrderPayload): Promise<Order | null> {
+  if (isDemoTable(payload.table)) return normalizeOrder(demoCreateOrder(payload as never));
   const res = await fetch(`${BASE_URL}/menu/api/orders/`, {
     method: "POST",
     headers: {
@@ -115,6 +117,7 @@ export async function createOrder(payload: CreateOrderPayload): Promise<Order | 
 // ─── Public: Fetch order status by ID (no auth) ───
 
 export async function fetchPublicOrder(orderId: number): Promise<Order | null> {
+  if (isDemoOrder(orderId)) { const d = demoGetOrder(orderId); return d ? normalizeOrder(d) : null; }
   try {
     const url = `${BASE_URL}/menu/api/orders/${orderId}/public/?_=${Date.now()}`;
     const res = await fetch(url, {

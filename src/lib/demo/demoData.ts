@@ -1,0 +1,174 @@
+/**
+ * TEMPORARY DEMO DATA — for UI review only. Remove this folder (and the
+ * `isDemo*` hooks that import it) once the real backend endpoints ship.
+ * Turn off instantly with DEMO_ENABLED = false.
+ */
+import type { PublicMenuData } from "@/lib/restaurantApi";
+import type { NearbyRestaurant } from "@/lib/api/delivery";
+import type { CustomerMe, CustomerAddress, CustomerOrderSummary } from "@/lib/api/planned";
+
+export const DEMO_ENABLED = true;
+
+export const DEMO_CUSTOMER_EMAIL = "demo@zenqrmenu.com";
+export const DEMO_OTP = "123456";
+export const DEMO_TOKEN = "demo-customer-token";
+export const KOZHIKODE = { latitude: 11.2588, longitude: 75.7804 };
+
+const DEMO_TABLE_BASE = 990000;   // table ids 990001..
+const DEMO_REST_BASE = 99000;     // restaurant ids 99001..
+const DEMO_ORDER_BASE = 9900000;  // order ids 9900001..
+
+export const isDemoTable = (id: unknown) => DEMO_ENABLED && Number(id) > DEMO_TABLE_BASE && Number(id) < DEMO_TABLE_BASE + 1000;
+export const isDemoRestaurant = (id: unknown) => DEMO_ENABLED && Number(id) > DEMO_REST_BASE && Number(id) < DEMO_REST_BASE + 1000;
+export const isDemoOrder = (id: unknown) => DEMO_ENABLED && Number(id) > DEMO_ORDER_BASE;
+export const isDemoToken = (t?: string | null) => DEMO_ENABLED && t === DEMO_TOKEN;
+
+type Item = { name: string; price: number; veg: boolean; desc: string; cat: string; addons?: [string, number][] };
+interface DemoRestaurant {
+  n: number; name: string; area: string; lat: number; lng: number; cuisines: string[]; rating: number;
+  phone: string; email: string; prep: number; items: Item[];
+}
+
+const R: DemoRestaurant[] = [
+  { n: 1, name: "Paragon Kozhikode (Demo)", area: "Kannur Road, Nadakkavu", lat: 11.2685, lng: 75.7838, cuisines: ["Kerala", "Biryani", "Seafood"], rating: 4.6, phone: "+91 9000000001", email: "paragon.demo@example.com", prep: 25,
+    items: [
+      { name: "Kozhikodan Chicken Biryani", price: 260, veg: false, desc: "Kaima rice, ghee, fried onions", cat: "Biryani", addons: [["Extra raita", 20], ["Boiled egg", 15]] },
+      { name: "Mutton Biryani", price: 340, veg: false, desc: "Slow-cooked dum mutton", cat: "Biryani" },
+      { name: "Fish Mango Curry", price: 280, veg: false, desc: "Seer fish in raw mango gravy", cat: "Seafood" },
+      { name: "Kallummakkaya Fry", price: 220, veg: false, desc: "Spicy mussels fry", cat: "Seafood" },
+      { name: "Malabar Parotta", price: 25, veg: true, desc: "Layered flaky flatbread", cat: "Breads" },
+      { name: "Appam (2 pcs)", price: 40, veg: true, desc: "Lacy rice hoppers", cat: "Breads" },
+    ] },
+  { n: 2, name: "Rahmath Hotel (Demo)", area: "Kuttichira", lat: 11.2462, lng: 75.7742, cuisines: ["Kerala", "Biryani"], rating: 4.4, phone: "+91 9000000002", email: "rahmath.demo@example.com", prep: 20,
+    items: [
+      { name: "Beef Biryani", price: 200, veg: false, desc: "Famous Rahmath-style", cat: "Biryani" },
+      { name: "Chicken Fry", price: 160, veg: false, desc: "Crispy Malabar spices", cat: "Starters" },
+      { name: "Sulaimani", price: 15, veg: true, desc: "Lemon black tea", cat: "Beverages" },
+      { name: "Pathiri (3 pcs)", price: 36, veg: true, desc: "Thin rice flatbread", cat: "Breads" },
+    ] },
+  { n: 3, name: "Beach Cafe Kozhikode (Demo)", area: "Kozhikode Beach Road", lat: 11.2551, lng: 75.7710, cuisines: ["Cafe", "Fast Food", "Beverages"], rating: 4.2, phone: "+91 9000000003", email: "beachcafe.demo@example.com", prep: 15,
+    items: [
+      { name: "Chicken Burger", price: 180, veg: false, desc: "Grilled patty, cheese", cat: "Burgers", addons: [["Extra cheese", 30], ["Fries", 60]] },
+      { name: "Veg Club Sandwich", price: 140, veg: true, desc: "Triple-decker", cat: "Sandwiches" },
+      { name: "Cold Coffee", price: 120, veg: true, desc: "With ice cream", cat: "Beverages" },
+      { name: "Fresh Lime Soda", price: 60, veg: true, desc: "Sweet or salt", cat: "Beverages" },
+    ] },
+  { n: 4, name: "Zain's Hotel (Demo)", area: "Convent Road", lat: 11.2516, lng: 75.7790, cuisines: ["Kerala", "Arabian"], rating: 4.5, phone: "+91 9000000004", email: "zains.demo@example.com", prep: 20,
+    items: [
+      { name: "Unnakaya", price: 30, veg: true, desc: "Banana snack with cashew", cat: "Snacks" },
+      { name: "Chatti Pathiri", price: 90, veg: false, desc: "Layered Malabar pie", cat: "Snacks" },
+      { name: "Chicken Mandi", price: 320, veg: false, desc: "Arabian smoked rice", cat: "Arabian" },
+      { name: "Al Faham (Half)", price: 260, veg: false, desc: "Charcoal grilled chicken", cat: "Arabian" },
+    ] },
+  { n: 5, name: "Hotel Sagar (Demo)", area: "Mavoor Road", lat: 11.2620, lng: 75.7930, cuisines: ["South Indian", "North Indian", "Chinese"], rating: 4.1, phone: "+91 9000000005", email: "sagar.demo@example.com", prep: 18,
+    items: [
+      { name: "Masala Dosa", price: 80, veg: true, desc: "With sambar & chutney", cat: "South Indian" },
+      { name: "Paneer Butter Masala", price: 210, veg: true, desc: "Creamy tomato gravy", cat: "North Indian" },
+      { name: "Chicken Fried Rice", price: 190, veg: false, desc: "Wok-tossed", cat: "Chinese" },
+      { name: "Gobi Manchurian", price: 150, veg: true, desc: "Dry or gravy", cat: "Chinese" },
+    ] },
+  { n: 6, name: "Sweet Street Bakery (Demo)", area: "SM Street (Mittai Theruvu)", lat: 11.2495, lng: 75.7765, cuisines: ["Bakery", "Desserts"], rating: 4.3, phone: "+91 9000000006", email: "sweetstreet.demo@example.com", prep: 10,
+    items: [
+      { name: "Kozhikodan Halwa (250g)", price: 120, veg: true, desc: "Classic black halwa", cat: "Sweets" },
+      { name: "Banana Chips (200g)", price: 90, veg: true, desc: "Coconut-oil fried", cat: "Snacks" },
+      { name: "Red Velvet Pastry", price: 85, veg: true, desc: "Cream cheese frosting", cat: "Cakes" },
+    ] },
+];
+
+export const demoTableIdFor = (n: number) => DEMO_TABLE_BASE + n;
+
+function haversine(aLat: number, aLng: number, bLat: number, bLng: number) {
+  const toR = (d: number) => (d * Math.PI) / 180;
+  const dLat = toR(bLat - aLat), dLng = toR(bLng - aLng);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(toR(aLat)) * Math.cos(toR(bLat)) * Math.sin(dLng / 2) ** 2;
+  return 6371 * 2 * Math.asin(Math.sqrt(h));
+}
+
+/** Distances are from the diner; if the diner is far from Kozhikode, from the city centre. */
+export function demoNearby(lat: number, lng: number): (NearbyRestaurant & { cuisine: string[]; is_open: boolean; href: string })[] {
+  const far = haversine(lat, lng, KOZHIKODE.latitude, KOZHIKODE.longitude) > 30;
+  const o = far ? KOZHIKODE : { latitude: lat, longitude: lng };
+  return R.map((r) => ({
+    id: DEMO_REST_BASE + r.n, name: r.name, logo: null, cover_image: null,
+    distance_km: Math.round(haversine(o.latitude, o.longitude, r.lat, r.lng) * 10) / 10,
+    inside_delivery_area: true, free_delivery_km: 3, charge_per_extra_km: 10, minimum_delivery_order: 150,
+    pickup_available: true, delivery_available: true, average_prep_minutes: r.prep, rating: r.rating, currency_symbol: "₹",
+    cuisine: r.cuisines, is_open: true, href: `/menu/${demoTableIdFor(r.n)}`,
+  })).sort((a, b) => a.distance_km - b.distance_km);
+}
+
+export function demoMenu(tableId: string | number): PublicMenuData {
+  const r = R.find((x) => demoTableIdFor(x.n) === Number(tableId)) ?? R[0];
+  const cats = Array.from(new Set(r.items.map((i) => i.cat)));
+  let addonId = r.n * 100;
+  return {
+    restaurant: {
+      id: DEMO_REST_BASE + r.n, name: r.name, address: `${r.area}, Kozhikode, Kerala`, logo: null, cover_image: null,
+      phone: r.phone, email: r.email, cuisines: r.cuisines, google_business_url: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(r.name.replace(" (Demo)", "") + " Kozhikode"),
+    },
+    table_number: "1",
+    categories: cats.map((c, i) => ({ id: r.n * 10 + i, name: c })),
+    items: r.items.map((it, i) => ({
+      id: r.n * 1000 + i, name: it.name, price: it.price, description: it.desc, category: r.n * 10 + cats.indexOf(it.cat),
+      is_available: true, image: null, is_veg: it.veg,
+      addons: (it.addons ?? []).map(([name, price]) => ({ id: ++addonId, name, price })),
+    })),
+  } as PublicMenuData;
+}
+
+export function demoReviews(restaurantId: number | string) {
+  const r = R.find((x) => DEMO_REST_BASE + x.n === Number(restaurantId));
+  const rating = r?.rating ?? 4.3;
+  return {
+    count: 3, average_rating: rating,
+    reviews: [
+      { id: 1, rating: 5, comment: "Loved the food, quick service!", customer_name: "Anjali", created_at: new Date(Date.now() - 86400000).toISOString() },
+      { id: 2, rating: 4, comment: "Good taste, slightly spicy.", customer_name: "Faisal", created_at: new Date(Date.now() - 3 * 86400000).toISOString() },
+      { id: 3, rating: 4, comment: "Will order again.", customer_name: "Rahul", created_at: new Date(Date.now() - 7 * 86400000).toISOString() },
+    ],
+  };
+}
+
+// ─── Demo customer store (localStorage) ─────────────────────────────────────
+const SK = "zen_demo_store";
+interface Store { me: CustomerMe; addresses: CustomerAddress[]; orders: (CustomerOrderSummary & { items: { name: string; quantity: number; price: number }[] })[] }
+const fresh = (): Store => ({
+  me: { id: 1, name: "Demo Diner", email: DEMO_CUSTOMER_EMAIL, phone: "+91 9000000000", email_verified: true, marketing_opt_in: false },
+  addresses: [{ id: 1, label: "Home", recipient_name: "Demo Diner", phone: "+91 9000000000", house: "12/345, Green Villa", street: "Mavoor Road", area: "Arayidathupalam", city: "Kozhikode", state: "Kerala", postal_code: "673004", latitude: 11.2610, longitude: 75.7905, is_default: true }],
+  orders: [{ id: DEMO_ORDER_BASE + 1, order_number: "DEMO-1", restaurant_name: "Paragon Kozhikode (Demo)", order_type: "delivery", status: "completed", total_price: 545, created_at: new Date(Date.now() - 2 * 86400000).toISOString(), can_review: true, reviewed: false,
+    items: [{ name: "Kozhikodan Chicken Biryani", quantity: 2, price: 260 }, { name: "Malabar Parotta", quantity: 1, price: 25 }] }],
+});
+export const demoStore = {
+  get(): Store { try { return JSON.parse(localStorage.getItem(SK) || "null") ?? fresh(); } catch { return fresh(); } },
+  set(s: Store) { localStorage.setItem(SK, JSON.stringify(s)); },
+};
+
+// ─── Demo dine-in orders ────────────────────────────────────────────────────
+const OK = "zen_demo_orders";
+type DemoOrder = Record<string, unknown> & { id: number; created_ms: number };
+const loadOrders = (): DemoOrder[] => { try { return JSON.parse(localStorage.getItem(OK) || "[]"); } catch { return []; } };
+
+export function demoCreateOrder(payload: { table?: unknown; restaurant?: unknown; customer_name?: string; items?: { food_item_id: number; quantity: number }[] }) {
+  const menu = demoMenu(String(payload.table));
+  const items = (payload.items ?? []).map((i) => {
+    const it = menu.items.find((m) => m.id === i.food_item_id);
+    return { id: i.food_item_id, food_item: i.food_item_id, food_item_name: it?.name ?? "Item", name: it?.name ?? "Item", quantity: i.quantity, price: it?.price ?? 0 };
+  });
+  const list = loadOrders();
+  const id = DEMO_ORDER_BASE + 100 + list.length + 1;
+  const order: DemoOrder = {
+    id, order_number: `DEMO-${id - DEMO_ORDER_BASE}`, table: Number(payload.table), table_number: "1", restaurant: payload.restaurant,
+    customer_name: payload.customer_name ?? "", status: "pending", items,
+    total_price: items.reduce((s, i) => s + i.price * i.quantity, 0), created_at: new Date().toISOString(), created_ms: Date.now(),
+  };
+  localStorage.setItem(OK, JSON.stringify([...list, order]));
+  return order;
+}
+
+/** Demo orders move forward on their own: received → preparing (20s) → ready (40s) → completed (60s). */
+export function demoGetOrder(id: number) {
+  const o = loadOrders().find((x) => x.id === id);
+  if (!o) return null;
+  const s = (Date.now() - o.created_ms) / 1000;
+  return { ...o, status: s > 60 ? "completed" : s > 40 ? "ready" : s > 20 ? "preparing" : "confirmed" };
+}

@@ -1,3 +1,4 @@
+import { DEMO_ENABLED, DEMO_CUSTOMER_EMAIL, DEMO_OTP } from "@/lib/demo/demoData";
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Loader2, Mail } from "lucide-react";
@@ -52,6 +53,11 @@ export default function CustomerLoginPage() {
       <main className="flex-1 container max-w-md py-10 space-y-4">
         <h1 className="text-2xl font-bold">Sign in to order</h1>
         <p className="text-sm text-muted-foreground">Needed for pick-up, delivery, coupons and reviews. Dine-in works without signing in.</p>
+        {DEMO_ENABLED && (
+          <div className="mb-3 rounded-lg border border-dashed border-primary/50 bg-primary/5 p-3 text-xs">
+            <strong>Demo account:</strong> {DEMO_CUSTOMER_EMAIL} · code <strong>{DEMO_OTP}</strong>
+          </div>
+        )}
         {pending ? <ServerPending feature="Customer sign-in" endpoint={pending} /> : (
           <Card className="p-5 space-y-4">
             {step === "email" ? (
