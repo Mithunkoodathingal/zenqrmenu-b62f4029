@@ -14,6 +14,7 @@ import { resolveImageUrl } from "@/lib/restaurantApi";
 import { createOrder, fetchPublicOrder, type Order } from "@/lib/orderApi";
 import { CouponBox, type AppliedCoupon } from "@/components/menu/CouponBox";
 import { PublicReviews } from "@/components/menu/PublicReviews";
+import { RestaurantProfileCard } from "@/components/menu/RestaurantProfileCard";
 import { toast } from "sonner";
 import { useForceLightMode } from "@/components/ThemeProvider";
 import { translateMany } from "@/lib/translateMenu";
@@ -684,6 +685,16 @@ const MenuViewPage = () => {
       )}
 
       {/* Menu Items */}
+      <RestaurantProfileCard
+        restaurantId={restaurant.id}
+        name={restaurant.name}
+        address={restaurant.address}
+        phone={restaurant.phone}
+        email={restaurant.email}
+        cuisines={restaurant.cuisines}
+        googleBusinessUrl={restaurant.google_business_url}
+      />
+
       <main className="max-w-lg mx-auto px-4 py-4 pb-24">
         <div className="space-y-3">
           {filteredItems.length === 0 && (

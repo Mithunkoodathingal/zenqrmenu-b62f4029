@@ -5,9 +5,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
-import { Image as ImageIcon, Loader2, Save } from "lucide-react";
+import { Image as ImageIcon, Loader2, Plus, Save, X } from "lucide-react";
 import { useRestaurantProfile, useUpdateRestaurantProfile } from "@/hooks/useRestaurantData";
-import { isValidImagePath, resolveImageUrl } from "@/lib/restaurantApi";
+import { isValidImagePath, resolveImageUrl, CUISINE_OPTIONS, parseCuisines, isGoogleBusinessUrl } from "@/lib/restaurantApi";
 import { compressImage, LOGO_PRESET, COVER_PRESET } from "@/lib/imageCompression";
 import { useToast } from "@/hooks/use-toast";
 
@@ -17,9 +17,18 @@ const RestaurantSettings = ({ onSavedFirstTime }: { onSavedFirstTime?: () => voi
   const { toast } = useToast();
 
   const [name, setName] = useState("");
-  const [cuisineType, setCuisineType] = useState("");
+  const [cuisines, setCuisines] = useState<string[]>([]);
+  const [customCuisine, setCustomCuisine] = useState("");
   const [address, setAddress] = useState("");
   const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [googleUrl, setGoogleUrl] = useState("");
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const addCustom = () => {
+    const c = customCuisine.trim();
+    if (c) setCuisines((l) => parseCuisines([...l, c]));
+    setCustomCuisine("");
+  };
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [coverFile, setCoverFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string>("");
@@ -35,9 +44,11 @@ const RestaurantSettings = ({ onSavedFirstTime }: { onSavedFirstTime?: () => voi
   useEffect(() => {
     if (!profile || initialized) return;
     setName(profile.name || "");
-    setCuisineType(profile.cuisine_type || "");
+    setCuisines(parseCuisines(profile.cuisines ?? profile.cuisine_type));
     setAddress(profile.address || "");
     setPhone(profile.phone || "");
+    setEmail(profile.email || "");
+    setGoogleUrl(profile.google_business_url || "");
     setLogoPreview(resolveImageUrl(profile.logo) || "");
     setCoverPreview(resolveImageUrl(profile.cover_image) || "");
     setLogoLoadFailed(false);
@@ -69,12 +80,31 @@ const RestaurantSettings = ({ onSavedFirstTime }: { onSavedFirstTime?: () => voi
 
   const handleSave = async () => {
     console.log("[RestaurantSettings] handleSave clicked", {
-      name, cuisineType, address, phone,
+      name, cuisines, address, phone, email,
       hasLogoFile: !!logoFile,
       hasCoverFile: !!coverFile,
     });
 
-    const data: Record<string, unknown> = { name, cuisine_type: cuisineType, address, phone };
+    const errs: Record<string, string> = {};
+    const phoneDigits = phone.replace(/\D/g, "");
+    if (phoneDigits.length < 10 || phoneDigits.length > 15) errs.phone = "Enter a valid phone number (10–15 digits).";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) errs.email = "Enter a valid email address.";
+    if (googleUrl.trim() && !isGoogleBusinessUrl(googleUrl.trim())) errs.google = "Paste a Google Maps link (https://maps.app.goo.gl/… or google.com/maps/…).";
+    setErrors(errs);
+    if (Object.keys(errs).length) {
+      toast({ title: "Please fix the highlighted fields", variant: "destructive" });
+      return;
+    }
+
+    const data: Record<string, unknown> = {
+      name,
+      cuisine_type: cuisines.join(", "),
+      cuisines: cuisines.join(", "),
+      address,
+      phone: phone.trim(),
+      email: email.trim(),
+      google_business_url: googleUrl.trim(),
+    };
 
     if (logoFile || coverFile) {
       setIsCompressing(true);
@@ -193,16 +223,50 @@ const RestaurantSettings = ({ onSavedFirstTime }: { onSavedFirstTime?: () => voi
             <Input value={name} onChange={(e) => setName(e.target.value)} className="mt-1" />
           </div>
           <div>
-            <Label>Cuisine Type</Label>
-            <Input value={cuisineType} onChange={(e) => setCuisineType(e.target.value)} placeholder="e.g. Indian, Chinese, Italian" className="mt-1" />
+            <Label>Cuisines</Label>
+            <p className="text-xs text-muted-foreground">Pick all that apply. Diners can find you by cuisine.</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {[...CUISINE_OPTIONS, ...cuisines.filter((c) => !(CUISINE_OPTIONS as readonly string[]).includes(c))].map((c) => {
+                const on = cuisines.includes(c);
+                return (
+                  <button
+                    key={c}
+                    type="button"
+                    onClick={() => setCuisines((l) => (on ? l.filter((x) => x !== c) : [...l, c]))}
+                    className={`rounded-full border px-3 py-1 text-xs transition-colors ${on ? "bg-primary text-primary-foreground border-primary" : "bg-background hover:border-primary"}`}
+                  >
+                    {c}{on && <X className="inline h-3 w-3 ml-1" />}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="mt-2 flex gap-2">
+              <Input value={customCuisine} onChange={(e) => setCustomCuisine(e.target.value)} placeholder="Add another cuisine" maxLength={40}
+                onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addCustom(); } }} />
+              <Button type="button" variant="outline" onClick={addCustom}><Plus className="h-4 w-4" /></Button>
+            </div>
           </div>
           <div>
             <Label>Address</Label>
             <Textarea value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Full restaurant address" className="mt-1" rows={2} />
           </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <Label>Phone Number *</Label>
+              <Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+91 9876543210" className="mt-1" inputMode="tel" />
+              {errors.phone && <p className="text-destructive text-xs mt-1">{errors.phone}</p>}
+            </div>
+            <div>
+              <Label>Restaurant Email *</Label>
+              <Input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="hello@restaurant.com" className="mt-1" type="email" />
+              {errors.email && <p className="text-destructive text-xs mt-1">{errors.email}</p>}
+            </div>
+          </div>
           <div>
-            <Label>Phone Number</Label>
-            <Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+91 9876543210" className="mt-1" />
+            <Label>Google Business profile link</Label>
+            <Input value={googleUrl} onChange={(e) => setGoogleUrl(e.target.value)} placeholder="https://maps.app.goo.gl/…" className="mt-1" />
+            <p className="text-xs text-muted-foreground mt-1">Open your restaurant on Google Maps, tap Share, and paste the link. Shown on your menu so diners can see your Google rating and directions.</p>
+            {errors.google && <p className="text-destructive text-xs mt-1">{errors.google}</p>}
           </div>
           <Button
             variant="hero"

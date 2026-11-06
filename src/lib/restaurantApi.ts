@@ -3,14 +3,44 @@ import { extractMenuItemType, resolveMenuItemIsVeg } from "./menuItemType";
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://api.zenqrmenu.com";
 
+// ─── Cuisines ───
+
+export const CUISINE_OPTIONS = [
+  "North Indian", "South Indian", "Kerala", "Chinese", "Arabian", "Italian", "Continental",
+  "Fast Food", "Biryani", "Seafood", "Bakery", "Desserts", "Cafe", "Beverages", "Street Food", "Thai",
+] as const;
+
+/** Accepts an array, a comma-separated string, or nothing; returns trimmed unique names. */
+export function parseCuisines(raw: unknown): string[] {
+  const list = Array.isArray(raw) ? raw : typeof raw === "string" ? raw.split(",") : [];
+  const out: string[] = [];
+  for (const c of list) {
+    const name = String(typeof c === "object" && c ? (c as { name?: string }).name ?? "" : c).trim();
+    if (name && !out.some((o) => o.toLowerCase() === name.toLowerCase())) out.push(name);
+  }
+  return out;
+}
+
+/** Only accept real Google Maps / Business links. */
+export function isGoogleBusinessUrl(url: string): boolean {
+  try {
+    const u = new URL(url);
+    if (u.protocol !== "https:") return false;
+    return /(^|\.)google\.[a-z.]+$/.test(u.hostname) || u.hostname === "maps.app.goo.gl" || u.hostname === "g.page";
+  } catch { return false; }
+}
+
 // ─── Types ───
 
 export interface RestaurantProfile {
   id: number;
   name: string;
   cuisine_type?: string;
+  cuisines?: string[] | string;
   address?: string;
   phone?: string;
+  email?: string;
+  google_business_url?: string;
   about?: string;
   logo?: string | null;
   cover_image?: string | null;
@@ -24,6 +54,10 @@ export interface PublicMenuData {
     address?: string;
     logo?: string | null;
     cover_image?: string | null;
+    phone?: string;
+    email?: string;
+    cuisines?: string[];
+    google_business_url?: string;
   };
   table_number?: string;
   categories: { id: number; name: string }[];
@@ -186,6 +220,10 @@ function normalizePublicMenuData(data: any): PublicMenuData {
         restaurantSource.cover_photo ??
         restaurantSource.cover_photo_url ??
         null,
+      phone: restaurantSource.phone?.trim?.() || undefined,
+      email: restaurantSource.email?.trim?.() || undefined,
+      cuisines: parseCuisines(restaurantSource.cuisines ?? restaurantSource.cuisine_type),
+      google_business_url: restaurantSource.google_business_url?.trim?.() || undefined,
     },
     table_number: String(
       tableSource?.table_number ?? data?.table_number ?? data?.table_no ?? tableSource?.number ?? ""

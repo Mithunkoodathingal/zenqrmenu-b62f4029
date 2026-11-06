@@ -18,7 +18,7 @@
 
 ## Major Platform Enhancements spec (Nov 6 2026)
 - [x] Phase 1: customer accounts (email code), profile + marketing opt-in, saved addresses, checkout address picker, guests dine-in only — backend ZIP delivered, awaiting owner deploy + migrate
-- [ ] Phase 2: mandatory restaurant email/phone, reviews on restaurant profile, Google Business widget, cuisines
+- [x] Phase 2 (frontend; server fields email, cuisines, google_business_url pending): mandatory restaurant email/phone, reviews on restaurant profile, Google Business widget, cuisines
 - [ ] Phase 3: order handover code (email) for pickup/delivery, fulfilment status, suspension rule, admin compliance
 - [ ] Phases 4–8: discounted prices + coupon visibility, branch payments, marketing emails + offers, discovery, final testing
 - [ ] Then resume D2: inventory → branches → recipes → stock reserve/deduct
