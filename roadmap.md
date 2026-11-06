@@ -1,10 +1,11 @@
 # Roadmap — Backend audit & integration
 
 ## Current discovery and checkout request
-- [ ] Require customer sign-in for coupons and reviews; verify guest rejection.
-- [ ] Map above filters, service selectors, cuisine icons and restaurant pin details.
-- [ ] Restaurant-scoped hours and pickup/delivery details, with next available scheduling.
-- [ ] Review order mode switching, utensils and recipient-specific tips; verify flows.
+- [x] Frontend customer sign-in guards for coupons and reviews; guest review form reproduction and rejection tests passed.
+- [x] Map above filters, service selectors, cuisine icons and restaurant pin details.
+- [x] Restaurant-scoped hours and pickup/delivery details, with next available scheduling (demo verified).
+- [x] Review order mode switching, utensils and recipient-specific tips; pickup and delivery review flows verified.
+- [ ] Server follow-up: publish restaurant coordinates/hours/offers/service modes and public detail endpoint; support catering, utensils/tips, customer-only coupon validation and verified reviews. Blocked on Django deployment; live order/payment behavior not verified.
 
 - [x] Audit frontend + GitHub backend; gap matrix (see backend ZIP `LOVABLE_AUDIT.md`)
 - [x] Module 1: Coupons (BOGO, per-user limit, weekdays) + Reviews moderation — backend + frontend

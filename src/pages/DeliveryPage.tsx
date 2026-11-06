@@ -23,7 +23,7 @@ import { CartSummary } from "@/components/customer/CartSummary";
 import { CheckoutStepper } from "@/components/customer/CheckoutStepper";
 import { DeliveryInfoCard } from "@/components/customer/DeliveryInfoCard";
 import { OrderTypeBadge } from "@/components/common/OrderType";
-import { SavedAddresses, addressCoords } from "@/components/customer/SavedAddresses";
+import { SavedAddresses, addressCoords, addressText } from "@/components/customer/SavedAddresses";
 import { RequireCustomer } from "@/components/customer/RequireCustomer";
 import { customerSession, type CustomerAddress } from "@/lib/api/planned";
 import { createOrder } from "@/lib/orderApi";
@@ -52,7 +52,7 @@ export default function DeliveryPage() {
   const [email, setEmail] = useState(me?.email || profile.email || profile.savedEmails[0] || "");
   const [saved, setSaved] = useState<CustomerAddress | null>(cart.fulfillment?.address ?? null);
   const coords = saved ? addressCoords(saved) : null;
-  const address = saved && coords ? { ...coords, address: saved.full_address ?? "" } : null;
+  const address = saved && coords ? { ...coords, address: addressText(saved) } : null;
   const [schedule, setSchedule] = useState<ScheduleChoice>(() => sp.get("date") && sp.get("time") ? { mode: "later", date: sp.get("date") ?? "", time: sp.get("time") ?? "" } : cart.fulfillment?.schedule ?? { mode: "asap" });
   const [utensils, setUtensils] = useState(cart.fulfillment?.utensils ?? false);
   const [instructions, setInstructions] = useState(cart.fulfillment?.instructions ?? "");
@@ -220,6 +220,7 @@ export default function DeliveryPage() {
                 <DeliveryInfoCard quote={quoteQuery.data ?? null} loading={quoteQuery.isLoading} />
                 <p className="text-sm"><span className="text-muted-foreground">Deliver to:</span> {address?.address}</p>
                 <p className="text-sm"><span className="text-muted-foreground">Contact:</span> {name} · {phone}</p>
+                <p className="text-sm text-muted-foreground">{instructions}</p>
                 {belowMin && quoteQuery.data && (
                   <p className="text-xs text-red-600">
                     Add ₹{(quoteQuery.data.minimum_order_amount - cart.totals.subtotal).toFixed(0)} more to reach the minimum order.

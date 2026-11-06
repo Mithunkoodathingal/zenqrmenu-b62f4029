@@ -26,6 +26,7 @@ const schema = z.object({
   postal_code: z.string().trim().max(12),
 });
 type Form = z.infer<typeof schema>;
+export const addressText = (a: CustomerAddress) => a.full_address || [a.house, a.street, a.area, a.city, a.state, a.postal_code].filter(Boolean).join(", ");
 const EMPTY: Form = { label: "Home", recipient_name: "", phone: "", house: "", street: "", area: "", city: "", state: "", postal_code: "" };
 
 const num = (v: unknown) => (v === null || v === undefined || v === "" ? null : Number(v));
@@ -147,7 +148,7 @@ export function SavedAddresses({
             <MapPin className="h-5 w-5 text-primary mt-0.5 shrink-0" />
             <div className="flex-1 min-w-0">
               <p className="font-semibold flex items-center gap-2">{a.label}{a.is_default && <Badge variant="secondary">Default</Badge>}</p>
-              <p className="text-sm text-muted-foreground">{a.full_address}</p>
+              <p className="text-sm text-muted-foreground">{addressText(a)}</p>
               <p className="text-xs text-muted-foreground">{a.recipient_name} · {a.phone}</p>
               {!addressCoords(a) && <p className="text-xs text-destructive mt-1">No map pin — edit to add one before using it for delivery.</p>}
             </div>
