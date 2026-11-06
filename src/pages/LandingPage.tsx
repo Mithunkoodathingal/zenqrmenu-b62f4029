@@ -5,12 +5,12 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, QrCode, Utensils, BarChart3, Smartphone } from "lucide-react";
-import heroImage from "@/assets/hero-illustration.jpg";
 import menuPhone from "@/assets/menu-phone.jpg";
 import qrScan from "@/assets/qr-scan.jpg";
 import dashboardManage from "@/assets/dashboard-manage.jpg";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import AudienceSplit from "@/components/AudienceSplit";
 import { fetchPlans, normalizePlan } from "@/lib/api";
 
 const features = [
@@ -123,57 +123,7 @@ const LandingPage = () => {
       />
       <Navbar />
       <main>
-
-      {/* Hero */}
-      <section className="gradient-hero">
-        <div className="container py-20 lg:py-28">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-            >
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold font-heading leading-tight tracking-tight">
-                {t("landing.heroTitle1")}<br className="hidden lg:inline" />{" "}
-                <span className="text-gradient">{t("landing.heroTitle2")}</span>
-              </h1>
-              <p className="mt-6 text-lg text-muted-foreground max-w-lg">
-                {t("landing.heroSub")}
-              </p>
-              <div className="mt-8 flex flex-wrap gap-4">
-                <Link to="/register">
-                  <Button variant="hero" size="lg" className="text-base px-8">
-                    {t("landing.ctaPrimary")} <ArrowRight className="ml-1 h-4 w-4 rtl:rotate-180" />
-                  </Button>
-                </Link>
-                <a href="#how-it-works">
-                  <Button variant="hero-outline" size="lg" className="text-base px-8">
-                    {t("landing.ctaSecondary")}
-                  </Button>
-                </a>
-              </div>
-              <p className="mt-4 text-sm text-muted-foreground">{t("landing.noCard")}</p>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              className="relative"
-            >
-              <img
-                src={heroImage}
-                alt="Restaurant waiter showing digital QR menu to diners"
-                width={1024}
-                height={768}
-                className="rounded-2xl shadow-elevated"
-                // @ts-expect-error fetchpriority is valid HTML
-                fetchpriority="high"
-              />
-            </motion.div>
-          </div>
-        </div>
-      </section>
+      <AudienceSplit />
 
       {/* Features */}
       <section id="features" className="py-20 lg:py-28">

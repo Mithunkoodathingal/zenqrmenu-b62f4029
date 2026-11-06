@@ -1,7 +1,7 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Menu, X } from "lucide-react";
+import { Menu, X, UserRound, Store } from "lucide-react";
 import zenLogo from "@/assets/zen-logo.png";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -17,6 +17,7 @@ const Navbar = () => {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const isLoggedIn = !!getToken();
+  const hasCustomer = typeof window !== "undefined" && !!localStorage.getItem("zen_customer_session");
 
   const navItems = [
     { label: t("nav.home"), path: "/" },
@@ -53,7 +54,7 @@ const Navbar = () => {
         </Link>
 
         {/* Desktop nav */}
-        <div className="hidden md:flex items-center gap-8">
+        <div className="hidden lg:flex items-center gap-6">
           {navItems.map((item) => (
             <Link
               key={item.path}
@@ -80,8 +81,11 @@ const Navbar = () => {
             </>
           ) : (
             <>
+              <Link to={hasCustomer ? "/account" : "/account/login"}>
+                <Button variant="ghost" size="sm"><UserRound className="h-4 w-4 mr-1" />{hasCustomer ? "My account" : "Diner sign in"}</Button>
+              </Link>
               <Link to="/login">
-                <Button variant="ghost" size="sm">{t("nav.login")}</Button>
+                <Button variant="outline" size="sm"><Store className="h-4 w-4 mr-1" />Restaurant login</Button>
               </Link>
               <Link to="/register">
                 <Button variant="hero" size="sm">{t("nav.getStarted")}</Button>
@@ -118,7 +122,7 @@ const Navbar = () => {
                 {item.label}
               </Link>
             ))}
-            <div className="flex gap-3 pt-2">
+            <div className="flex flex-wrap gap-3 pt-2">
               {isLoggedIn ? (
                 <>
                   <Link to="/dashboard" className="flex-1" onClick={() => setMobileOpen(false)}>
@@ -128,8 +132,11 @@ const Navbar = () => {
                 </>
               ) : (
                 <>
+                  <Link to={hasCustomer ? "/account" : "/account/login"} className="flex-1" onClick={() => setMobileOpen(false)}>
+                    <Button variant="outline" className="w-full">{hasCustomer ? "My account" : "Diner sign in"}</Button>
+                  </Link>
                   <Link to="/login" className="flex-1" onClick={() => setMobileOpen(false)}>
-                    <Button variant="outline" className="w-full">{t("nav.login")}</Button>
+                    <Button variant="outline" className="w-full">Restaurant login</Button>
                   </Link>
                   <Link to="/register" className="flex-1" onClick={() => setMobileOpen(false)}>
                     <Button variant="hero" className="w-full">{t("nav.getStarted")}</Button>
