@@ -1,3 +1,9 @@
+import { usePublicRestaurant } from "@/hooks/usePublicRestaurant";
+import { ServiceSelector } from "@/components/customer/ServiceSelector";
+import { OrderExtras } from "@/components/customer/OrderExtras";
+import { FulfillmentDialog } from "@/components/customer/FulfillmentDialog";
+import { validSchedule, tipRecipient } from "@/lib/fulfillment";
+import { Textarea } from "@/components/ui/textarea";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -35,7 +41,8 @@ export default function DeliveryPage() {
   const navigate = useNavigate();
   const [sp] = useSearchParams();
   const restaurantId = Number(sp.get("restaurant") ?? cart.restaurantId ?? 0);
-  const { data: hours } = useWorkingHours();
+  const restaurantQuery = usePublicRestaurant(restaurantId);
+  const hours = restaurantQuery.data?.working_hours;
 
   const [step, setStep] = useState(0);
   const profile = useMemo(() => loadProfile(), []);
@@ -43,10 +50,17 @@ export default function DeliveryPage() {
   const [name, setName] = useState(me?.name || profile.name || "");
   const [phone, setPhone] = useState(me?.phone || profile.phone || profile.savedPhones[0] || "");
   const [email, setEmail] = useState(me?.email || profile.email || profile.savedEmails[0] || "");
-  const [saved, setSaved] = useState<CustomerAddress | null>(null);
+  const [saved, setSaved] = useState<CustomerAddress | null>(cart.fulfillment?.address ?? null);
   const coords = saved ? addressCoords(saved) : null;
   const address = saved && coords ? { ...coords, address: saved.full_address ?? "" } : null;
-  const [schedule, setSchedule] = useState<ScheduleChoice>({ mode: "asap" });
+  const [schedule, setSchedule] = useState<ScheduleChoice>(() => sp.get("date") && sp.get("time") ? { mode: "later", date: sp.get("date") ?? "", time: sp.get("time") ?? "" } : cart.fulfillment?.schedule ?? { mode: "asap" });
+  const [utensils, setUtensils] = useState(cart.fulfillment?.utensils ?? false);
+  const [instructions, setInstructions] = useState(cart.fulfillment?.instructions ?? "");
+  useEffect(() => { cart.setFulfillment({ schedule, address: saved, instructions, utensils }); }, [schedule, saved, instructions, utensils]);
+  const [timeDialog, setTimeDialog] = useState(false);
+  useEffect(() => { if (hours && !isRestaurantOpen(hours).open && schedule.mode === "asap") setTimeDialog(true); }, [hours]);
+  useEffect(() => { cart.setMode("delivery"); }, []);
+  const switchMode = (next: string) => { if (next === "delivery") return; cart.setMode(next === "delivery" ? "delivery" : "pickup"); cart.setCharges({ tip: 0, delivery: 0 }); navigate(`/${next}?restaurant=${restaurantId}`); };
   const [submitting, setSubmitting] = useState(false);
 
   const zoneQuery = useQuery({
@@ -65,8 +79,8 @@ export default function DeliveryPage() {
     queryKey: ["delivery-quote", restaurantId, address?.latitude, address?.longitude, cart.totals.subtotal],
     queryFn: () => deliveryApi.quote({
       restaurant_id: restaurantId,
-      latitude: address!.latitude,
-      longitude: address!.longitude,
+      latitude: address?.latitude ?? 0,
+      longitude: address?.longitude ?? 0,
       subtotal: cart.totals.subtotal,
     }),
     enabled: !!restaurantId && !!address && cart.items.length > 0,
@@ -88,9 +102,10 @@ export default function DeliveryPage() {
   const insideArea = quoteQuery.data ? quoteQuery.data.inside_area : true;
   const belowMin = quoteQuery.data ? cart.totals.subtotal < quoteQuery.data.minimum_order_amount : false;
 
-  const canPlace = cart.items.length > 0 && open.open && insideArea && !belowMin;
+  const canPlace = cart.items.length > 0 && !!saved && !!instructions.trim() && validSchedule(hours, schedule) && insideArea && !belowMin;
 
   const placeOrder = async () => {
+    if (!canPlace) return;
     if (!saved) return;
     setSubmitting(true);
     rememberContact(phone, email);
@@ -104,6 +119,10 @@ export default function DeliveryPage() {
         customer_phone: phone.trim(),
         customer_email: email.trim() || undefined,
         scheduled_time: scheduleToIso(schedule),
+        utensils_needed: utensils,
+        tip_amount: cart.totals.tip,
+        tip_recipient: tipRecipient("delivery"),
+        customer_note: instructions.trim() || undefined,
         items: cartToOrderItems(cart.items),
       } as Parameters<typeof createOrder>[0]);
       cart.clear();
@@ -153,6 +172,8 @@ export default function DeliveryPage() {
               <div className="space-y-3">
                 <h2 className="font-semibold">Delivery address</h2>
                 <p className="text-xs text-muted-foreground">Pick a saved address or add a new one — you can use your current location on the map.</p>
+                <Label htmlFor="delivery-instructions">Delivery instructions</Label>
+                <Textarea id="delivery-instructions" value={instructions} onChange={(e) => setInstructions(e.target.value)} placeholder="Landmark, gate or handover instructions" />
                 <SavedAddresses selectable selectedId={saved?.id ?? null} onSelect={setSaved}
                   defaults={{ recipient_name: name, phone }} />
                 {restCoords && zone && address && (
@@ -168,7 +189,7 @@ export default function DeliveryPage() {
                 )}
                 <div className="flex justify-between">
                   <Button variant="ghost" onClick={() => setStep(0)}>Back</Button>
-                  <Button disabled={!address || !insideArea} onClick={() => setStep(2)} title={saved && !coords ? "This address needs a map pin" : undefined}>
+                  <Button disabled={!address || !insideArea || !instructions.trim()} onClick={() => setStep(2)} title={saved && !coords ? "This address needs a map pin" : undefined}>
                     Continue <ArrowRight className="h-4 w-4 ml-1" />
                   </Button>
                 </div>
@@ -191,7 +212,11 @@ export default function DeliveryPage() {
 
             {step === 3 && (
               <Card className="p-4 space-y-3">
-                <h2 className="font-semibold">Review & place order</h2>
+                <h2 className="font-semibold">Review your order</h2>
+                <ServiceSelector value="delivery" onChange={switchMode} />
+                <p className="text-sm font-medium">{restaurantQuery.data?.name ?? cart.restaurantName ?? `Restaurant #${restaurantId}`}</p>
+                <Button variant="outline" onClick={() => setTimeDialog(true)}>{schedule.mode === "asap" ? "ASAP · Change time" : `${schedule.date} · ${schedule.time} · Change`}</Button>
+                <OrderExtras mode="delivery" utensils={utensils} onUtensils={setUtensils} tip={cart.totals.tip} onTip={(tip) => cart.setCharges({ tip })} subtotal={cart.totals.subtotal} />
                 <DeliveryInfoCard quote={quoteQuery.data ?? null} loading={quoteQuery.isLoading} />
                 <p className="text-sm"><span className="text-muted-foreground">Deliver to:</span> {address?.address}</p>
                 <p className="text-sm"><span className="text-muted-foreground">Contact:</span> {name} · {phone}</p>
@@ -200,7 +225,7 @@ export default function DeliveryPage() {
                     Add ₹{(quoteQuery.data.minimum_order_amount - cart.totals.subtotal).toFixed(0)} more to reach the minimum order.
                   </p>
                 )}
-                {!open.open && <p className="text-xs text-red-600">Restaurant currently closed — please schedule for later.</p>}
+                {!validSchedule(hours, schedule) && <p className="text-xs text-red-600">Restaurant currently closed — please schedule for later.</p>}
                 <div className="flex justify-between">
                   <Button variant="ghost" onClick={() => setStep(2)}>Back</Button>
                   <Button disabled={!canPlace || submitting} onClick={placeOrder}>
@@ -218,6 +243,7 @@ export default function DeliveryPage() {
         </div>
         </RequireCustomer>
       </main>
+      {timeDialog && <FulfillmentDialog open mode="delivery" hours={hours} onClose={() => setTimeDialog(false)} onConfirm={(v) => { setSchedule(v); setTimeDialog(false); }} />}
       <Footer />
     </div>
   );

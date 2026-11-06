@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { useCart } from "@/context/CartContext";
+import { CouponBox } from "@/components/menu/CouponBox";
 
 interface Props {
   currencySymbol?: string;
@@ -50,21 +51,7 @@ export function CartSummary({ currencySymbol = "₹", showCoupon = true, onApply
         ))}
       </div>
 
-      {showCoupon && (
-        <div className="flex gap-2">
-          <div className="relative flex-1">
-            <Tag className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-            <Input placeholder="Coupon code" className="pl-7 h-9 text-sm"
-              defaultValue={cart.charges.couponCode ?? ""}
-              onBlur={(e) => onApplyCoupon?.(e.target.value)}
-            />
-          </div>
-          <Button variant="outline" size="sm" onClick={() => {
-            const el = document.querySelector<HTMLInputElement>('input[placeholder="Coupon code"]');
-            onApplyCoupon?.(el?.value ?? "");
-          }}>Apply</Button>
-        </div>
-      )}
+      {showCoupon && cart.restaurantId && <CouponBox restaurantId={cart.restaurantId} orderAmount={cart.totals.subtotal} orderType={cart.mode} applied={cart.charges.couponCode ? { code: cart.charges.couponCode, discount: cart.charges.couponDiscount ?? 0, amount: cart.totals.subtotal } : null} onChange={(c) => cart.setCharges({ couponCode: c?.code, couponDiscount: c?.discount ?? 0 })} />}
 
       <Separator />
       <div className="text-sm space-y-1">

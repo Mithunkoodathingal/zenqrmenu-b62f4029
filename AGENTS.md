@@ -1,3 +1,4 @@
 - Unshipped backend endpoints are called only through `src/lib/api/planned.ts`; 404/405/501 becomes `NotAvailableYet` and screens render `ServerPending` — never mock data.
 - Customer accounts are Django Users with a CustomerProfile (customers app); customer tokens live in localStorage key zen_customer_session and are sent only on customer calls and order create — keeps owner and customer roles separate.
 - TEMPORARY: `src/lib/demo/` holds user-requested demo data (demo diner account, Kozhikode restaurants) behind `DEMO_ENABLED`; hooks live in planned.ts, restaurantApi fetchPublicMenu, orderApi, reviews publicList. Delete the folder and hooks once the real backend ships.
+- Public checkout hours come from restaurant-scoped public details, never owner settings; shared fulfillment utilities validate slots and the menu transfers its basket into the shared checkout cart to preserve add-ons and mode switching.

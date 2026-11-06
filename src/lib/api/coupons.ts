@@ -1,3 +1,5 @@
+import { customerSession } from "./planned";
+import { canUseCustomerBenefits } from "@/lib/customerRules";
 import { apiClient, ApiError } from "@/lib/apiClient";
 
 // Django: restaurant/views/lovable_features.py (Coupon*APIView)
@@ -118,6 +120,8 @@ export const couponsApi = {
       items?: { price: number; quantity: number }[];
     },
   ): Promise<CouponValidation> => {
+    const session = customerSession.get();
+    if (!canUseCustomerBenefits(session)) throw new Error("Sign in with a verified customer account to use coupons.");
     if (restaurant_id === undefined || restaurant_id === null || restaurant_id === "") {
       return { valid: false, reason: "Restaurant is required to check a coupon." };
     }
@@ -125,7 +129,7 @@ export const couponsApi = {
       const res = await apiClient.post<{ discount_amount: string | number }>(
         P.validate(restaurant_id),
         { code, order_amount, ...extra },
-        { auth: false },
+        { auth: false, headers: { Authorization: `Bearer ${session?.access}` } },
       );
       return { valid: true, discount: Number(res.discount_amount ?? 0) };
     } catch (e) {

@@ -1,3 +1,6 @@
+import { Link, useLocation } from "react-router-dom";
+import { customerSession } from "@/lib/api/planned";
+import { canUseCustomerBenefits } from "@/lib/customerRules";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,12 +29,15 @@ interface Props {
  * the applied coupon is re-validated; if the backend rejects it, it is removed.
  */
 export function CouponBox({ restaurantId, orderAmount, orderType = "dinein", customerPhone, applied, onChange }: Props) {
+  const location = useLocation();
+  const eligible = canUseCustomerBenefits(customerSession.get());
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const reqId = useRef(0);
 
   const validate = async (rawCode: string) => {
+    if (!eligible) { onChange(null); return; }
     const c = rawCode.trim().toUpperCase();
     if (!c) { setError("Enter a coupon code."); return; }
     if (c.length > 50) { setError("Coupon code is too long."); return; }
@@ -66,6 +72,8 @@ export function CouponBox({ restaurantId, orderAmount, orderType = "dinein", cus
     validate(applied.code);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [orderAmount]);
+
+  if (!eligible) return <Button asChild variant="outline" className="mb-3 w-full"><Link to={`/account/login?next=${encodeURIComponent(location.pathname + location.search)}`}><Tag className="h-4 w-4 mr-2" />Sign in to use coupons</Link></Button>;
 
   if (applied) {
     return (

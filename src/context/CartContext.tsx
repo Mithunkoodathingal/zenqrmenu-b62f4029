@@ -31,6 +31,7 @@ export interface CartCharges {
 }
 
 interface CartState {
+  fulfillment?: { schedule?: import("@/components/customer/ScheduledOrderPicker").ScheduleChoice; address?: import("@/lib/api/planned").CustomerAddress | null; instructions?: string; utensils?: boolean };
   restaurantId: number | null;
   restaurantName?: string;
   mode: OrderMode;
@@ -51,6 +52,7 @@ function load(): CartState {
 }
 
 interface CartCtxValue extends CartState {
+  setFulfillment: (v: NonNullable<CartState["fulfillment"]>) => void;
   addItem: (item: CartItem) => void;
   updateQty: (id: string | number, variantId: string | undefined, qty: number) => void;
   updateNotes: (id: string | number, notes: string) => void;
@@ -109,6 +111,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const value: CartCtxValue = {
     ...state,
+    setFulfillment: (v) => setState((s) => ({ ...s, fulfillment: { ...s.fulfillment, ...v } })),
     totals,
     addItem: (item) => setState((s) => {
       const k = itemKey(item.id, item.variantId);

@@ -65,6 +65,15 @@ export const deliveryApi = {
 };
 
 export interface NearbyRestaurant {
+  latitude?: number | null;
+  longitude?: number | null;
+  cuisine?: string[];
+  is_open?: boolean;
+  href?: string;
+  address?: string;
+  working_hours?: import("@/lib/workingHours").WorkingHours | null;
+  offers?: string[];
+  catering_available?: boolean;
   id: number;
   name: string;
   logo?: string | null;

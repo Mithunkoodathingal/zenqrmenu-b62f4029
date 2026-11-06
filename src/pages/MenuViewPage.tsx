@@ -1,7 +1,15 @@
+import { useCart as useSharedCart } from "@/context/CartContext";
+import { ServiceSelector, type ServiceMode } from "@/components/customer/ServiceSelector";
+import { usePublicRestaurant } from "@/hooks/usePublicRestaurant";
+import { FulfillmentDialog } from "@/components/customer/FulfillmentDialog";
+import type { ScheduleChoice } from "@/components/customer/ScheduledOrderPicker";
+import { ServerPending } from "@/components/common/ServerPending";
+import { customerSession } from "@/lib/api/planned";
+import { canUseCustomerBenefits } from "@/lib/customerRules";
 import { AddonPicker, type MenuAddon } from "@/components/menu/AddonPicker";
 import { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { useSearchParams, useParams } from "react-router-dom";
+import { useSearchParams, useParams, useNavigate } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -128,6 +136,12 @@ const MenuViewPage = () => {
   const { t } = useTranslation();
   const { tableId: routeTableId } = useParams();
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const sharedCart = useSharedCart();
+  const serviceParam = searchParams.get("service");
+  const [service, setService] = useState<ServiceMode | "dinein">(serviceParam === "pickup" || serviceParam === "delivery" || serviceParam === "catering" ? serviceParam : "dinein");
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const [schedule, setSchedule] = useState<ScheduleChoice>(() => searchParams.get("date") && searchParams.get("time") ? { mode: "later", date: searchParams.get("date") ?? "", time: searchParams.get("time") ?? "" } : { mode: "asap" });
   const tableId = routeTableId || searchParams.get("table") || "";
 
   const [activeCategory, setActiveCategory] = useState<number | "all">("all");
@@ -196,6 +210,7 @@ const MenuViewPage = () => {
   };
 
   const { data: menuData, isLoading, isError, error } = usePublicMenu(tableId || null);
+  const publicRestaurant = usePublicRestaurant(menuData?.restaurant.id ?? 0);
 
   // Build the set of strings to translate for the current menu data
   const translatableStrings = useMemo(() => {
@@ -374,6 +389,17 @@ const MenuViewPage = () => {
   const placeOrder = async () => {
     if (cart.length === 0) return;
 
+    if (service === "catering") return;
+    if (service !== "dinein") {
+      sharedCart.setRestaurant(Number(menuData.restaurant.id), menuData.restaurant.name);
+      sharedCart.clear();
+      sharedCart.setMode(service);
+      cart.forEach((c) => sharedCart.addItem({ id: c.id, name: c.name, price: c.price - c.addons.reduce((n, a) => n + a.price, 0), quantity: c.quantity, variantId: c.key, addons: c.addons.map((a) => ({ ...a, id: String(a.id) })) }));
+      const params = new URLSearchParams({ restaurant: String(menuData.restaurant.id) });
+      if (schedule.mode === "later") { params.set("date", schedule.date); params.set("time", schedule.time); }
+      navigate(`/${service}?${params}`);
+      return;
+    }
     setIsPlacing(true);
     try {
       const newOrder = await createOrder({
@@ -388,7 +414,7 @@ const MenuViewPage = () => {
         })),
         // Backend order create does not accept a coupon yet; DRF ignores unknown
         // keys, so this is forward-compatible and never changes the stored total.
-        ...(appliedCoupon ? { coupon_code: appliedCoupon.code } : {}),
+        ...(appliedCoupon && canUseCustomerBenefits(customerSession.get()) ? { coupon_code: appliedCoupon.code } : {}),
       } as Parameters<typeof createOrder>[0]);
       setOrderPlaced(true);
       if (newOrder) {
@@ -456,6 +482,8 @@ const MenuViewPage = () => {
         onClose={() => setAddonItem(null)}
         onConfirm={(addons) => { if (addonItem) addLine(addonItem, addons); setAddonItem(null); }}
       />
+      {service !== "dinein" && <div className="max-w-lg mx-auto px-4 py-4 space-y-3"><ServiceSelector value={service} catering onChange={(v) => { setService(v); setDetailsOpen(v !== "catering"); }} />{service === "catering" ? <ServerPending feature="Catering orders" endpoint="Catering order support" /> : <Button variant="outline" className="w-full" onClick={() => setDetailsOpen(true)}>{schedule.mode === "asap" ? "Select date and time" : `${schedule.date} · ${schedule.time}`}</Button>}</div>}
+      {detailsOpen && service !== "dinein" && service !== "catering" && <FulfillmentDialog open mode={service} hours={publicRestaurant.data?.working_hours} onClose={() => setDetailsOpen(false)} onConfirm={(v) => { setSchedule(v); setDetailsOpen(false); }} />}
       {/* Cover Photo with overlapping logo */}
       <div className="relative">
         {restaurant.cover_image ? (
@@ -899,12 +927,12 @@ const MenuViewPage = () => {
                       variant="hero"
                       className="w-full py-6 text-base mt-2"
                       onClick={placeOrder}
-                      disabled={isPlacing}
+                      disabled={isPlacing || service === "catering"}
                     >
                       {isPlacing ? (
                         <><Loader2 className="h-5 w-5 mr-2 animate-spin" /> {t("pages.menuView.placing")}</>
                       ) : (
-                        <><Send className="h-5 w-5 mr-2" /> {t("pages.menuView.placeOrder")}</>
+                        <><Send className="h-5 w-5 mr-2" /> {service === "dinein" ? t("pages.menuView.placeOrder") : "Continue to review order"}</>
                       )}
                     </Button>
                   </>

@@ -6,6 +6,7 @@
 import type { PublicMenuData } from "@/lib/restaurantApi";
 import type { NearbyRestaurant } from "@/lib/api/delivery";
 import type { CustomerMe, CustomerAddress, CustomerOrderSummary } from "@/lib/api/planned";
+import { DEFAULT_WORKING_HOURS, isRestaurantOpen } from "@/lib/workingHours";
 
 export const DEMO_ENABLED = true;
 
@@ -85,15 +86,16 @@ function haversine(aLat: number, aLng: number, bLat: number, bLng: number) {
 }
 
 /** Distances are from the diner; if the diner is far from Kozhikode, from the city centre. */
-export function demoNearby(lat: number, lng: number): (NearbyRestaurant & { cuisine: string[]; is_open: boolean; href: string })[] {
-  const far = haversine(lat, lng, KOZHIKODE.latitude, KOZHIKODE.longitude) > 30;
-  const o = far ? KOZHIKODE : { latitude: lat, longitude: lng };
+export function demoNearby(lat: number, lng: number): NearbyRestaurant[] {
+  const o = { latitude: lat, longitude: lng };
   return R.map((r) => ({
     id: DEMO_REST_BASE + r.n, name: r.name, logo: null, cover_image: null,
     distance_km: Math.round(haversine(o.latitude, o.longitude, r.lat, r.lng) * 10) / 10,
     inside_delivery_area: true, free_delivery_km: 3, charge_per_extra_km: 10, minimum_delivery_order: 150,
     pickup_available: true, delivery_available: true, average_prep_minutes: r.prep, rating: r.rating, currency_symbol: "₹",
-    cuisine: r.cuisines, is_open: true, href: `/menu/${demoTableIdFor(r.n)}`,
+    latitude: r.lat, longitude: r.lng, address: `${r.area}, Kozhikode`, working_hours: DEFAULT_WORKING_HOURS,
+    cuisine: r.cuisines, is_open: isRestaurantOpen(DEFAULT_WORKING_HOURS).open, catering_available: r.n === 1 || r.n === 4,
+    offers: r.n === 1 ? ["Demo offer: 10% off selected meals"] : [], href: `/menu/${demoTableIdFor(r.n)}`,
   })).sort((a, b) => a.distance_km - b.distance_km);
 }
 

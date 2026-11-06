@@ -61,6 +61,7 @@ const co = () => {
 };
 
 const realApi = {
+  publicRestaurant: (id: number) => planned("/api/public/restaurants/{id}/", () => http.get<NearbyRestaurant>(`/api/public/restaurants/${id}/`, { skipAuth: true })),
   // Customer auth (email OTP — approved decision)
   requestEmailOtp: (email: string) =>
     planned(`${CUST}/auth/email/request-otp/`, () => http.post<{ detail: string }>(`${CUST}/auth/email/request-otp/`, { email }, { skipAuth: true })),
@@ -172,6 +173,10 @@ export const plannedApi: typeof realApi = {
     if (!isDemoSession()) return realApi.submitVerifiedReview(orderId, body);
     save((s) => { s.orders = s.orders.map((o) => (o.id === orderId ? { ...o, reviewed: true, can_review: false } : o)); });
     return later(undefined as never);
+  },
+  publicRestaurant: (id) => {
+    const demo = demoNearby(11.2588, 75.7804).find((r) => r.id === id);
+    return demo ? later(demo) : realApi.publicRestaurant(id);
   },
   nearby: async (lat, lng, radius) => {
     if (!DEMO_ENABLED) return realApi.nearby(lat, lng, radius);

@@ -19,6 +19,9 @@ export interface CreateOrderPayload {
   customer_note?: string;
   address_id?: number;
   scheduled_time?: string;
+  utensils_needed?: boolean;
+  tip_amount?: number;
+  tip_recipient?: "driver" | "restaurant";
   customer_name?: string;
   customer_phone?: string;
   items: OrderItemPayload[];

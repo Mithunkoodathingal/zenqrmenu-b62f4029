@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
-import { generateSlots, type WorkingHours } from "@/lib/workingHours";
+import { generateSlots, isRestaurantOpen, type WorkingHours } from "@/lib/workingHours";
 
 export type ScheduleChoice = { mode: "asap" } | { mode: "later"; date: string; time: string };
 
@@ -30,6 +30,7 @@ export function ScheduledOrderPicker({ hours, value, onChange, leadMinutes = 30 
       <div className="grid grid-cols-2 gap-2">
         <Button
           type="button" variant={value.mode === "asap" ? "default" : "outline"}
+          disabled={!!hours && !isRestaurantOpen(hours).open}
           onClick={() => onChange({ mode: "asap" })}
           className="justify-start gap-2"
         >
@@ -75,14 +76,15 @@ export function ScheduledOrderPicker({ hours, value, onChange, leadMinutes = 30 
                 {slots.map((s) => {
                   const active = value.mode === "later" && value.time === s;
                   return (
-                    <button
+                    <Button
                       key={s} type="button"
+                      variant={active ? "default" : "outline"}
                       onClick={() => onChange({ mode: "later", date: format(date, "yyyy-MM-dd"), time: s })}
                       className={cn(
                         "text-xs rounded-md border px-2 py-1.5 transition-colors",
                         active ? "bg-primary text-primary-foreground border-primary" : "hover:border-primary/40"
                       )}
-                    >{s}</button>
+                    >{s}</Button>
                   );
                 })}
               </div>

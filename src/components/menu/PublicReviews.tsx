@@ -1,3 +1,7 @@
+import { Link, useLocation } from "react-router-dom";
+import { customerSession, isNotAvailable } from "@/lib/api/planned";
+import { ServerPending } from "@/components/common/ServerPending";
+import { canUseCustomerBenefits } from "@/lib/customerRules";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { Star, Loader2, MessageSquare } from "lucide-react";
@@ -27,6 +31,9 @@ function Stars({ value, size = 4 }: { value: number; size?: number }) {
 }
 
 export function PublicReviews({ restaurantId, lastOrderId }: { restaurantId: number | string; lastOrderId?: number }) {
+  const location = useLocation();
+  const eligible = canUseCustomerBenefits(customerSession.get());
+  const [pending, setPending] = useState<string | null>(null);
   const [data, setData] = useState<PublicReviewList | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
@@ -50,6 +57,7 @@ export function PublicReviews({ restaurantId, lastOrderId }: { restaurantId: num
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!eligible) return;
     const parsed = schema.safeParse({ rating, customer_name: name, customer_email: email, comment });
     if (!parsed.success) {
       const errs: Record<string, string> = {};
@@ -71,6 +79,7 @@ export function PublicReviews({ restaurantId, lastOrderId }: { restaurantId: num
       setOpen(false); setRating(0); setName(""); setEmail(""); setComment("");
       load();
     } catch (err) {
+      if (isNotAvailable(err)) setPending(err.endpoint);
       toast.error(err instanceof Error ? err.message : "Couldn't submit your review. Please try again.");
     } finally {
       setSubmitting(false);
@@ -94,7 +103,10 @@ export function PublicReviews({ restaurantId, lastOrderId }: { restaurantId: num
         </Button>
       </div>
 
-      {open && (
+      {pending && <ServerPending feature="Verified order reviews" endpoint={pending} />}
+      {open && !eligible && <Button asChild variant="outline" className="mb-4 w-full"><Link to={`/account/login?next=${encodeURIComponent(location.pathname + location.search)}`}>Sign in to review your order</Link></Button>}
+      {open && eligible && !lastOrderId && <Button asChild variant="outline" className="mb-4 w-full"><Link to="/account">Choose a completed order to review</Link></Button>}
+      {open && eligible && !!lastOrderId && (
         <Card className="p-4 mb-4">
           <form onSubmit={submit} className="space-y-3" noValidate>
             <div>

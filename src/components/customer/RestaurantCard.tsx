@@ -10,9 +10,10 @@ interface Props {
   favorite?: boolean;
   onFavorite?: (id: number) => void;
   href?: string;
+  onSelect?: () => void;
 }
 
-export function RestaurantCard({ r, favorite, onFavorite, href }: Props) {
+export function RestaurantCard({ r, favorite, onFavorite, href, onSelect }: Props) {
   const sym = r.currency_symbol ?? "₹";
   const link = href ?? `/menu?restaurant=${r.id}`;
   const eta = Math.max(15, Math.round(r.average_prep_minutes + r.distance_km * 3));
@@ -20,26 +21,26 @@ export function RestaurantCard({ r, favorite, onFavorite, href }: Props) {
 
   return (
     <Card className="overflow-hidden group hover:shadow-lg transition-shadow">
-      <Link to={link} className="block">
+      <Link to={link} onClick={onSelect ? (e) => { e.preventDefault(); onSelect(); } : undefined} className="block">
         <div className="relative h-32 sm:h-36 bg-muted">
           {r.cover_image ? (
             <img src={r.cover_image} alt={r.name} className="h-full w-full object-cover" loading="lazy" />
           ) : (
             <div className="h-full w-full bg-gradient-to-br from-primary/20 to-primary/5" />
           )}
-          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-2">
+          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-foreground/60 to-transparent p-2">
             <div className="flex items-center gap-1 flex-wrap">
               {r.is_open !== false && (
-                <Badge className="bg-green-500 text-white border-0 text-[10px]">Open</Badge>
+                <Badge className="bg-primary text-primary-foreground border-0 text-[10px]">Open</Badge>
               )}
               {r.is_open === false && (
                 <Badge variant="destructive" className="text-[10px]">Closed</Badge>
               )}
               {freeDelivery && r.delivery_available && (
-                <Badge className="bg-emerald-500 text-white border-0 text-[10px]">Free Delivery</Badge>
+                <Badge className="bg-secondary text-secondary-foreground border-0 text-[10px]">Free Delivery</Badge>
               )}
               {r.premium && (
-                <Badge className="bg-amber-500 text-white border-0 text-[10px] gap-0.5">
+                <Badge className="bg-accent text-accent-foreground border-0 text-[10px] gap-0.5">
                   <Sparkles className="h-2.5 w-2.5" /> Premium
                 </Badge>
               )}
@@ -55,20 +56,21 @@ export function RestaurantCard({ r, favorite, onFavorite, href }: Props) {
               className="absolute top-2 left-2 h-8 w-8 rounded-full bg-background/90 flex items-center justify-center shadow"
               aria-label="Favorite"
             >
-              <Heart className={cn("h-4 w-4", favorite ? "fill-red-500 text-red-500" : "text-muted-foreground")} />
+              <Heart className={cn("h-4 w-4", favorite ? "fill-primary text-primary" : "text-muted-foreground")} />
             </button>
           )}
         </div>
       </Link>
       <div className="p-3 space-y-2">
         <div className="flex items-start justify-between gap-2">
-          <Link to={link} className="font-semibold hover:text-primary line-clamp-1">{r.name}</Link>
+          <Link to={link} onClick={onSelect ? (e) => { e.preventDefault(); onSelect(); } : undefined} className="font-semibold hover:text-primary line-clamp-1">{r.name}</Link>
           {r.rating != null && (
-            <span className="inline-flex items-center gap-0.5 text-xs font-medium bg-green-600 text-white rounded px-1.5 py-0.5">
-              <Star className="h-3 w-3 fill-white" /> {r.rating.toFixed(1)}
+            <span className="inline-flex items-center gap-0.5 text-xs font-medium bg-primary text-primary-foreground rounded px-1.5 py-0.5">
+              <Star className="h-3 w-3 fill-primary-foreground" /> {r.rating.toFixed(1)}
             </span>
           )}
         </div>
+        <p className="text-xs text-muted-foreground">{r.cuisine?.join(" · ")}</p>
         <div className="flex items-center gap-3 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1"><MapPin className="h-3 w-3" /> {r.distance_km.toFixed(1)} km</span>
           <span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" /> ~{eta} min</span>

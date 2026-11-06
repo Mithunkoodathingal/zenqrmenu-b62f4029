@@ -1,4 +1,10 @@
-import { useMemo, useState } from "react";
+import { usePublicRestaurant } from "@/hooks/usePublicRestaurant";
+import { ServiceSelector } from "@/components/customer/ServiceSelector";
+import { OrderExtras } from "@/components/customer/OrderExtras";
+import { FulfillmentDialog } from "@/components/customer/FulfillmentDialog";
+import { validSchedule, tipRecipient } from "@/lib/fulfillment";
+import { Textarea } from "@/components/ui/textarea";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowRight, MapPin, Loader2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
@@ -30,7 +36,8 @@ export default function PickupPage() {
   const navigate = useNavigate();
   const [sp] = useSearchParams();
   const restaurantId = Number(sp.get("restaurant") ?? cart.restaurantId ?? 0);
-  const { data: hours } = useWorkingHours();
+  const restaurantQuery = usePublicRestaurant(restaurantId);
+  const hours = restaurantQuery.data?.working_hours;
 
   const [step, setStep] = useState(0);
   const profile = useMemo(() => loadProfile(), []);
@@ -38,15 +45,23 @@ export default function PickupPage() {
   const [name, setName] = useState(me?.name || profile.name || "");
   const [phone, setPhone] = useState(me?.phone || profile.phone || profile.savedPhones[0] || "");
   const [email, setEmail] = useState(me?.email || profile.email || profile.savedEmails[0] || "");
-  const [schedule, setSchedule] = useState<ScheduleChoice>({ mode: "asap" });
+  const [schedule, setSchedule] = useState<ScheduleChoice>(() => sp.get("date") && sp.get("time") ? { mode: "later", date: sp.get("date") ?? "", time: sp.get("time") ?? "" } : cart.fulfillment?.schedule ?? { mode: "asap" });
+  const [utensils, setUtensils] = useState(cart.fulfillment?.utensils ?? false);
+  const [instructions, setInstructions] = useState(cart.fulfillment?.instructions ?? "");
+  useEffect(() => { cart.setFulfillment({ schedule, utensils }); }, [schedule, utensils]);
+  const [timeDialog, setTimeDialog] = useState(false);
+  useEffect(() => { if (hours && !isRestaurantOpen(hours).open && schedule.mode === "asap") setTimeDialog(true); }, [hours]);
+  useEffect(() => { cart.setMode("pickup"); }, []);
+  const switchMode = (next: string) => { if (next === "pickup") return; cart.setMode(next === "delivery" ? "delivery" : "pickup"); cart.setCharges({ tip: 0, delivery: 0 }); navigate(`/${next}?restaurant=${restaurantId}`); };
   const [submitting, setSubmitting] = useState(false);
 
   const open = isRestaurantOpen(hours);
   const canContinue0 = name.trim() && phone.trim().length >= 8;
   const canContinue1 = schedule.mode === "asap" || (schedule.mode === "later" && !!schedule.time);
-  const canPlace = cart.items.length > 0 && open.open;
+  const canPlace = cart.items.length > 0 && validSchedule(hours, schedule);
 
   const placeOrder = async () => {
+    if (!canPlace) return;
     setSubmitting(true);
     rememberContact(phone, email);
     try {
@@ -58,6 +73,10 @@ export default function PickupPage() {
         customer_phone: phone.trim(),
         customer_email: email.trim() || undefined,
         scheduled_time: scheduleToIso(schedule),
+        utensils_needed: utensils,
+        tip_amount: cart.totals.tip,
+        tip_recipient: tipRecipient("pickup"),
+        customer_note: instructions.trim() || undefined,
         items: cartToOrderItems(cart.items),
       } as Parameters<typeof createOrder>[0]);
       cart.clear();
@@ -107,12 +126,16 @@ export default function PickupPage() {
             )}
             {step === 2 && (
               <Card className="p-4 space-y-3">
-                <h2 className="font-semibold">Review & place order</h2>
+                <h2 className="font-semibold">Review your order</h2>
+                <ServiceSelector value="pickup" onChange={switchMode} />
+                <p className="text-sm font-medium">{restaurantQuery.data?.name ?? cart.restaurantName ?? `Restaurant #${restaurantId}`}</p>
+                <Button variant="outline" onClick={() => setTimeDialog(true)}>{schedule.mode === "asap" ? "ASAP · Change time" : `${schedule.date} · ${schedule.time} · Change`}</Button>
+                <OrderExtras mode="pickup" utensils={utensils} onUtensils={setUtensils} tip={cart.totals.tip} onTip={(tip) => cart.setCharges({ tip })} subtotal={cart.totals.subtotal} />
                 <p className="text-sm text-muted-foreground">
                   Pickup {schedule.mode === "asap" ? "ASAP" : `on ${schedule.date} at ${schedule.time}`}
                 </p>
                 <p className="text-sm"><span className="text-muted-foreground">Contact:</span> {name} · {phone}</p>
-                {!open.open && <p className="text-xs text-red-600">Restaurant is currently closed — please schedule for later.</p>}
+                {!validSchedule(hours, schedule) && <p className="text-xs text-red-600">Restaurant is currently closed — please schedule for later.</p>}
                 <div className="flex justify-between">
                   <Button variant="ghost" onClick={() => setStep(1)}>Back</Button>
                   <Button disabled={!canPlace || submitting} onClick={placeOrder}>
@@ -132,6 +155,7 @@ export default function PickupPage() {
         </div>
         </RequireCustomer>
       </main>
+      {timeDialog && <FulfillmentDialog open mode="pickup" hours={hours} onClose={() => setTimeDialog(false)} onConfirm={(v) => { setSchedule(v); setTimeDialog(false); }} />}
       <Footer />
     </div>
   );

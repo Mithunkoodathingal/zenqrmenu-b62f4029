@@ -1,5 +1,5 @@
-import { useEffect } from "react";
-import { MapContainer, TileLayer, Marker, Circle, Polygon, useMap, useMapEvents } from "react-leaflet";
+import { useEffect, type ReactNode } from "react";
+import { MapContainer, TileLayer, Marker, Circle, Polygon, Popup, useMap, useMapEvents } from "react-leaflet";
 import "./leafletSetup";
 import { cn } from "@/lib/utils";
 
@@ -30,6 +30,7 @@ export interface MapMarker {
   latitude: number;
   longitude: number;
   label?: string;
+  popup?: ReactNode;
   draggable?: boolean;
   onDragEnd?: (lat: number, lng: number) => void;
 }
@@ -123,7 +124,7 @@ export function RestaurantMap({
                 m.onDragEnd?.(ll.lat, ll.lng);
               },
             }}
-          />
+          >{(m.popup || m.label) && <Popup>{m.popup || m.label}</Popup>}</Marker>
         ))}
       </MapContainer>
     </div>

@@ -1,5 +1,11 @@
 # Roadmap — Backend audit & integration
 
+## Current discovery and checkout request
+- [ ] Require customer sign-in for coupons and reviews; verify guest rejection.
+- [ ] Map above filters, service selectors, cuisine icons and restaurant pin details.
+- [ ] Restaurant-scoped hours and pickup/delivery details, with next available scheduling.
+- [ ] Review order mode switching, utensils and recipient-specific tips; verify flows.
+
 - [x] Audit frontend + GitHub backend; gap matrix (see backend ZIP `LOVABLE_AUDIT.md`)
 - [x] Module 1: Coupons (BOGO, per-user limit, weekdays) + Reviews moderation — backend + frontend
 - [ ] Module 2: Inventory (stock, history, purchases) + order print-status

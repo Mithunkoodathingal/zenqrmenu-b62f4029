@@ -1,3 +1,5 @@
+import { customerSession, plannedApi } from "./planned";
+import { canUseCustomerBenefits } from "@/lib/customerRules";
 import { isDemoRestaurant, demoReviews } from "@/lib/demo/demoData";
 import { apiClient } from "@/lib/apiClient";
 
@@ -104,7 +106,11 @@ export const reviewsApi = {
     };
   },
   submit: async (restaurantId: string | number, payload: { rating: number; comment?: string; customer_name?: string; customer_email?: string; order_id?: number | string }) => {
-    const res = await apiClient.post<{ review: BackendReview }>(P.publicList(restaurantId), payload, { auth: false });
-    return fromBackend(res.review);
+    if (!canUseCustomerBenefits(customerSession.get())) throw new Error("Sign in with a verified customer account to review an order.");
+    const orderId = Number(payload.order_id);
+    if (!orderId) throw new Error("Choose a completed order from your account to review.");
+    const eligibility = await plannedApi.reviewEligibility(orderId);
+    if (!eligibility.eligible) throw new Error(eligibility.reason || "This order is not eligible for a review.");
+    return plannedApi.submitVerifiedReview(orderId, { rating: payload.rating, comment: payload.comment ?? "" });
   },
 };

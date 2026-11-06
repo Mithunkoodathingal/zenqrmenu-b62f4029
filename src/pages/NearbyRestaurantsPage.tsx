@@ -1,4 +1,12 @@
 import { useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { RestaurantMap } from "@/components/maps/RestaurantMap";
+import { ServiceSelector, type ServiceMode } from "@/components/customer/ServiceSelector";
+import { CuisineIcon } from "@/components/customer/CuisineIcon";
+import { FulfillmentDialog } from "@/components/customer/FulfillmentDialog";
+import type { NearbyRestaurant } from "@/lib/api/delivery";
+import { isRestaurantOpen } from "@/lib/workingHours";
+import type { ScheduleChoice } from "@/components/customer/ScheduledOrderPicker";
 import { useQuery } from "@tanstack/react-query";
 import { Loader2, MapPin, SlidersHorizontal } from "lucide-react";
 import { Card } from "@/components/ui/card";
@@ -22,6 +30,20 @@ import { DEMO_ENABLED, KOZHIKODE } from "@/lib/demo/demoData";
 type SortKey = "distance" | "eta" | "rating";
 
 export default function NearbyRestaurantsPage() {
+  const navigate = useNavigate();
+  const [service, setService] = useState<ServiceMode>("pickup");
+  const [selected, setSelected] = useState<{ restaurant: NearbyRestaurant; mode: "pickup" | "delivery" } | null>(null);
+  const start = (r: NearbyRestaurant, mode: ServiceMode) => {
+    if (mode === "catering") { navigate(`${r.href ?? `/menu?restaurant=${r.id}`}${r.href?.includes("?") ? "&" : "?"}service=catering`); return; }
+    setSelected({ restaurant: r, mode });
+  };
+  const confirm = (schedule: ScheduleChoice) => {
+    if (!selected) return;
+    const r = selected.restaurant;
+    const params = new URLSearchParams({ service: selected.mode });
+    if (schedule.mode === "later") { params.set("date", schedule.date); params.set("time", schedule.time); }
+    navigate(`${r.href ?? `/menu?restaurant=${r.id}`}${r.href?.includes("?") || !r.href ? "&" : "?"}${params}`);
+  };
   const { request, loading: locLoading, error: locError } = useCurrentLocation();
   const [location, setLocation] = useState<Coords | null>(() =>
     DEMO_ENABLED && new URLSearchParams(window.location.search).get("q") ? ({ ...KOZHIKODE } as Coords) : null);
@@ -39,7 +61,7 @@ export default function NearbyRestaurantsPage() {
     queryKey: ["nearby-restaurants", location?.latitude, location?.longitude, sort],
     enabled: !!location,
     retry: false,
-    queryFn: () => plannedApi.nearby(location!.latitude, location!.longitude, 50),
+    queryFn: () => location ? plannedApi.nearby(location.latitude, location.longitude, 50) : Promise.resolve([]),
   });
 
   const favorites = useMemo(() => loadProfile().favoriteRestaurants, [favVersion]);
@@ -47,17 +69,20 @@ export default function NearbyRestaurantsPage() {
   const items = useMemo(() => {
     const list = nearbyQuery.data ?? [];
     return list.filter((r) => {
-      if (search && !r.name.toLowerCase().includes(search.toLowerCase())) return false;
+      if (search && !`${r.name} ${(r.cuisine ?? []).join(" ")}`.toLowerCase().includes(search.toLowerCase())) return false;
       if (r.distance_km > radius) return false;
-      if (openOnly && (r as any).is_open === false) return false;
-      if (cuisine !== "all" && !(r as any).cuisine?.includes(cuisine)) return false;
+      if (openOnly && (r.working_hours ? !isRestaurantOpen(r.working_hours).open : r.is_open === false)) return false;
+      if (cuisine !== "all" && !r.cuisine?.includes(cuisine)) return false;
+      if (service === "pickup" && !r.pickup_available) return false;
+      if (service === "delivery" && !r.delivery_available) return false;
+      if (service === "catering" && !r.catering_available) return false;
       return true;
-    });
-  }, [nearbyQuery.data, search, radius, openOnly, cuisine]);
+    }).sort((a, b) => sort === "rating" ? (b.rating ?? 0) - (a.rating ?? 0) : sort === "eta" ? (a.average_prep_minutes + a.distance_km * 3) - (b.average_prep_minutes + b.distance_km * 3) : a.distance_km - b.distance_km);
+  }, [nearbyQuery.data, search, radius, openOnly, cuisine, service, sort]);
 
   const cuisines = useMemo(() => {
     const set = new Set<string>();
-    (nearbyQuery.data ?? []).forEach((r) => (r as any).cuisine?.forEach((c: string) => set.add(c)));
+    (nearbyQuery.data ?? []).forEach((r) => r.cuisine?.forEach((c: string) => set.add(c)));
     return Array.from(set);
   }, [nearbyQuery.data]);
 
@@ -68,7 +93,7 @@ export default function NearbyRestaurantsPage() {
       <main className="flex-1 container py-6 space-y-6">
         <header className="space-y-2">
           <h1 className="text-2xl sm:text-3xl font-bold">Restaurants Near You</h1>
-          <p className="text-muted-foreground text-sm">Order pickup or delivery from restaurants nearby.</p>
+          <ServiceSelector value={service} onChange={setService} catering />
         </header>
 
         {!location && (
@@ -90,7 +115,9 @@ export default function NearbyRestaurantsPage() {
 
         {location && (
           <>
-            <Card className="p-4 grid gap-4 lg:grid-cols-[1fr_auto_auto_auto] items-end">
+            <RestaurantMap center={location} zoom={14} height={380} followCenter markers={items.flatMap((r) => r.latitude != null && r.longitude != null ? [{ id: String(r.id), latitude: r.latitude, longitude: r.longitude, label: r.name, popup: <div className="space-y-2 min-w-[210px] text-foreground"><h3 className="font-semibold">{r.name}</h3><div className="text-xs text-muted-foreground">{r.distance_km.toFixed(1)} km from your search · {(r.cuisine ?? []).join(" · ")}</div>{r.offers?.map((offer) => <p key={offer} className="text-xs text-primary">{offer}</p>)}<div className="flex flex-wrap gap-1">{r.pickup_available && <Button size="sm" onClick={() => start(r, "pickup")}>Pick-up</Button>}{r.delivery_available && <Button size="sm" variant="outline" onClick={() => start(r, "delivery")}>Delivery</Button>}{r.catering_available && <Button size="sm" variant="outline" onClick={() => start(r, "catering")}>Catering</Button>}</div></div> }] : [])} />
+            <div className="flex flex-wrap gap-2" aria-label="Cuisine filters"><Button variant={cuisine === "all" ? "default" : "outline"} onClick={() => setCuisine("all")}>All cuisines</Button>{cuisines.map((c) => <Button key={c} variant={cuisine === c ? "secondary" : "outline"} className="gap-2 h-12" onClick={() => setCuisine(c)}><CuisineIcon cuisine={c} />{c}</Button>)}</div>
+            <div className="p-0 grid gap-4 lg:grid-cols-[1fr_auto_auto_auto] items-end">
               <div>
                 <Label className="text-xs">Search</Label>
                 <SearchBar value={search} onChange={setSearch} placeholder="Search restaurants…" />
@@ -124,7 +151,7 @@ export default function NearbyRestaurantsPage() {
                 <Switch id="open-only" checked={openOnly} onCheckedChange={setOpenOnly} />
                 <Label htmlFor="open-only" className="text-sm">Open now</Label>
               </div>
-            </Card>
+            </div>
 
             {nearbyQuery.isLoading && (
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -146,7 +173,8 @@ export default function NearbyRestaurantsPage() {
               {items.map((r) => (
                 <RestaurantCard
                   key={r.id} r={r}
-                  href={(r as { href?: string }).href}
+                  href={r.href}
+                  onSelect={() => start(r, service)}
                   favorite={favorites.includes(r.id)}
                   onFavorite={(id) => { toggleFavoriteRestaurant(id); setFavVersion((v) => v + 1); }}
                 />
@@ -155,6 +183,7 @@ export default function NearbyRestaurantsPage() {
           </>
         )}
       </main>
+      {selected && <FulfillmentDialog key={`${selected.restaurant.id}-${selected.mode}`} open onClose={() => setSelected(null)} mode={selected.mode} hours={selected.restaurant.working_hours} onConfirm={confirm} />}
       <Footer />
     </div>
   );
