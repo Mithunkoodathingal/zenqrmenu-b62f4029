@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Loader2, Mail } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -15,6 +15,9 @@ import { notify } from "@/lib/notify";
 
 export default function CustomerLoginPage() {
   const nav = useNavigate();
+  const [sp] = useSearchParams();
+  const next = sp.get("next");
+  const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : "/account";
   const [step, setStep] = useState<"email" | "code">("email");
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
@@ -39,7 +42,7 @@ export default function CustomerLoginPage() {
   const verify = () => run(async () => {
     const res = await plannedApi.verifyEmailOtp(email.trim(), code.trim(), name.trim() || undefined);
     customerSession.set(res);
-    nav("/account");
+    nav(safeNext, { replace: true });
   });
 
   return (

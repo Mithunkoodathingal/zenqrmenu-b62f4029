@@ -17,7 +17,12 @@ import { CartSummary } from "@/components/customer/CartSummary";
 import { CheckoutStepper } from "@/components/customer/CheckoutStepper";
 import { DeliveryInfoCard } from "@/components/customer/DeliveryInfoCard";
 import { OrderTypeBadge } from "@/components/common/OrderType";
-import { CustomerDeliveryPicker, type SavedAddress as PickerAddress } from "@/components/common/CustomerDeliveryPicker";
+import { SavedAddresses, addressCoords } from "@/components/customer/SavedAddresses";
+import { RequireCustomer } from "@/components/customer/RequireCustomer";
+import { customerSession, type CustomerAddress } from "@/lib/api/planned";
+import { createOrder } from "@/lib/orderApi";
+import { cartToOrderItems, scheduleToIso } from "@/lib/checkoutOrder";
+import { notify } from "@/lib/notify";
 import { deliveryApi } from "@/lib/api/delivery";
 import { rememberContact, loadProfile } from "@/lib/customerProfile";
 import { isRestaurantOpen } from "@/lib/workingHours";
@@ -34,10 +39,13 @@ export default function DeliveryPage() {
 
   const [step, setStep] = useState(0);
   const profile = useMemo(() => loadProfile(), []);
-  const [name, setName] = useState(profile.name ?? "");
-  const [phone, setPhone] = useState(profile.phone ?? profile.savedPhones[0] ?? "");
-  const [email, setEmail] = useState(profile.email ?? profile.savedEmails[0] ?? "");
-  const [address, setAddress] = useState<PickerAddress | null>(null);
+  const me = customerSession.get()?.customer;
+  const [name, setName] = useState(me?.name || profile.name || "");
+  const [phone, setPhone] = useState(me?.phone || profile.phone || profile.savedPhones[0] || "");
+  const [email, setEmail] = useState(me?.email || profile.email || profile.savedEmails[0] || "");
+  const [saved, setSaved] = useState<CustomerAddress | null>(null);
+  const coords = saved ? addressCoords(saved) : null;
+  const address = saved && coords ? { ...coords, address: saved.full_address ?? "" } : null;
   const [schedule, setSchedule] = useState<ScheduleChoice>({ mode: "asap" });
   const [submitting, setSubmitting] = useState(false);
 
@@ -83,13 +91,28 @@ export default function DeliveryPage() {
   const canPlace = cart.items.length > 0 && open.open && insideArea && !belowMin;
 
   const placeOrder = async () => {
+    if (!saved) return;
     setSubmitting(true);
     rememberContact(phone, email);
-    // TODO(backend-contract): POST delivery order (customer + address + schedule + quote)
-    setTimeout(() => {
+    try {
+      const order = await createOrder({
+        restaurant: restaurantId,
+        table: null,
+        order_type: "delivery",
+        address_id: saved.id,
+        customer_name: name.trim(),
+        customer_phone: phone.trim(),
+        customer_email: email.trim() || undefined,
+        scheduled_time: scheduleToIso(schedule),
+        items: cartToOrderItems(cart.items),
+      } as Parameters<typeof createOrder>[0]);
       cart.clear();
-      navigate("/payment-success");
-    }, 600);
+      navigate(order?.id ? `/track/${order.id}` : "/account");
+    } catch (e) {
+      notify.error(e instanceof Error ? e.message : "Couldn't place the order. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -107,6 +130,7 @@ export default function DeliveryPage() {
           deliveryEnabled={zone?.enable_delivery !== false}
           pickupEnabled={zone?.enable_pickup !== false}
         />
+        <RequireCustomer what="delivery">
         <CheckoutStepper steps={STEPS} current={step} />
 
         <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
@@ -128,15 +152,9 @@ export default function DeliveryPage() {
             {step === 1 && (
               <div className="space-y-3">
                 <h2 className="font-semibold">Delivery address</h2>
-                <CustomerDeliveryPicker
-                  value={address}
-                  onChange={setAddress}
-                  restaurantCenter={restCoords ?? undefined}
-                  circles={restCoords && zone ? [
-                    { latitude: restCoords.latitude, longitude: restCoords.longitude, radiusKm: zone.free_delivery_km, color: "#22c55e" },
-                    { latitude: restCoords.latitude, longitude: restCoords.longitude, radiusKm: zone.max_delivery_km,  color: "#f97316" },
-                  ] : []}
-                />
+                <p className="text-xs text-muted-foreground">Pick a saved address or add a new one — you can use your current location on the map.</p>
+                <SavedAddresses selectable selectedId={saved?.id ?? null} onSelect={setSaved}
+                  defaults={{ recipient_name: name, phone }} />
                 {restCoords && zone && address && (
                   <DeliveryValidator
                     restaurant={restCoords}
@@ -150,7 +168,7 @@ export default function DeliveryPage() {
                 )}
                 <div className="flex justify-between">
                   <Button variant="ghost" onClick={() => setStep(0)}>Back</Button>
-                  <Button disabled={!address || !insideArea} onClick={() => setStep(2)}>
+                  <Button disabled={!address || !insideArea} onClick={() => setStep(2)} title={saved && !coords ? "This address needs a map pin" : undefined}>
                     Continue <ArrowRight className="h-4 w-4 ml-1" />
                   </Button>
                 </div>
@@ -198,6 +216,7 @@ export default function DeliveryPage() {
             <CartSummary />
           </aside>
         </div>
+        </RequireCustomer>
       </main>
       <Footer />
     </div>

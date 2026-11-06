@@ -1,1 +1,2 @@
 - Unshipped backend endpoints are called only through `src/lib/api/planned.ts`; 404/405/501 becomes `NotAvailableYet` and screens render `ServerPending` — never mock data.
+- Customer accounts are Django Users with a CustomerProfile (customers app); customer tokens live in localStorage key zen_customer_session and are sent only on customer calls and order create — keeps owner and customer roles separate.

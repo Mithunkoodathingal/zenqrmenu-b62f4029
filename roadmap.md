@@ -15,3 +15,10 @@
 - [x] Phase D1: frontend integration fixes (payment URLs/fields, Test Connection removed, staff fields/roles, partner fields/availability/assign, single branch URL, real server errors) — awaiting signed-in test by owner
 - [ ] Phase D2 (strict order): 1 inventory adjust/purchase/history + data structure → 2 branches API (shared menu + overrides, branch inventory) → 3 recipes on inventory ingredients → 4 reserve/deduct/release on order status → 5 customer auth → 6 other missing APIs
 - [ ] Delivery partner photo upload (server create view ignores files)
+
+## Major Platform Enhancements spec (Nov 6 2026)
+- [x] Phase 1: customer accounts (email code), profile + marketing opt-in, saved addresses, checkout address picker, guests dine-in only — backend ZIP delivered, awaiting owner deploy + migrate
+- [ ] Phase 2: mandatory restaurant email/phone, reviews on restaurant profile, Google Business widget, cuisines
+- [ ] Phase 3: order handover code (email) for pickup/delivery, fulfilment status, suspension rule, admin compliance
+- [ ] Phases 4–8: discounted prices + coupon visibility, branch payments, marketing emails + offers, discovery, final testing
+- [ ] Then resume D2: inventory → branches → recipes → stock reserve/deduct

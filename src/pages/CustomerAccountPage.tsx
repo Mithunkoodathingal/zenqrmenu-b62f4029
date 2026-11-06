@@ -16,6 +16,45 @@ import { EmptyState } from "@/components/common/EmptyState";
 import { plannedApi, customerSession, isNotAvailable, type CustomerOrderSummary } from "@/lib/api/planned";
 import { normalizeError } from "@/api/client";
 import { notify } from "@/lib/notify";
+import { SavedAddresses } from "@/components/customer/SavedAddresses";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import type { CustomerMe } from "@/lib/api/planned";
+
+function ProfileForm({ me }: { me: CustomerMe }) {
+  const qc = useQueryClient();
+  const [name, setName] = useState(me.name ?? "");
+  const [phone, setPhone] = useState(me.phone ?? "");
+  const [optIn, setOptIn] = useState(!!me.marketing_opt_in);
+  const save = useMutation({
+    mutationFn: () => plannedApi.updateMe({ name: name.trim().slice(0, 150), phone: phone.trim(), marketing_opt_in: optIn }),
+    onSuccess: (m) => {
+      const s = customerSession.get();
+      if (s) customerSession.set({ ...s, customer: { ...s.customer, ...m } });
+      qc.setQueryData(["customer-me"], m);
+      notify.success("Details saved");
+    },
+    onError: (e) => notify.error(isNotAvailable(e) ? e.message : normalizeError(e).message),
+  });
+  return (
+    <Card className="p-4 space-y-3 text-sm">
+      <div><Label htmlFor="me-name">Name</Label><Input id="me-name" value={name} maxLength={150} onChange={(e) => setName(e.target.value)} className="mt-1" /></div>
+      <div>
+        <Label>Email</Label>
+        <p className="mt-1">{me.email} {me.email_verified && <Badge variant="secondary" className="ml-1">Verified</Badge>}</p>
+      </div>
+      <div><Label htmlFor="me-phone">Mobile number</Label><Input id="me-phone" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+91 98765 43210" className="mt-1" /></div>
+      <label className="flex items-center justify-between gap-3 pt-1">
+        <span>Email me offers from restaurants I've ordered from</span>
+        <Switch checked={optIn} onCheckedChange={setOptIn} />
+      </label>
+      <Button disabled={save.isPending} onClick={() => save.mutate()}>
+        {save.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}Save
+      </Button>
+    </Card>
+  );
+}
 
 function QueryState({ q, feature }: { q: { isLoading: boolean; error: unknown }; feature: string }) {
   if (q.isLoading) return <div className="py-8 flex justify-center"><Loader2 className="h-5 w-5 animate-spin text-primary" /></div>;
@@ -87,7 +126,7 @@ export default function CustomerAccountPage() {
           </Button>
         </header>
         <Tabs defaultValue="orders">
-          <TabsList><TabsTrigger value="orders">Order history</TabsTrigger><TabsTrigger value="profile">My details</TabsTrigger></TabsList>
+          <TabsList><TabsTrigger value="orders">Order history</TabsTrigger><TabsTrigger value="addresses">Addresses</TabsTrigger><TabsTrigger value="profile">My details</TabsTrigger></TabsList>
           <TabsContent value="orders" className="space-y-3 mt-4">
             <QueryState q={orders} feature="Order history" />
             {orders.data && orders.data.length === 0 && <EmptyState title="No orders yet" description="Orders you place while signed in show up here." />}
@@ -100,7 +139,7 @@ export default function CustomerAccountPage() {
                 <div className="flex items-center gap-2">
                   <Badge variant="outline" className="capitalize">{o.status}</Badge>
                   <span className="font-semibold">₹{o.total_price}</span>
-                  {o.order_type !== "dine_in" && o.status !== "completed" && (
+                  {o.order_type !== "dinein" && o.order_type !== "dine_in" && o.status !== "completed" && (
                     <Button asChild size="sm" variant="outline"><Link to={`/track/${o.id}`}>Track</Link></Button>
                   )}
                   {o.can_review && !o.reviewed && <Button size="sm" onClick={() => setReviewing(o)}>Rate</Button>}
@@ -109,15 +148,10 @@ export default function CustomerAccountPage() {
               </Card>
             ))}
           </TabsContent>
+          <TabsContent value="addresses" className="mt-4"><SavedAddresses /></TabsContent>
           <TabsContent value="profile" className="mt-4">
             <QueryState q={me} feature="Customer profile" />
-            {me.data && (
-              <Card className="p-4 space-y-1 text-sm">
-                <p><b>Name:</b> {me.data.name || "—"}</p>
-                <p><b>Email:</b> {me.data.email} {me.data.email_verified && <Badge variant="secondary" className="ml-1">Verified</Badge>}</p>
-                <p><b>Phone:</b> {me.data.phone || "—"}</p>
-              </Card>
-            )}
+            {me.data && <ProfileForm me={me.data} />}
           </TabsContent>
         </Tabs>
       </main>

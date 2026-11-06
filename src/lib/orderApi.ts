@@ -12,7 +12,12 @@ export interface OrderItemPayload {
 
 export interface CreateOrderPayload {
   restaurant?: number;
-  table: number | string;
+  table?: number | string | null;
+  order_type?: "dinein" | "pickup" | "delivery";
+  customer_email?: string;
+  customer_note?: string;
+  address_id?: number;
+  scheduled_time?: string;
   customer_name?: string;
   customer_phone?: string;
   items: OrderItemPayload[];
@@ -66,10 +71,20 @@ function normalizeOrder(raw: any, fallbackOrderId?: number): Order {
 
 // ─── Public: Place order (no auth) ───
 
+function customerToken(): string | null {
+  try { return JSON.parse(localStorage.getItem("zen_customer_session") || "null")?.access ?? null; } catch { return null; }
+}
+
 export async function createOrder(payload: CreateOrderPayload): Promise<Order | null> {
   const res = await fetch(`${BASE_URL}/menu/api/orders/`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      // Signed-in customers send their own token so the order joins their history.
+      // Pickup/delivery are refused by the server without it.
+      ...(customerToken() ? { Authorization: `Bearer ${customerToken()}` } : {}),
+    },
     body: JSON.stringify(payload),
   });
 

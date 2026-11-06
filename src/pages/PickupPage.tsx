@@ -17,6 +17,11 @@ import { CheckoutStepper } from "@/components/customer/CheckoutStepper";
 import { OrderTypeBadge } from "@/components/common/OrderType";
 import { rememberContact, loadProfile } from "@/lib/customerProfile";
 import { isRestaurantOpen } from "@/lib/workingHours";
+import { RequireCustomer } from "@/components/customer/RequireCustomer";
+import { customerSession } from "@/lib/api/planned";
+import { createOrder } from "@/lib/orderApi";
+import { cartToOrderItems, scheduleToIso } from "@/lib/checkoutOrder";
+import { notify } from "@/lib/notify";
 
 const STEPS = ["Details", "Schedule", "Review"];
 
@@ -29,9 +34,10 @@ export default function PickupPage() {
 
   const [step, setStep] = useState(0);
   const profile = useMemo(() => loadProfile(), []);
-  const [name, setName] = useState(profile.name ?? "");
-  const [phone, setPhone] = useState(profile.phone ?? profile.savedPhones[0] ?? "");
-  const [email, setEmail] = useState(profile.email ?? profile.savedEmails[0] ?? "");
+  const me = customerSession.get()?.customer;
+  const [name, setName] = useState(me?.name || profile.name || "");
+  const [phone, setPhone] = useState(me?.phone || profile.phone || profile.savedPhones[0] || "");
+  const [email, setEmail] = useState(me?.email || profile.email || profile.savedEmails[0] || "");
   const [schedule, setSchedule] = useState<ScheduleChoice>({ mode: "asap" });
   const [submitting, setSubmitting] = useState(false);
 
@@ -43,11 +49,24 @@ export default function PickupPage() {
   const placeOrder = async () => {
     setSubmitting(true);
     rememberContact(phone, email);
-    // TODO(backend-contract): POST pickup order via orderApi.createOrder({ type:"pickup", ... })
-    setTimeout(() => {
+    try {
+      const order = await createOrder({
+        restaurant: restaurantId,
+        table: null,
+        order_type: "pickup",
+        customer_name: name.trim(),
+        customer_phone: phone.trim(),
+        customer_email: email.trim() || undefined,
+        scheduled_time: scheduleToIso(schedule),
+        items: cartToOrderItems(cart.items),
+      } as Parameters<typeof createOrder>[0]);
       cart.clear();
-      navigate("/payment-success");
-    }, 600);
+      navigate(order?.id ? `/track/${order.id}` : "/account");
+    } catch (e) {
+      notify.error(e instanceof Error ? e.message : "Couldn't place the order. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -60,6 +79,7 @@ export default function PickupPage() {
           <h1 className="text-2xl font-bold">Pickup Order</h1>
         </header>
         <RestaurantAvailabilityBanner hours={hours} pickupEnabled deliveryEnabled />
+        <RequireCustomer what="for pickup">
         <CheckoutStepper steps={STEPS} current={step} />
 
         <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
@@ -110,6 +130,7 @@ export default function PickupPage() {
             </p>
           </aside>
         </div>
+        </RequireCustomer>
       </main>
       <Footer />
     </div>

@@ -30,7 +30,12 @@ async function planned<T>(endpoint: string, fn: () => Promise<T>): Promise<T> {
 }
 
 // ─── Types (planned contract) ───────────────────────────────────────────────
-export interface CustomerMe { id: number; name: string; email: string; phone?: string; email_verified: boolean }
+export interface CustomerMe { id: number; name: string; email: string; phone?: string; email_verified: boolean; marketing_opt_in?: boolean }
+export interface CustomerAddress {
+  id: number; label: string; recipient_name: string; phone: string; house: string; street?: string; area?: string;
+  city: string; state?: string; postal_code?: string; latitude?: number | string | null; longitude?: number | string | null;
+  is_default: boolean; full_address?: string;
+}
 export interface CustomerOrderSummary {
   id: number; order_number?: string; restaurant_name: string; order_type: string;
   status: string; total_price: number | string; created_at: string; can_review: boolean; reviewed: boolean;
@@ -65,6 +70,12 @@ export const plannedApi = {
   updateMe: (p: Partial<CustomerMe>) => planned(`${CUST}/me/`, () => http.patch<CustomerMe>(`${CUST}/me/`, p, co())),
   myOrders: () => planned(`${CUST}/me/orders/`, () => http.get<CustomerOrderSummary[]>(`${CUST}/me/orders/`, co())),
   myOrder: (id: number) => planned(`${CUST}/me/orders/{id}/`, () => http.get<CustomerOrderSummary & { items: { name: string; quantity: number; price: number }[] }>(`${CUST}/me/orders/${id}/`, co())),
+  // Saved delivery addresses (signed-in customer only)
+  addresses: () => planned(`${CUST}/me/addresses/`, () => http.get<CustomerAddress[]>(`${CUST}/me/addresses/`, co())),
+  createAddress: (a: Partial<CustomerAddress>) => planned(`${CUST}/me/addresses/`, () => http.post<CustomerAddress>(`${CUST}/me/addresses/`, a, co())),
+  updateAddress: (id: number, a: Partial<CustomerAddress>) => planned(`${CUST}/me/addresses/{id}/`, () => http.patch<CustomerAddress>(`${CUST}/me/addresses/${id}/`, a, co())),
+  deleteAddress: (id: number) => planned(`${CUST}/me/addresses/{id}/`, () => http.delete(`${CUST}/me/addresses/${id}/`, co())),
+  setDefaultAddress: (id: number) => planned(`${CUST}/me/addresses/{id}/set-default/`, () => http.post<CustomerAddress>(`${CUST}/me/addresses/${id}/set-default/`, {}, co())),
   reviewEligibility: (orderId: number) =>
     planned(`${CUST}/me/orders/{id}/review-eligibility/`, () => http.get<ReviewEligibility>(`${CUST}/me/orders/${orderId}/review-eligibility/`, co())),
   submitVerifiedReview: (orderId: number, body: { rating: number; comment: string }) =>
