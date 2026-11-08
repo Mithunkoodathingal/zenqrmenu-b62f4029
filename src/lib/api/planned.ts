@@ -42,10 +42,41 @@ export interface CustomerOrderSummary {
   status: string; total_price: number | string; created_at: string; can_review: boolean; reviewed: boolean;
 }
 export interface ReviewEligibility { eligible: boolean; reason?: string; existing_review_id?: number | null; editable_until?: string | null }
-export interface BranchRow { id: number; name: string; city?: string; address?: string; is_active: boolean; is_main?: boolean }
+export interface BranchRow {
+  id: number; name: string; city?: string; address?: string; phone?: string; is_active: boolean; is_main?: boolean; tables?: number;
+  payment?: { key_id: string; merchant: string; source: "branch" | "parent" | "parent_fallback" };
+}
 export interface BranchItemOverride { food_item: number; branch: number; is_available?: boolean | null; price?: number | null }
+export interface BranchCategoryOverride { category: number; branch: number; is_available: boolean }
 export interface RecipeLine { id?: number; inventory_item: number; inventory_item_name?: string; quantity: number; unit: string }
-export interface Recipe { id: number; food_item: number; food_item_name: string; lines: RecipeLine[]; version: number }
+export interface Recipe {
+  id: number; food_item: number; food_item_name: string; lines: RecipeLine[]; version: number;
+  cost_per_portion?: number; portions_available?: number | null; updated_at?: string;
+}
+export interface BranchPaymentAccount {
+  branch_id: number; branch_name: string; mode: "inherit" | "own"; razorpay_key_id: string; has_key_secret: boolean;
+  verified: boolean; verified_at: string | null; merchant_name: string | null; environment: "test" | "live";
+  routes_to: { key_id: string; merchant: string; source: "branch" | "parent" | "parent_fallback" };
+}
+export interface ReconciliationRow {
+  order_id: number; order_number: string; branch_id: number; branch_name: string; amount: number; account: string; expected_account: string;
+  razorpay_payment_id?: string; settlement_status: "settled" | "pending" | "mismatch"; created_at: string;
+}
+export interface Reconciliation {
+  rows: ReconciliationRow[];
+  summary: { total: number; settled: number; pending: number; mismatch: number; by_account: { account: string; amount: number; count: number }[] };
+}
+export interface MarketingCustomer {
+  id: number; name: string; email: string; phone?: string; marketing_opt_in: boolean; unsubscribed_at: string | null;
+  can_email: boolean; orders: number; spend: number; last_order_at: string | null;
+}
+export type CampaignAudience = "all_opted_in" | "selected" | "recent";
+export interface Campaign {
+  id: number; name: string; subject: string; body: string; audience: CampaignAudience; customer_emails: string[];
+  coupon_id: number | null; status: "draft" | "sent"; sent_at: string | null; recipients: string[]; skipped: number; created_at: string;
+}
+export interface AudiencePreview { recipients: string[]; skipped: number; skipped_reasons: { email: string; reason: string }[] }
+export interface PublicOffer { code: string; description: string; discount_type: string; value: number; minimum_order_amount: number; audience: string; personal: boolean }
 export interface DeliveryAssignmentRow {
   id: number; order_id: number; order_number?: string; customer_name?: string; customer_phone?: string;
   address?: string; status: "assigned" | "started" | "delivered" | "cancelled"; total_price?: number | string;
@@ -87,13 +118,53 @@ const realApi = {
   branches: () => planned("/api/branches/", () => http.get<BranchRow[]>("/api/branches/")),
   createBranch: (b: Partial<BranchRow>) => planned("/api/branches/", () => http.post<BranchRow>("/api/branches/", b)),
   updateBranch: (id: number, b: Partial<BranchRow>) => planned("/api/branches/{id}/", () => http.patch<BranchRow>(`/api/branches/${id}/`, b)),
+  deleteBranch: (id: number) => planned("/api/branches/{id}/", () => http.delete(`/api/branches/${id}/`)),
   branchOverrides: (branchId: number) =>
     planned("/api/branches/{id}/menu-overrides/", () => http.get<BranchItemOverride[]>(`/api/branches/${branchId}/menu-overrides/`)),
+  saveBranchOverride: (branchId: number, o: { food_item: number; is_available: boolean | null; price: number | null }) =>
+    planned("/api/branches/{id}/menu-overrides/", () => http.put<BranchItemOverride[]>(`/api/branches/${branchId}/menu-overrides/`, o)),
+  branchCategoryOverrides: (branchId: number) =>
+    planned("/api/branches/{id}/category-overrides/", () => http.get<BranchCategoryOverride[]>(`/api/branches/${branchId}/category-overrides/`)),
+  saveBranchCategoryOverride: (branchId: number, o: { category: number; is_available: boolean }) =>
+    planned("/api/branches/{id}/category-overrides/", () => http.put<BranchCategoryOverride[]>(`/api/branches/${branchId}/category-overrides/`, o)),
+
+  // Branch payments: inherit the parent Razorpay account or use the branch's own
+  branchPaymentAccounts: () => planned("/api/branches/payment-accounts/", () => http.get<BranchPaymentAccount[]>("/api/branches/payment-accounts/")),
+  saveBranchPaymentAccount: (branchId: number, body: { mode: "inherit" | "own"; razorpay_key_id?: string; razorpay_key_secret?: string; environment?: "test" | "live" }) =>
+    planned("/api/branches/{id}/payment-account/", () => http.put<BranchPaymentAccount>(`/api/branches/${branchId}/payment-account/`, body)),
+  verifyBranchPaymentAccount: (branchId: number) =>
+    planned("/api/branches/{id}/payment-account/verify/", () => http.post<BranchPaymentAccount & { message?: string }>(`/api/branches/${branchId}/payment-account/verify/`)),
+  reconciliation: (branchId?: number) =>
+    planned("/api/payments/reconciliation/", () => http.get<Reconciliation>("/api/payments/reconciliation/", { params: { branch: branchId } })),
+  runReconciliation: () => planned("/api/payments/reconciliation/run/", () => http.post<{ updated: number }>("/api/payments/reconciliation/run/")),
+  resolveReconciliation: (orderId: number) =>
+    planned("/api/payments/reconciliation/{id}/resolve/", () => http.post(`/api/payments/reconciliation/${orderId}/resolve/`)),
+
+  // Marketing: consent-aware email campaigns + targeted offers
+  marketingCustomers: () => planned("/api/marketing/customers/", () => http.get<MarketingCustomer[]>("/api/marketing/customers/")),
+  campaigns: () => planned("/api/marketing/campaigns/", () => http.get<Campaign[]>("/api/marketing/campaigns/")),
+  previewAudience: (audience: CampaignAudience, customer_emails: string[]) =>
+    planned("/api/marketing/campaigns/preview/", () => http.post<AudiencePreview>("/api/marketing/campaigns/preview/", { audience, customer_emails })),
+  saveCampaign: (c: Partial<Campaign>) => planned("/api/marketing/campaigns/", () =>
+    c.id ? http.patch<Campaign>(`/api/marketing/campaigns/${c.id}/`, c) : http.post<Campaign>("/api/marketing/campaigns/", c)),
+  deleteCampaign: (id: number) => planned("/api/marketing/campaigns/{id}/", () => http.delete(`/api/marketing/campaigns/${id}/`)),
+  sendCampaign: (id: number) => planned("/api/marketing/campaigns/{id}/send/", () => http.post<Campaign & { demo_note?: string }>(`/api/marketing/campaigns/${id}/send/`)),
+  unsubscribeInfo: (token: string) => planned("/api/marketing/unsubscribe/{token}/", () =>
+    http.get<{ email: string; restaurant?: string; unsubscribed: boolean }>(`/api/marketing/unsubscribe/${encodeURIComponent(token)}/`, { skipAuth: true })),
+  unsubscribe: (token: string) => planned("/api/marketing/unsubscribe/{token}/", () =>
+    http.post<{ email: string; unsubscribed: boolean }>(`/api/marketing/unsubscribe/${encodeURIComponent(token)}/`, {}, { skipAuth: true })),
+  unsubscribeLink: (email: string) => planned("/api/marketing/unsubscribe-link/{email}/", () =>
+    http.get<{ url: string }>(`/api/marketing/unsubscribe-link/${encodeURIComponent(email)}/`)),
+  /** Public offers on a restaurant menu; signed-in diners also see member/personal offers. */
+  publicOffers: (restaurantId: number) => planned("/api/public/restaurants/{id}/offers/", () =>
+    http.get<{ offers: PublicOffer[]; locked_count: number }>(`/api/public/restaurants/${restaurantId}/offers/`, co())),
 
   // Recipes (stock reserved on confirm, deducted on complete, released on cancel)
   recipes: () => planned("/api/recipes/", () => http.get<Recipe[]>("/api/recipes/")),
   saveRecipe: (foodItemId: number, lines: RecipeLine[]) =>
     planned("/api/recipes/", () => http.put<Recipe>(`/api/recipes/${foodItemId}/`, { lines })),
+  recipesForBranch: (branchId?: number | string) => planned("/api/recipes/", () => http.get<Recipe[]>("/api/recipes/", { params: { branch: branchId } })),
+  deleteRecipe: (foodItemId: number) => planned("/api/recipes/{id}/", () => http.delete(`/api/recipes/${foodItemId}/`)),
 
   // Delivery staff + live tracking
   myDeliveries: () => planned("/api/delivery/my-assignments/", () => http.get<DeliveryAssignmentRow[]>("/api/delivery/my-assignments/")),

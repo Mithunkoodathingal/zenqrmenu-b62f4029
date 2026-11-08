@@ -1,4 +1,4 @@
-import { isDemoTable, isDemoOrder, demoCreateOrder, demoGetOrder } from "@/lib/demo/demoData";
+import { isDemoTable, isDemoOrder, demoCreateOrder, demoGetOrder, isOwnerDemoOrderPayload } from "@/lib/demo/demoData";
 import { authHeaders, authFetch } from "./auth";
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://api.zenqrmenu.com";
@@ -47,6 +47,14 @@ export interface Order {
   status: "pending" | "confirmed" | "preparing" | "ready" | "completed" | "cancelled";
   created_at: string;
   items: OrderItem[];
+  order_type?: "dinein" | "pickup" | "delivery";
+  customer_address?: string;
+  branch_name?: string;
+  delivery_partner?: { id: number; name: string; phone?: string } | null;
+  /** Ingredient stock state: reserved on confirm, deducted on complete, released on cancel. */
+  stock_state?: "reserved" | "deducted" | "released" | "not_reserved" | "no_recipe";
+  discount_amount?: number;
+  coupon_code?: string;
 }
 
 // Normalize raw backend order to our Order type
@@ -70,6 +78,15 @@ function normalizeOrder(raw: any, fallbackOrderId?: number): Order {
     status: raw.status || "pending",
     created_at: raw.created_at || new Date().toISOString(),
     items: orderItems,
+    order_type: raw.order_type === "dine_in" ? "dinein" : raw.order_type || undefined,
+    customer_address: raw.customer_address || undefined,
+    branch_name: raw.branch_name || undefined,
+    delivery_partner: raw.delivery_partner && typeof raw.delivery_partner === "object"
+      ? { id: raw.delivery_partner.id, name: raw.delivery_partner.name, phone: raw.delivery_partner.phone }
+      : null,
+    stock_state: raw.stock_state || undefined,
+    discount_amount: raw.discount_amount != null ? Number(raw.discount_amount) : undefined,
+    coupon_code: raw.coupon_code || undefined,
   };
 }
 
@@ -80,7 +97,7 @@ function customerToken(): string | null {
 }
 
 export async function createOrder(payload: CreateOrderPayload): Promise<Order | null> {
-  if (isDemoTable(payload.table)) return normalizeOrder(demoCreateOrder(payload as never));
+  if (isDemoTable(payload.table) || isOwnerDemoOrderPayload(payload)) return normalizeOrder(demoCreateOrder(payload as never));
   const res = await fetch(`${BASE_URL}/menu/api/orders/`, {
     method: "POST",
     headers: {
@@ -216,6 +233,6 @@ export async function updateOrderStatus(
     } catch { /* keep default */ }
     throw new Error(msg);
   }
-  return res.json();
+  return normalizeOrder(await res.json(), orderId);
 }
 

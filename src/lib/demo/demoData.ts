@@ -7,6 +7,8 @@ import type { PublicMenuData } from "@/lib/restaurantApi";
 import type { NearbyRestaurant } from "@/lib/api/delivery";
 import type { CustomerMe, CustomerAddress, CustomerOrderSummary } from "@/lib/api/planned";
 import { DEFAULT_WORKING_HOURS, isRestaurantOpen } from "@/lib/workingHours";
+import { DEMO_OWNER_RESTAURANT_ID, DEMO_OWNER_TABLE_BASE, isOwnerDemoOrder, isOwnerDemoTable, loadDB, saveDB } from "./owner/db";
+import { createOwnerOrder, emailFromCustomerToken, orderOut, ownerPublicMenu } from "./owner/routes";
 
 export const DEMO_ENABLED = true;
 
@@ -88,7 +90,7 @@ function haversine(aLat: number, aLng: number, bLat: number, bLng: number) {
 /** Distances are from the diner; if the diner is far from Kozhikode, from the city centre. */
 export function demoNearby(lat: number, lng: number): NearbyRestaurant[] {
   const o = { latitude: lat, longitude: lng };
-  return R.map((r) => ({
+  return R.map((r): NearbyRestaurant => ({
     id: DEMO_REST_BASE + r.n, name: r.name, logo: null, cover_image: null,
     distance_km: Math.round(haversine(o.latitude, o.longitude, r.lat, r.lng) * 10) / 10,
     inside_delivery_area: true, free_delivery_km: 3, charge_per_extra_km: 10, minimum_delivery_order: 150,
@@ -96,10 +98,28 @@ export function demoNearby(lat: number, lng: number): NearbyRestaurant[] {
     latitude: r.lat, longitude: r.lng, address: `${r.area}, Kozhikode`, working_hours: DEFAULT_WORKING_HOURS,
     cuisine: r.cuisines, is_open: isRestaurantOpen(DEFAULT_WORKING_HOURS).open, catering_available: r.n === 1 || r.n === 4,
     offers: r.n === 1 ? ["Demo offer: 10% off selected meals"] : [], href: `/menu/${demoTableIdFor(r.n)}`,
-  })).sort((a, b) => a.distance_km - b.distance_km);
+  })).concat([ownerNearby(o.latitude, o.longitude)]).sort((a, b) => a.distance_km - b.distance_km);
+}
+
+/** The demo owner's restaurant, built from the owner's demo dashboard data. */
+function ownerNearby(lat: number, lng: number): NearbyRestaurant {
+  const db = loadDB();
+  const rl = Number(db.location.latitude), rg = Number(db.location.longitude);
+  const hours = db.hours as typeof DEFAULT_WORKING_HOURS;
+  return {
+    id: DEMO_OWNER_RESTAURANT_ID, name: String(db.restaurant.name), logo: null, cover_image: null,
+    distance_km: Math.round(haversine(lat, lng, rl, rg) * 10) / 10, inside_delivery_area: true,
+    free_delivery_km: Number(db.zone.free_delivery_km), charge_per_extra_km: Number(db.zone.charge_per_extra_km), minimum_delivery_order: Number(db.zone.minimum_delivery_order),
+    pickup_available: !!db.zone.enable_pickup, delivery_available: !!db.zone.enable_delivery, average_prep_minutes: Number(db.zone.average_prep_minutes), rating: 4.5, currency_symbol: "₹",
+    latitude: rl, longitude: rg, address: String(db.location.address), working_hours: hours, cuisine: db.restaurant.cuisines as string[],
+    is_open: isRestaurantOpen(hours).open, catering_available: false,
+    offers: db.coupons.filter((c) => c.is_active && c.show_on_menu && c.audience === "everyone").map((c) => c.description || c.code),
+    href: `/menu/${DEMO_OWNER_TABLE_BASE + 1}`,
+  };
 }
 
 export function demoMenu(tableId: string | number): PublicMenuData {
+  if (isOwnerDemoTable(tableId)) return ownerPublicMenu(loadDB(), Number(tableId)) as PublicMenuData;
   const r = R.find((x) => demoTableIdFor(x.n) === Number(tableId)) ?? R[0];
   const cats = Array.from(new Set(r.items.map((i) => i.cat)));
   let addonId = r.n * 100;
@@ -150,7 +170,22 @@ const OK = "zen_demo_orders";
 type DemoOrder = Record<string, unknown> & { id: number; created_ms: number };
 const loadOrders = (): DemoOrder[] => { try { return JSON.parse(localStorage.getItem(OK) || "[]"); } catch { return []; } };
 
+/** Orders for the demo owner's restaurant land in the owner's demo dashboard. */
+export const isOwnerDemoOrderPayload = (p: { table?: unknown; restaurant?: unknown }) =>
+  DEMO_ENABLED && (isOwnerDemoTable(p.table) || Number(p.restaurant) === DEMO_OWNER_RESTAURANT_ID);
+
+export function ownerDemoCreateOrder(payload: Record<string, unknown>) {
+  const db = loadDB();
+  let token: string | null = null;
+  try { token = JSON.parse(localStorage.getItem("zen_customer_session") || "null")?.access ?? null; } catch { /* guest */ }
+  const res = createOwnerOrder(db, payload, emailFromCustomerToken(token ? `Bearer ${token}` : null));
+  if (res.status >= 400) throw new Error((res.data as { detail: string }).detail);
+  saveDB(db);
+  return res.data as Record<string, unknown>;
+}
+
 export function demoCreateOrder(payload: { table?: unknown; restaurant?: unknown; customer_name?: string; items?: { food_item_id: number; quantity: number }[] }) {
+  if (isOwnerDemoOrderPayload(payload)) return ownerDemoCreateOrder(payload as Record<string, unknown>);
   const menu = demoMenu(String(payload.table));
   const items = (payload.items ?? []).map((i) => {
     const it = menu.items.find((m) => m.id === i.food_item_id);
@@ -169,6 +204,11 @@ export function demoCreateOrder(payload: { table?: unknown; restaurant?: unknown
 
 /** Demo orders move forward on their own: received → preparing (20s) → ready (40s) → completed (60s). */
 export function demoGetOrder(id: number) {
+  if (isOwnerDemoOrder(id)) {
+    // Owner-restaurant orders only move when the demo owner changes their status.
+    const db = loadDB(); const own = db.orders.find((x) => x.id === id);
+    return own ? orderOut(db, own) : null;
+  }
   const o = loadOrders().find((x) => x.id === id);
   if (!o) return null;
   const s = (Date.now() - o.created_ms) / 1000;

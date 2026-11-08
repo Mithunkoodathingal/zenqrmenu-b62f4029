@@ -1,62 +1,75 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { inventoryApi, type Ingredient, type PurchaseRecord, type StockAdjustReason } from "@/lib/api/inventory";
+import { inventoryApi, type Ingredient, type LedgerKind, type PurchaseRecord, type StockAdjustReason } from "@/lib/api/inventory";
+import { useBranches } from "@/context/BranchContext";
 
 const KEYS = {
   all: ["inventory"] as const,
   history: ["inventoryHistory"] as const,
   purchases: ["inventoryPurchases"] as const,
+  reservations: ["inventoryReservations"] as const,
 };
 
-export function useIngredients() {
-  return useQuery<Ingredient[]>({ queryKey: KEYS.all, queryFn: inventoryApi.list });
+/** Inventory always follows the branch picked in the dashboard header. */
+export function useActiveBranchId() {
+  const { activeBranch } = useBranches();
+  return activeBranch?.id;
 }
-export function useInventoryHistory(ingredientId?: string | number) {
+
+function useInvalidateAll() {
+  const qc = useQueryClient();
+  return () => Object.values(KEYS).forEach((k) => qc.invalidateQueries({ queryKey: k }));
+}
+
+export function useIngredients() {
+  const branch = useActiveBranchId();
+  return useQuery<Ingredient[]>({ queryKey: [...KEYS.all, branch], queryFn: () => inventoryApi.list(branch) });
+}
+export function useInventoryHistory(ingredientId?: string | number, kind?: LedgerKind) {
+  const branch = useActiveBranchId();
   return useQuery({
-    queryKey: [...KEYS.history, ingredientId ?? "all"],
-    queryFn: () => inventoryApi.history(ingredientId ? { ingredient_id: ingredientId } : undefined),
+    queryKey: [...KEYS.history, branch, ingredientId ?? "all", kind ?? "all"],
+    queryFn: () => inventoryApi.history({ ingredient_id: ingredientId, branch, kind }),
   });
 }
 export function useInventoryPurchases(ingredientId?: string | number) {
+  const branch = useActiveBranchId();
   return useQuery({
-    queryKey: [...KEYS.purchases, ingredientId ?? "all"],
-    queryFn: () => inventoryApi.purchases(ingredientId ? { ingredient_id: ingredientId } : undefined),
+    queryKey: [...KEYS.purchases, branch, ingredientId ?? "all"],
+    queryFn: () => inventoryApi.purchases({ ingredient_id: ingredientId, branch }),
   });
 }
+export function useStockReservations() {
+  const branch = useActiveBranchId();
+  return useQuery({ queryKey: [...KEYS.reservations, branch], queryFn: () => inventoryApi.reservations(branch) });
+}
 export function useSaveIngredient() {
-  const qc = useQueryClient();
+  const branch = useActiveBranchId();
+  const invalidate = useInvalidateAll();
   return useMutation({
     mutationFn: (v: { id?: string | number; payload: Partial<Ingredient> }) =>
-      v.id ? inventoryApi.update(v.id, v.payload) : inventoryApi.create(v.payload),
-    onSuccess: () => qc.invalidateQueries({ queryKey: KEYS.all }),
+      v.id ? inventoryApi.update(v.id, v.payload, branch) : inventoryApi.create(v.payload, branch),
+    onSuccess: invalidate,
   });
 }
 export function useAdjustStock() {
-  const qc = useQueryClient();
+  const branch = useActiveBranchId();
+  const invalidate = useInvalidateAll();
   return useMutation({
     mutationFn: ({ id, delta, reason, note }: { id: string | number; delta: number; reason?: StockAdjustReason; note?: string }) =>
-      inventoryApi.adjust(id, delta, reason, note),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: KEYS.all });
-      qc.invalidateQueries({ queryKey: KEYS.history });
-    },
+      inventoryApi.adjust(id, delta, reason, note, branch),
+    onSuccess: invalidate,
   });
 }
 export function useRecordPurchase() {
-  const qc = useQueryClient();
+  const branch = useActiveBranchId();
+  const invalidate = useInvalidateAll();
   return useMutation({
     mutationFn: ({ id, payload }: { id: string | number; payload: Partial<PurchaseRecord> }) =>
-      inventoryApi.recordPurchase(id, payload),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: KEYS.all });
-      qc.invalidateQueries({ queryKey: KEYS.history });
-      qc.invalidateQueries({ queryKey: KEYS.purchases });
-    },
+      inventoryApi.recordPurchase(id, payload, branch),
+    onSuccess: invalidate,
   });
 }
 export function useDeleteIngredient() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (id: string | number) => inventoryApi.remove(id),
-    onSuccess: () => qc.invalidateQueries({ queryKey: KEYS.all }),
-  });
+  const invalidate = useInvalidateAll();
+  return useMutation({ mutationFn: (id: string | number) => inventoryApi.remove(id), onSuccess: invalidate });
 }

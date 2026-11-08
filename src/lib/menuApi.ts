@@ -1,4 +1,6 @@
 import { authHeaders, authFetch } from "./auth";
+import { isDemoOwnerSession } from "@/lib/demo/owner/db";
+import { normalizePricing } from "@/lib/pricing";
 import { encodeMenuItemDescription, extractMenuItemType, resolveMenuItemIsVeg, stripMenuItemTypeMarker } from "./menuItemType";
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://api.zenqrmenu.com";
@@ -19,12 +21,15 @@ export interface ApiMenuItem {
   is_available: boolean;
   image?: string | null;
   is_veg?: boolean;
+  /** Optional "was" price; `price` is always the selling price. */
+  original_price?: number | null;
 }
 
 type RawApiMenuItem = {
   id: number;
   name: string;
   price: number;
+  original_price?: number | string | null;
   description: string;
   category: number | { id?: number };
   is_available?: boolean;
@@ -62,6 +67,7 @@ function normalizeMenuItem(item: RawApiMenuItem): ApiMenuItem {
     id: item.id,
     name: item.name,
     price: Number(item.price),
+    original_price: normalizePricing({ price: item.price, original_price: item.original_price }).original_price,
     description: normalizedType.description,
     category: typeof item.category === "object" ? Number(item.category?.id) : Number(item.category),
     is_available: normalizeAvailability(item),
@@ -266,8 +272,11 @@ export async function createMenuItemWithProgress(
   const { getToken, refreshAccessToken } = await import("./auth");
   const url = `${BASE_URL}/menu/api/items/`;
 
-  const send = (token: string | null) =>
-    new Promise<{ status: number; body: string }>((resolve, reject) => {
+  const send = (token: string | null) => isDemoOwnerSession()
+    // TEMPORARY demo owner: go through fetch so the in-browser demo server answers.
+    ? fetch(url, { method: "POST", body: payload.body as FormData, headers: token ? { Authorization: `Bearer ${token}` } : {} })
+        .then(async (r) => ({ status: r.status, body: await r.text() }))
+    : new Promise<{ status: number; body: string }>((resolve, reject) => {
       const xhr = new XMLHttpRequest();
       xhr.open("POST", url, true);
       xhr.setRequestHeader("Accept", "application/json");

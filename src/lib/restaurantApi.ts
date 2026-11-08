@@ -1,5 +1,7 @@
 import { authHeaders, authFetch } from "./auth";
 import { isDemoTable, demoMenu } from "@/lib/demo/demoData";
+import { isDemoOwnerSession } from "@/lib/demo/owner/db";
+import { normalizePricing } from "@/lib/pricing";
 import { extractMenuItemType, resolveMenuItemIsVeg } from "./menuItemType";
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://api.zenqrmenu.com";
@@ -72,7 +74,11 @@ export interface PublicMenuData {
     image?: string | null;
     is_veg?: boolean;
     addons?: { id: number; name: string; price: number }[];
+    /** Optional "was" price shown struck through; `price` is what the diner pays. */
+    original_price?: number | null;
+    unavailable_reason?: string | null;
   }[];
+  branch_name?: string;
 }
 
 type RawCategory = {
@@ -144,6 +150,7 @@ function normalizeItem(item: RawMenuItem) {
         ? !item.is_paused
         : item.is_available ?? item.available ?? true,
     image: item.image ?? item.image_url ?? null,
+    original_price: normalizePricing({ price, original_price: (item as { original_price?: number | string | null }).original_price }).original_price,
     is_veg: resolveMenuItemIsVeg(
       item.description,
       item.is_veg,
@@ -348,6 +355,11 @@ function xhrUpload(
   token: string | null,
   onProgress?: UploadProgressHandler
 ): Promise<{ status: number; body: string }> {
+  if (isDemoOwnerSession()) {
+    // TEMPORARY demo owner: go through fetch so the in-browser demo server answers.
+    return fetch(url, { method, body: formData, headers: token ? { Authorization: `Bearer ${token}` } : {} })
+      .then(async (r) => ({ status: r.status, body: await r.text() }));
+  }
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open(method, url, true);

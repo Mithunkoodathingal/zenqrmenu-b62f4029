@@ -13,6 +13,8 @@ import { setToken, setRefreshToken, setStoredUser } from "@/lib/auth";
 import { clearStoredSubscriptionStatus } from "@/hooks/useSubscription";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
 import { queryClient } from "@/App";
+import { DEMO_ENABLED } from "@/lib/demo/demoData";
+import { DEMO_OWNER_PASSWORD, DEMO_OWNER_USERNAME } from "@/lib/demo/owner/db";
 
 const LoginPage = () => {
   const [username, setUsername] = useState("");
@@ -117,6 +119,20 @@ const LoginPage = () => {
               {loading ? <><Loader2 className="h-4 w-4 animate-spin mr-2" /> {t("auth.loggingIn")}</> : t("auth.login")}
             </Button>
           </form>
+
+          {DEMO_ENABLED && (
+            <div className="mt-4 rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm">
+              <p className="font-semibold text-foreground">Try the demo restaurant</p>
+              <p className="text-muted-foreground mt-0.5">
+                Username <span className="font-mono text-foreground">{DEMO_OWNER_USERNAME}</span> · password{" "}
+                <span className="font-mono text-foreground">{DEMO_OWNER_PASSWORD}</span>. Demo data stays in this browser only.
+              </p>
+              <Button type="button" variant="outline" size="sm" className="mt-2"
+                onClick={() => { setUsername(DEMO_OWNER_USERNAME); setPassword(DEMO_OWNER_PASSWORD); }}>
+                Fill demo details
+              </Button>
+            </div>
+          )}
 
           <div className="mt-4 text-center">
             <Link to="/forgot-password" className="text-sm text-primary hover:underline">{t("auth.forgot")}</Link>
