@@ -45,3 +45,4 @@
 - [x] Phases 4–7 frontend on demo data: discounted prices + coupon visibility, branch payments, marketing emails + offers
 - [x] D2 frontend: inventory → branches → recipes → stock reserve/deduct
 - [ ] Remove demo data (src/lib/demo) once real backend is connected
+- [ ] Fresh Django backend rebuild (one ZIP) — draft was lost in a workspace reset before packaging; waiting on the owner's go-ahead to rebuild, saving progress to Files as it goes
