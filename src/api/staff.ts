@@ -3,9 +3,9 @@ import type { Staff } from "./types";
 
 export const staffApiRaw = {
   list: () => http.get<Staff[] | { staff: Staff[] }>("/api/staff/"),
-  create: (payload: Record<string, unknown>) => http.post<Staff>("/api/staff/create/", payload),
+  create: (payload: Record<string, unknown> | FormData) => http.post<Staff>("/api/staff/create/", payload),
   get: (id: number | string) => http.get<Staff | { staff: Staff }>(`/api/staff/${id}/`),
-  update: (id: number | string, payload: Record<string, unknown>) =>
+  update: (id: number | string, payload: Record<string, unknown> | FormData) =>
     http.patch<Staff>(`/api/staff/${id}/update/`, payload),
   remove: (id: number | string) => http.delete(`/api/staff/${id}/delete/`),
   /** clock_in | clock_out | start_break | end_break */

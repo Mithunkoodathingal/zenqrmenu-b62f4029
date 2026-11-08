@@ -5,6 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { notify } from "@/lib/notify";
+import { PhotoInput } from "@/components/common/PhotoInput";
 import { useSaveDeliveryPartner } from "@/hooks/useDeliveryPartners";
 import { VEHICLE_TYPES, type PartnerFormInput, type VehicleType } from "@/lib/api/deliveryPartners";
 import type { DeliveryPartner } from "@/components/common/DeliveryPartnerCard";
@@ -65,9 +66,8 @@ export function PartnerFormDialog({ open, onOpenChange, partner }: Props) {
             </div>
             <div><Label>Vehicle number</Label><Input placeholder="KA-05-XY-1234" value={form.vehicle_number} onChange={(e) => set("vehicle_number", e.target.value)} /></div>
           </div>
-          <p className="text-xs text-muted-foreground">
-            Profile photos can't be uploaded yet — the server doesn't accept them for delivery partners. Availability is switched on the partner card.
-          </p>
+          <PhotoInput currentUrl={partner?.photoUrl} name={`${form.first_name} ${form.last_name ?? ""}`} onChange={(f) => set("photo", f)} />
+          <p className="text-xs text-muted-foreground">Availability is switched on the partner card.</p>
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>

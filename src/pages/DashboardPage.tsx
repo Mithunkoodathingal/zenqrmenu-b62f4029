@@ -1,5 +1,7 @@
 import { BranchesManager, RecipesManager, PaymentIncentiveSettings } from "@/components/dashboard/PlannedOwnerTools";
-import { BookOpen, Store } from "lucide-react";
+import { BookOpen, Store, Megaphone } from "lucide-react";
+import MarketingManager from "@/components/marketing/MarketingManager";
+import { BranchPayments } from "@/components/payments/BranchPayments";
 import { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import zenLogo from "@/assets/zen-logo.png";
@@ -72,6 +74,7 @@ const PlanBadge = () => {
 type DashboardTab =
   | "recipes"
   | "branches"
+  | "marketing"
   | "overview" | "menu" | "orders" | "kitchen" | "qr"
   | "restaurant" | "location" | "delivery" | "partners" | "inventory"
   | "coupons" | "reviews" | "notifications" | "staff"
@@ -82,7 +85,7 @@ const TAB_KEYS: DashboardTab[] = [
   "restaurant", "location", "delivery", "partners", "inventory",
   "coupons", "reviews", "notifications", "staff",
   "payments", "payment-history", "refunds", "receipts", "reports",
-  "analytics", "subscription",
+  "analytics", "subscription", "recipes", "branches", "marketing",
 ];
 
 const DashboardPage = () => {
@@ -245,13 +248,14 @@ const DashboardPage = () => {
     { key: "kitchen" as const, icon: ChefHat, label: t("dashboard.sidebar.kitchen", "Kitchen (KDS)") },
     { key: "qr" as const, icon: QrCode, label: t("dashboard.sidebar.generateQR", "Generate QR") },
     { key: "restaurant" as const, icon: Settings, label: t("dashboard.sidebar.restaurant", "Restaurant") },
-    { key: "location" as const, icon: MapPin, label: t("dashboard.sidebar.location", "Location"), comingSoon: true },
+    { key: "location" as const, icon: MapPin, label: t("dashboard.sidebar.location", "Location") },
     { key: "delivery" as const, icon: Bike, label: t("dashboard.sidebar.delivery", "Delivery & Pickup"), comingSoon: true },
-    { key: "partners" as const, icon: Truck, label: t("dashboard.sidebar.partners", "Delivery Partners"), comingSoon: true },
-    { key: "inventory" as const, icon: Package, label: t("dashboard.sidebar.inventory", "Inventory"), comingSoon: true },
+    { key: "partners" as const, icon: Truck, label: t("dashboard.sidebar.partners", "Delivery Partners") },
+    { key: "inventory" as const, icon: Package, label: t("dashboard.sidebar.inventory", "Inventory") },
     { key: "recipes" as const, icon: BookOpen, label: t("dashboard.sidebar.recipes", "Recipes") },
     { key: "branches" as const, icon: Store, label: t("dashboard.sidebar.branches", "Branches") },
     { key: "coupons" as const, icon: Ticket, label: t("dashboard.sidebar.coupons", "Coupons") },
+    { key: "marketing" as const, icon: Megaphone, label: t("dashboard.sidebar.marketing", "Marketing") },
     { key: "reviews" as const, icon: Star, label: t("dashboard.sidebar.reviews", "Reviews") },
     { key: "notifications" as const, icon: Bell, label: t("dashboard.sidebar.notifications", "Notifications") },
     { key: "staff" as const, icon: Users, label: t("dashboard.sidebar.staff", "Staff") },
@@ -412,6 +416,8 @@ const DashboardPage = () => {
 
       {/* Main */}
       <main className="flex-1 lg:ml-64 lg:p-8 p-4 pt-28 lg:pt-8 overflow-auto">
+        {/* Stock and recipes are per branch; the selector hides itself for single-branch restaurants. */}
+        {onboardingStep === 0 && ["inventory", "recipes"].includes(activeTab) && <div className="mb-4 flex justify-end"><BranchSelector /></div>}
         {/* Show Restaurant Settings when navigated there during onboarding */}
         {onboardingStep > 0 && activeTab === "restaurant" ? (
           <RestaurantSettings onSavedFirstTime={() => setActiveTab("menu")} />
@@ -451,7 +457,8 @@ const DashboardPage = () => {
             {activeTab === "staff" && <StaffManager />}
             {activeTab === "subscription" && <SubscriptionCenter />}
 
-            {activeTab === "payments" && <div className="space-y-6"><PaymentSettings /><PaymentIncentiveSettings /></div>}
+            {activeTab === "payments" && <div className="space-y-6"><PaymentSettings /><BranchPayments /><PaymentIncentiveSettings /></div>}
+            {activeTab === "marketing" && <MarketingManager />}
             {activeTab === "recipes" && <RecipesManager />}
             {activeTab === "branches" && <BranchesManager />}
             {activeTab === "payment-history" && <PaymentHistory />}

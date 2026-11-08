@@ -2,6 +2,7 @@
 import { staffApiRaw } from "@/api/staff";
 import { attendanceApi, breaksApi } from "@/api/attendance";
 import type { Staff } from "@/api/types";
+import { resolveMediaUrl, toFormData } from "@/api/client";
 
 /** Exactly Staff.ROLE_CHOICES in the Django model. */
 export const STAFF_ROLES = [
@@ -36,6 +37,9 @@ export interface StaffMember {
   last_active_at?: string | null;
   last_login_at?: string | null;
   created_at?: string;
+  photo_url?: string | null;
+  /** New photo to upload (multipart `profile_photo`). Never sent as JSON. */
+  photo?: File | null;
 }
 
 export interface StaffActivityEntry {
@@ -71,6 +75,7 @@ function mapStaff(s: Staff): StaffMember {
     is_active: s.is_active ?? true,
     shift_status: ((a.staff_status ?? s.shift_status) as ShiftStatus) ?? undefined,
     created_at: s.created_at,
+    photo_url: resolveMediaUrl(a.profile_photo ?? a.photo ?? null),
   };
 }
 
@@ -90,6 +95,13 @@ export function toStaffPayload(p: Partial<StaffMember>): Record<string, unknown>
   return out;
 }
 
+/** JSON normally; multipart (with `profile_photo`) when a new photo is attached. */
+export function toStaffRequest(p: Partial<StaffMember>): Record<string, unknown> | FormData {
+  const body = toStaffPayload(p);
+  if (!p.photo) return body;
+  return toFormData({ ...body, profile_photo: p.photo });
+}
+
 const SHIFT_ACTION: Record<ShiftStatus, "clock_in" | "clock_out" | "start_break" | "end_break"> = {
   on_shift: "clock_in",
   off_shift: "clock_out",
@@ -98,9 +110,9 @@ const SHIFT_ACTION: Record<ShiftStatus, "clock_in" | "clock_out" | "start_break"
 
 export const staffApi = {
   list: async () => unwrapStaff(await staffApiRaw.list()).map(mapStaff),
-  create: (payload: Partial<StaffMember>) => staffApiRaw.create(toStaffPayload(payload)),
+  create: (payload: Partial<StaffMember>) => staffApiRaw.create(toStaffRequest(payload)),
   update: (id: string | number, payload: Partial<StaffMember>) =>
-    staffApiRaw.update(id, toStaffPayload(payload)),
+    staffApiRaw.update(id, toStaffRequest(payload)),
   remove: (id: string | number) => staffApiRaw.remove(id),
   setShift: (id: string | number, status: ShiftStatus) =>
     staffApiRaw.shift(id, SHIFT_ACTION[status]),

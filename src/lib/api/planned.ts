@@ -6,7 +6,7 @@
 import axios from "axios";
 import { http } from "@/api/client";
 import type { NearbyRestaurant } from "@/lib/api/delivery";
-import { DEMO_ENABLED, DEMO_CUSTOMER_EMAIL, DEMO_OTP, DEMO_TOKEN, demoNearby, demoStore, isDemoToken } from "@/lib/demo/demoData";
+import { DEMO_ENABLED, DEMO_OTP, demoNearby, demoStore, demoTokenFor, isDemoToken } from "@/lib/demo/demoData";
 
 export class NotAvailableYet extends Error {
   constructor(public endpoint: string) {
@@ -31,7 +31,14 @@ async function planned<T>(endpoint: string, fn: () => Promise<T>): Promise<T> {
 }
 
 // ─── Types (planned contract) ───────────────────────────────────────────────
-export interface CustomerMe { id: number; name: string; email: string; phone?: string; email_verified: boolean; marketing_opt_in?: boolean }
+export interface CustomerMe {
+  id: number; name: string; email: string; phone?: string; email_verified: boolean;
+  /** Marketing consent; turning it on records `marketing_consent_at` server-side. */
+  marketing_opt_in?: boolean; marketing_consent_at?: string | null;
+  photo_url?: string | null;
+}
+export type OtpIntent = "login" | "register";
+export interface RegisterExtras { phone?: string; marketing_opt_in?: boolean }
 export interface CustomerAddress {
   id: number; label: string; recipient_name: string; phone: string; house: string; street?: string; area?: string;
   city: string; state?: string; postal_code?: string; latitude?: number | string | null; longitude?: number | string | null;
@@ -94,11 +101,19 @@ const co = () => {
 const realApi = {
   publicRestaurant: (id: number) => planned("/api/public/restaurants/{id}/", () => http.get<NearbyRestaurant>(`/api/public/restaurants/${id}/`, { skipAuth: true })),
   // Customer auth (email OTP — approved decision)
-  requestEmailOtp: (email: string) =>
-    planned(`${CUST}/auth/email/request-otp/`, () => http.post<{ detail: string }>(`${CUST}/auth/email/request-otp/`, { email }, { skipAuth: true })),
-  verifyEmailOtp: (email: string, code: string, name?: string) =>
+  /** `register` fails if the email already has an account; `login` fails if it doesn't. */
+  requestEmailOtp: (email: string, intent: OtpIntent = "login") =>
+    planned(`${CUST}/auth/email/request-otp/`, () => http.post<{ detail: string }>(`${CUST}/auth/email/request-otp/`, { email, intent }, { skipAuth: true })),
+  verifyEmailOtp: (email: string, code: string, name?: string, extras?: RegisterExtras) =>
     planned(`${CUST}/auth/email/verify-otp/`, () =>
-      http.post<{ access: string; refresh: string; customer: CustomerMe }>(`${CUST}/auth/email/verify-otp/`, { email, code, name }, { skipAuth: true })),
+      http.post<{ access: string; refresh: string; customer: CustomerMe }>(`${CUST}/auth/email/verify-otp/`, { email, code, name, ...extras }, { skipAuth: true })),
+  /** Multipart upload of the signed-in customer's photo (`profile_photo`); null removes it. */
+  uploadMyPhoto: (file: File | null) =>
+    planned(`${CUST}/me/`, () => {
+      if (!file) return http.patch<CustomerMe>(`${CUST}/me/`, { profile_photo: null }, co());
+      const fd = new FormData(); fd.append("profile_photo", file);
+      return http.patch<CustomerMe>(`${CUST}/me/`, fd, co());
+    }),
   me: () => planned(`${CUST}/me/`, () => http.get<CustomerMe>(`${CUST}/me/`, co())),
   updateMe: (p: Partial<CustomerMe>) => planned(`${CUST}/me/`, () => http.patch<CustomerMe>(`${CUST}/me/`, p, co())),
   myOrders: () => planned(`${CUST}/me/orders/`, () => http.get<CustomerOrderSummary[]>(`${CUST}/me/orders/`, co())),
@@ -196,15 +211,34 @@ const later = <T,>(v: T) => new Promise<T>((r) => setTimeout(() => r(v), 250));
 
 export const plannedApi: typeof realApi = {
   ...realApi,
-  requestEmailOtp: (email) =>
-    DEMO_ENABLED && email.trim().toLowerCase() === DEMO_CUSTOMER_EMAIL ? later({ detail: "Demo code sent" }) : realApi.requestEmailOtp(email),
-  verifyEmailOtp: (email, code, name) => {
-    if (!(DEMO_ENABLED && email.trim().toLowerCase() === DEMO_CUSTOMER_EMAIL)) return realApi.verifyEmailOtp(email, code, name);
-    if (code.trim() !== DEMO_OTP) return Promise.reject(new Error("Wrong code. For the demo account use 123456."));
-    return later({ access: DEMO_TOKEN, refresh: DEMO_TOKEN, customer: store().me });
+  // In the demo every email signs in / registers locally with code 123456.
+  requestEmailOtp: (email, intent = "login") => {
+    if (!DEMO_ENABLED) return realApi.requestEmailOtp(email, intent);
+    const known = demoStore.exists(email);
+    if (intent === "login" && !known) return Promise.reject(new Error("No account for this email yet. Create one instead."));
+    if (intent === "register" && known) return Promise.reject(new Error("This email already has an account. Sign in instead."));
+    return later({ detail: "Demo code sent" });
+  },
+  verifyEmailOtp: (email, code, name, extras) => {
+    if (!DEMO_ENABLED) return realApi.verifyEmailOtp(email, code, name, extras);
+    if (code.trim() !== DEMO_OTP) return Promise.reject(new Error("Wrong code. In the demo the code is 123456."));
+    const e = email.trim().toLowerCase();
+    const s = demoStore.exists(e) ? demoStore.get(e)
+      : demoStore.register({ email: e, name: (name ?? "").trim() || e.split("@")[0], phone: extras?.phone?.trim(), marketing_opt_in: !!extras?.marketing_opt_in });
+    const t = demoTokenFor(e);
+    return later({ access: t, refresh: t, customer: s.me });
+  },
+  uploadMyPhoto: async (file) => {
+    if (!isDemoSession()) return realApi.uploadMyPhoto(file);
+    const url = file ? await new Promise<string>((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = rej; r.readAsDataURL(file); }) : null;
+    save((s) => { s.me = { ...s.me, photo_url: url }; });
+    return later(store().me);
   },
   me: () => (isDemoSession() ? later(store().me) : realApi.me()),
-  updateMe: (p) => (isDemoSession() ? (save((s) => { s.me = { ...s.me, ...p }; }), later(store().me)) : realApi.updateMe(p)),
+  updateMe: (p) => (isDemoSession() ? (save((s) => {
+    const consentAt = p.marketing_opt_in === undefined ? s.me.marketing_consent_at : p.marketing_opt_in ? (s.me.marketing_opt_in ? s.me.marketing_consent_at : new Date().toISOString()) : null;
+    s.me = { ...s.me, ...p, marketing_consent_at: consentAt };
+  }), later(store().me)) : realApi.updateMe(p)),
   myOrders: () => (isDemoSession() ? later(store().orders) : realApi.myOrders()),
   myOrder: (id) => (isDemoSession() ? later(store().orders.find((o) => o.id === id)!) : realApi.myOrder(id)),
   addresses: () => (isDemoSession() ? later(store().addresses) : realApi.addresses()),

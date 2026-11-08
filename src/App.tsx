@@ -31,6 +31,7 @@ import DeliveryPage from "./pages/DeliveryPage";
 import CheckoutPage from "./pages/CheckoutPage";
 import CustomerProfilePage from "./pages/CustomerProfilePage";
 import CustomerLoginPage from "./pages/CustomerLoginPage";
+import UnsubscribePage from "./pages/UnsubscribePage";
 import CustomerAccountPage from "./pages/CustomerAccountPage";
 import DeliveryStaffPage from "./pages/DeliveryStaffPage";
 import StaffHomePage from "./pages/StaffHomePage";
@@ -83,6 +84,7 @@ const App = () => (
               <Route path="/payment-success" element={<PaymentSuccessPage />} />
               <Route path="/payment-failure" element={<PaymentFailurePage />} />
               <Route path="/dev/flow-tester" element={<DevFlowTesterPage />} />
+              <Route path="/unsubscribe/:token" element={<UnsubscribePage />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>

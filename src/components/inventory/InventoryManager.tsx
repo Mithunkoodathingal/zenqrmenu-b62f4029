@@ -55,7 +55,7 @@ export default function InventoryManager() {
           <h1 className="text-2xl font-bold font-heading">Inventory</h1>
           <p className="text-sm text-muted-foreground flex items-center gap-1.5">
             <Building2 className="h-3.5 w-3.5" /> Stock at <span className="font-medium text-foreground">{activeBranch?.name ?? "your restaurant"}</span>
-            — switch branch from the top bar.
+            — switch branch with the selector above.
           </p>
         </div>
         <Button variant="hero" onClick={() => setEditing("new")}><Plus className="h-4 w-4 mr-1" /> Add ingredient</Button>

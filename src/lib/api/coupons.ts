@@ -26,7 +26,14 @@ export interface Coupon {
   expires_at?: string | null;
   applicable_days?: number[]; // 0=Sun..6=Sat
   is_active: boolean;
+  /** Listed on the public menu (otherwise a "secret" code diners must know). */
+  show_on_menu?: boolean;
+  /** everyone · signed-in diners only · specific customers. Redeeming always needs sign-in. */
+  audience?: CouponAudience;
+  customer_emails?: string[];
 }
+
+export type CouponAudience = "everyone" | "signed_in" | "selected";
 
 export interface CouponValidation {
   valid: boolean;
@@ -50,6 +57,9 @@ interface BackendCoupon {
   description?: string;
   per_user_limit?: number | null;
   applicable_days?: number[];
+  show_on_menu?: boolean;
+  audience?: CouponAudience;
+  customer_emails?: string[];
 }
 
 const TYPE_TO_BACKEND = { percentage: "percent", flat: "fixed", bogo: "bogo" } as const;
@@ -72,6 +82,9 @@ function fromBackend(c: BackendCoupon): Coupon {
     expires_at: c.valid_until ?? null,
     applicable_days: c.applicable_days?.length ? c.applicable_days : [0, 1, 2, 3, 4, 5, 6],
     is_active: c.is_active,
+    show_on_menu: c.show_on_menu ?? true,
+    audience: c.audience ?? "everyone",
+    customer_emails: c.customer_emails ?? [],
   };
 }
 
@@ -91,6 +104,9 @@ function toBackend(c: Partial<Coupon>): Record<string, unknown> {
   if ("expires_at" in c) out.valid_until = toIso(c.expires_at);
   if (c.applicable_days !== undefined) out.applicable_days = c.applicable_days;
   if (c.is_active !== undefined) out.is_active = c.is_active;
+  if (c.show_on_menu !== undefined) out.show_on_menu = c.show_on_menu;
+  if (c.audience !== undefined) out.audience = c.audience;
+  if (c.customer_emails !== undefined) out.customer_emails = c.audience === "selected" ? c.customer_emails : [];
   return out;
 }
 

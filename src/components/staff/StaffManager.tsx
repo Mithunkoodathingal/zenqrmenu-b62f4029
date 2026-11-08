@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { PhotoInput } from "@/components/common/PhotoInput";
 import { Plus, Activity } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -39,7 +41,15 @@ export default function StaffManager() {
   const activity = useStaffActivity(activityFor?.id);
 
   const cols: Column<StaffMember>[] = [
-    { key: "name", header: "Name", cell: (r) => <span className="font-medium">{r.name}</span> },
+    { key: "name", header: "Name", cell: (r) => (
+      <span className="flex items-center gap-2">
+        <Avatar className="h-8 w-8">
+          {r.photo_url && <AvatarImage src={r.photo_url} alt={`${r.name} photo`} className="object-cover" />}
+          <AvatarFallback className="text-xs bg-primary/10 text-primary">{r.name.split(/\s+/).map((x) => x[0]).slice(0, 2).join("").toUpperCase()}</AvatarFallback>
+        </Avatar>
+        <span className="font-medium">{r.name}</span>
+      </span>
+    ) },
     { key: "role", header: "Role", cell: (r) => <span className="capitalize">{roleLabel(r.role)}</span> },
     { key: "email", header: "Email", cell: (r) => r.email ?? "—" },
     { key: "phone", header: "Phone", cell: (r) => r.phone ?? "—" },
@@ -162,7 +172,7 @@ function StaffDialog({ open, onOpenChange, member, onSave }: {
   const [f, setF] = useState<Partial<StaffMember>>(
     member
       ? { first_name: member.first_name, last_name: member.last_name, employee_id: member.employee_id,
-          phone: member.phone, role: member.role, is_active: member.is_active }
+          phone: member.phone, email: member.email ?? "", role: member.role, is_active: member.is_active }
       : { role: "cashier", is_active: true, country_code: "+91", first_name: "", last_name: "", employee_id: "", phone: "", email: "" },
   );
   const submit = () => {
@@ -176,6 +186,7 @@ function StaffDialog({ open, onOpenChange, member, onSave }: {
       <DialogContent>
         <DialogHeader><DialogTitle>{member ? "Edit" : "Add"} Staff Member</DialogTitle></DialogHeader>
         <div className="space-y-3">
+          <PhotoInput currentUrl={member?.photo_url} name={`${f.first_name ?? ""} ${f.last_name ?? ""}`} onChange={(file) => setF({ ...f, photo: file })} />
           <div className="grid grid-cols-2 gap-2">
             <div><Label>First name *</Label><Input value={f.first_name ?? ""} onChange={(e) => setF({ ...f, first_name: e.target.value })} /></div>
             <div><Label>Last name</Label><Input value={f.last_name ?? ""} onChange={(e) => setF({ ...f, last_name: e.target.value })} /></div>

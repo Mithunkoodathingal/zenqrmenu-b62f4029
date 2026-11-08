@@ -21,12 +21,24 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import type { CustomerMe } from "@/lib/api/planned";
+import { PhotoInput } from "@/components/common/PhotoInput";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 function ProfileForm({ me }: { me: CustomerMe }) {
   const qc = useQueryClient();
   const [name, setName] = useState(me.name ?? "");
   const [phone, setPhone] = useState(me.phone ?? "");
   const [optIn, setOptIn] = useState(!!me.marketing_opt_in);
+  const photo = useMutation({
+    mutationFn: (f: File | null) => plannedApi.uploadMyPhoto(f),
+    onSuccess: (m) => {
+      const s = customerSession.get();
+      if (s) customerSession.set({ ...s, customer: { ...s.customer, ...m } });
+      qc.setQueryData(["customer-me"], m);
+      notify.success("Photo updated");
+    },
+    onError: (e) => notify.error(isNotAvailable(e) ? e.message : normalizeError(e).message),
+  });
   const save = useMutation({
     mutationFn: () => plannedApi.updateMe({ name: name.trim().slice(0, 150), phone: phone.trim(), marketing_opt_in: optIn }),
     onSuccess: (m) => {
@@ -39,6 +51,11 @@ function ProfileForm({ me }: { me: CustomerMe }) {
   });
   return (
     <Card className="p-4 space-y-3 text-sm">
+      <div className="flex items-center gap-2">
+        <PhotoInput key={me.photo_url ? "photo" : "none"} currentUrl={me.photo_url} name={me.name} onChange={(f) => f && photo.mutate(f)} />
+        {photo.isPending && <Loader2 className="h-4 w-4 animate-spin text-primary" />}
+        {me.photo_url && !photo.isPending && <Button type="button" size="sm" variant="ghost" onClick={() => photo.mutate(null)}>Remove</Button>}
+      </div>
       <div><Label htmlFor="me-name">Name</Label><Input id="me-name" value={name} maxLength={150} onChange={(e) => setName(e.target.value)} className="mt-1" /></div>
       <div>
         <Label>Email</Label>
@@ -46,8 +63,9 @@ function ProfileForm({ me }: { me: CustomerMe }) {
       </div>
       <div><Label htmlFor="me-phone">Mobile number</Label><Input id="me-phone" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+91 98765 43210" className="mt-1" /></div>
       <label className="flex items-center justify-between gap-3 pt-1">
-        <span>Email me offers from restaurants I've ordered from</span>
-        <Switch checked={optIn} onCheckedChange={setOptIn} />
+        <span>Email me offers from restaurants I've ordered from
+          {me.marketing_opt_in && me.marketing_consent_at && <span className="block text-xs text-muted-foreground">You agreed on {new Date(me.marketing_consent_at).toLocaleDateString()}.</span>}</span>
+        <Switch checked={optIn} onCheckedChange={setOptIn} aria-label="Marketing emails" />
       </label>
       <Button disabled={save.isPending} onClick={() => save.mutate()}>
         {save.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}Save
@@ -117,9 +135,15 @@ export default function CustomerAccountPage() {
       <Navbar />
       <main className="flex-1 container max-w-3xl py-6 space-y-5">
         <header className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-bold">Hi, {session.customer.name || session.customer.email}</h1>
-            <p className="text-sm text-muted-foreground">{session.customer.email}</p>
+          <div className="flex items-center gap-3">
+            <Avatar className="h-12 w-12">
+              {(me.data?.photo_url ?? session.customer.photo_url) && <AvatarImage src={(me.data?.photo_url ?? session.customer.photo_url)!} alt="Your photo" className="object-cover" />}
+              <AvatarFallback className="bg-primary/10 text-primary font-semibold">{(session.customer.name || session.customer.email).slice(0, 1).toUpperCase()}</AvatarFallback>
+            </Avatar>
+            <div>
+              <h1 className="text-2xl font-bold">Hi, {session.customer.name || session.customer.email}</h1>
+              <p className="text-sm text-muted-foreground">{session.customer.email}</p>
+            </div>
           </div>
           <Button variant="outline" size="sm" onClick={() => { customerSession.clear(); nav("/account/login"); }}>
             <LogOut className="h-4 w-4 mr-2" />Sign out

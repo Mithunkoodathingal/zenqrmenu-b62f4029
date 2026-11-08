@@ -24,7 +24,9 @@ const DEMO_ORDER_BASE = 9900000;  // order ids 9900001..
 export const isDemoTable = (id: unknown) => DEMO_ENABLED && Number(id) > DEMO_TABLE_BASE && Number(id) < DEMO_TABLE_BASE + 1000;
 export const isDemoRestaurant = (id: unknown) => DEMO_ENABLED && Number(id) > DEMO_REST_BASE && Number(id) < DEMO_REST_BASE + 1000;
 export const isDemoOrder = (id: unknown) => DEMO_ENABLED && Number(id) > DEMO_ORDER_BASE;
-export const isDemoToken = (t?: string | null) => DEMO_ENABLED && t === DEMO_TOKEN;
+export const isDemoToken = (t?: string | null) => DEMO_ENABLED && !!t && (t === DEMO_TOKEN || t.startsWith(`${DEMO_TOKEN}:`));
+/** Demo sessions encode the customer's email so several demo diners can coexist. */
+export const demoTokenFor = (email: string) => (email.toLowerCase() === DEMO_CUSTOMER_EMAIL ? DEMO_TOKEN : `${DEMO_TOKEN}:${email.toLowerCase()}`);
 
 type Item = { name: string; price: number; veg: boolean; desc: string; cat: string; addons?: [string, number][] };
 interface DemoRestaurant {
@@ -152,17 +154,39 @@ export function demoReviews(restaurantId: number | string) {
 }
 
 // ─── Demo customer store (localStorage) ─────────────────────────────────────
+// The original demo diner lives under SK; diners who register in the demo get
+// their own entry in CK2 keyed by email.
 const SK = "zen_demo_store";
-interface Store { me: CustomerMe; addresses: CustomerAddress[]; orders: (CustomerOrderSummary & { items: { name: string; quantity: number; price: number }[] })[] }
-const fresh = (): Store => ({
+const CK2 = "zen_demo_customers";
+type DemoStore = { me: CustomerMe; addresses: CustomerAddress[]; orders: (CustomerOrderSummary & { items: { name: string; quantity: number; price: number }[] })[] };
+const fresh = (): DemoStore => ({
   me: { id: 1, name: "Demo Diner", email: DEMO_CUSTOMER_EMAIL, phone: "+91 9000000000", email_verified: true, marketing_opt_in: false },
   addresses: [{ id: 1, label: "Home", recipient_name: "Demo Diner", phone: "+91 9000000000", house: "12/345, Green Villa", street: "Mavoor Road", area: "Arayidathupalam", city: "Kozhikode", state: "Kerala", postal_code: "673004", latitude: 11.2610, longitude: 75.7905, is_default: true }],
   orders: [{ id: DEMO_ORDER_BASE + 1, order_number: "DEMO-1", restaurant_name: "Paragon Kozhikode (Demo)", order_type: "delivery", status: "completed", total_price: 545, created_at: new Date(Date.now() - 2 * 86400000).toISOString(), can_review: true, reviewed: false,
     items: [{ name: "Kozhikodan Chicken Biryani", quantity: 2, price: 260 }, { name: "Malabar Parotta", quantity: 1, price: 25 }] }],
 });
+const loadOthers = (): Record<string, DemoStore> => { try { return JSON.parse(localStorage.getItem(CK2) || "{}") ?? {}; } catch { return {}; } };
+const sessionEmail = (): string => {
+  try { return emailFromCustomerToken(`Bearer ${JSON.parse(localStorage.getItem("zen_customer_session") || "null")?.access ?? ""}`) ?? DEMO_CUSTOMER_EMAIL; } catch { return DEMO_CUSTOMER_EMAIL; }
+};
 export const demoStore = {
-  get(): Store { try { return JSON.parse(localStorage.getItem(SK) || "null") ?? fresh(); } catch { return fresh(); } },
-  set(s: Store) { localStorage.setItem(SK, JSON.stringify(s)); },
+  /** Store for `email`, defaulting to the signed-in demo diner. */
+  get(email: string = sessionEmail()): DemoStore {
+    const e = email.toLowerCase();
+    if (e === DEMO_CUSTOMER_EMAIL) { try { return JSON.parse(localStorage.getItem(SK) || "null") ?? fresh(); } catch { return fresh(); } }
+    return loadOthers()[e] ?? { me: { id: 0, name: "", email: e, email_verified: true }, addresses: [], orders: [] };
+  },
+  set(s: DemoStore, email: string = s.me.email || sessionEmail()) {
+    const e = email.toLowerCase();
+    if (e === DEMO_CUSTOMER_EMAIL) { localStorage.setItem(SK, JSON.stringify(s)); return; }
+    const all = loadOthers(); all[e] = s; localStorage.setItem(CK2, JSON.stringify(all));
+  },
+  exists(email: string) { const e = email.trim().toLowerCase(); return e === DEMO_CUSTOMER_EMAIL || !!loadOthers()[e]; },
+  register(me: Omit<CustomerMe, "id" | "email_verified">): DemoStore {
+    const s: DemoStore = { me: { ...me, email: me.email.toLowerCase(), id: Date.now() % 1e9, email_verified: true, marketing_consent_at: me.marketing_opt_in ? new Date().toISOString() : null }, addresses: [], orders: [] };
+    this.set(s, s.me.email);
+    return s;
+  },
 };
 
 // ─── Demo dine-in orders ────────────────────────────────────────────────────
@@ -178,7 +202,9 @@ export function ownerDemoCreateOrder(payload: Record<string, unknown>) {
   const db = loadDB();
   let token: string | null = null;
   try { token = JSON.parse(localStorage.getItem("zen_customer_session") || "null")?.access ?? null; } catch { /* guest */ }
-  const res = createOwnerOrder(db, payload, emailFromCustomerToken(token ? `Bearer ${token}` : null));
+  const email = isDemoToken(token) ? emailFromCustomerToken(`Bearer ${token}`) : null;
+  const me = email ? demoStore.get(email).me : undefined;
+  const res = createOwnerOrder(db, payload, email, me && { name: me.name, phone: me.phone, marketing_opt_in: !!me.marketing_opt_in });
   if (res.status >= 400) throw new Error((res.data as { detail: string }).detail);
   saveDB(db);
   return res.data as Record<string, unknown>;

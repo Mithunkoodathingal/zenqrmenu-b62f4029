@@ -7,6 +7,7 @@
 //   POST /api/orders/{order_id}/unassign-partner/
 // Responses are wrapped: { success, delivery_partners: [...] } / { success, delivery_partner }.
 import { apiClient } from "@/lib/apiClient";
+import { resolveMediaUrl } from "@/api/client";
 import type { DeliveryPartner } from "@/components/common/DeliveryPartnerCard";
 
 const P = {
@@ -29,6 +30,8 @@ export interface PartnerFormInput {
   email?: string;
   vehicle_type?: VehicleType;
   vehicle_number?: string;
+  /** New photo to upload (sent as multipart `profile_photo`). */
+  photo?: File | null;
 }
 
 interface RawPartner {
@@ -45,6 +48,9 @@ interface RawPartner {
   latitude?: number | string | null;
   longitude?: number | string | null;
   last_location_update?: string | null;
+  profile_photo?: string | null;
+  photo?: string | null;
+  active_orders?: string[];
 }
 
 export function mapPartner(r: RawPartner): DeliveryPartner & { raw: RawPartner } {
@@ -56,16 +62,27 @@ export function mapPartner(r: RawPartner): DeliveryPartner & { raw: RawPartner }
     id: r.id,
     name,
     phone: r.phone,
-    photoUrl: null, // backend serializer does not return profile_photo yet
+    photoUrl: resolveMediaUrl(r.profile_photo ?? r.photo ?? null),
     vehicle,
     available: !!r.is_available && r.is_active !== false,
-    status: r.is_active === false ? "offline" : r.is_available ? "online" : "offline",
+    status: r.is_active === false ? "offline" : r.active_orders?.length ? "busy" : r.is_available ? "online" : "offline",
+    currentOrderNumber: r.active_orders?.[0] ?? null,
     location: lat != null && lng != null ? { latitude: lat, longitude: lng } : null,
     raw: r,
   };
 }
 
 /** Converts a form into the exact JSON body the Django view reads. */
+/** JSON body normally; multipart when a photo is attached. */
+export function toPartnerRequest(f: PartnerFormInput): Record<string, string> | FormData {
+  const body = toPartnerPayload(f);
+  if (!f.photo) return body;
+  const fd = new FormData();
+  Object.entries(body).forEach(([k, v]) => fd.append(k, v));
+  fd.append("profile_photo", f.photo);
+  return fd;
+}
+
 export function toPartnerPayload(f: PartnerFormInput) {
   const body: Record<string, string> = {
     first_name: f.first_name.trim(),
@@ -95,11 +112,13 @@ export const deliveryPartnersApi = {
     return mapPartner(res.delivery_partner);
   },
   create: async (f: PartnerFormInput) => {
-    const res = await apiClient.post<{ delivery_partner: RawPartner }>(P.list, toPartnerPayload(f));
+    const body = toPartnerRequest(f);
+    const res = await apiClient.post<{ delivery_partner: RawPartner }>(P.list, body, { form: body instanceof FormData });
     return mapPartner(res.delivery_partner);
   },
   update: async (id: string | number, f: PartnerFormInput) => {
-    const res = await apiClient.patch<{ delivery_partner: RawPartner }>(P.detail(id), toPartnerPayload(f));
+    const body = toPartnerRequest(f);
+    const res = await apiClient.patch<{ delivery_partner: RawPartner }>(P.detail(id), body, { form: body instanceof FormData });
     return mapPartner(res.delivery_partner);
   },
   remove: (id: string | number) => apiClient.delete<void>(P.detail(id)),

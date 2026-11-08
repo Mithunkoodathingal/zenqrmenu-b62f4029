@@ -24,6 +24,9 @@ export interface CreateOrderPayload {
   tip_recipient?: "driver" | "restaurant";
   customer_name?: string;
   customer_phone?: string;
+  coupon_code?: string;
+  payment_method?: "online" | "cash";
+  branch?: number;
   items: OrderItemPayload[];
 }
 

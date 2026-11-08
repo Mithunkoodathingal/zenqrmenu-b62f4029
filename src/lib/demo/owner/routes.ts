@@ -177,7 +177,7 @@ export function setOrderStatus(db: OwnerDB, order: DOrder, status: string): Demo
   return null;
 }
 
-export function createOwnerOrder(db: OwnerDB, b: Record<string, any>, email: string | null): DemoResponse {
+export function createOwnerOrder(db: OwnerDB, b: Record<string, any>, email: string | null, profile?: { name?: string; phone?: string; marketing_opt_in?: boolean }): DemoResponse {
   const table = b.table ? db.tables.find((t) => t.id === Number(b.table)) : null;
   const type = (b.order_type ?? (table ? "dinein" : "pickup")) as DOrder["order_type"];
   if (type !== "dinein" && !email) return bad("Sign in to place pickup or delivery orders.", 401);
@@ -216,8 +216,8 @@ export function createOwnerOrder(db: OwnerDB, b: Record<string, any>, email: str
   db.orders.push(order);
   if (email) {
     const c = db.customers.find((x) => x.email.toLowerCase() === email.toLowerCase());
-    if (c) { c.orders += 1; c.spend += order.total_price; c.last_order_at = order.created_at; }
-    else db.customers.push({ id: nextId(db), name: order.customer_name || email.split("@")[0], email, phone: order.customer_phone, marketing_opt_in: false, unsubscribed_at: null, orders: 1, spend: order.total_price, last_order_at: order.created_at, unsubscribe_token: `u-${nextId(db)}` });
+    if (c) { c.orders += 1; c.spend += order.total_price; c.last_order_at = order.created_at; if (profile?.marketing_opt_in !== undefined && !c.unsubscribed_at) c.marketing_opt_in = profile.marketing_opt_in; }
+    else db.customers.push({ id: nextId(db), name: profile?.name || order.customer_name || email.split("@")[0], email, phone: profile?.phone || order.customer_phone, marketing_opt_in: !!profile?.marketing_opt_in, unsubscribed_at: null, orders: 1, spend: order.total_price, last_order_at: order.created_at, unsubscribe_token: `u-${nextId(db)}` });
   }
   return ok(orderOut(db, order), 201);
 }

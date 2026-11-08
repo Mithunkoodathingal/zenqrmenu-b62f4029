@@ -1,3 +1,5 @@
+import { PriceTag } from "@/components/menu/PriceTag";
+import { MenuOffers } from "@/components/menu/MenuOffers";
 import { useCart as useSharedCart } from "@/context/CartContext";
 import { ServiceSelector, type ServiceMode } from "@/components/customer/ServiceSelector";
 import { usePublicRestaurant } from "@/hooks/usePublicRestaurant";
@@ -722,6 +724,7 @@ const MenuViewPage = () => {
         cuisines={restaurant.cuisines}
         googleBusinessUrl={restaurant.google_business_url}
       />
+      <MenuOffers restaurantId={restaurant.id} />
 
       <main className="max-w-lg mx-auto px-4 py-4 pb-24">
         <div className="space-y-3">
@@ -768,7 +771,7 @@ const MenuViewPage = () => {
                           )}
                         </div>
                       )}
-                      <span className="font-bold text-sm">₹{item.price}</span>
+                      <PriceTag price={item.price} originalPrice={item.original_price} />
                     </div>
                     <div className="flex flex-col items-center gap-2">
                       {imgUrl && (

@@ -63,11 +63,12 @@ interface Props {
   tileProvider?: TileProvider;
 }
 
-function Recenter({ center, follow }: { center: Props["center"]; follow?: boolean }) {
+function Recenter({ center, follow, zoom }: { center: Props["center"]; follow?: boolean; zoom: number }) {
   const map = useMap();
   useEffect(() => {
-    if (follow) map.setView([center.latitude, center.longitude], map.getZoom());
-  }, [center.latitude, center.longitude, follow, map]);
+    // Zoom in to at least the requested level (e.g. after a location loads), but keep a closer user zoom.
+    if (follow) map.setView([center.latitude, center.longitude], Math.max(map.getZoom(), zoom));
+  }, [center.latitude, center.longitude, follow, zoom, map]);
   return null;
 }
 
@@ -96,7 +97,7 @@ export function RestaurantMap({
         style={{ height: "100%", width: "100%" }}
       >
         <TileLayer attribution={tile.attribution} url={tile.url} />
-        <Recenter center={center} follow={followCenter} />
+        <Recenter center={center} follow={followCenter} zoom={zoom} />
         <ClickHandler onClick={onClick} />
         {polygons.map((p, i) => (
           <Polygon

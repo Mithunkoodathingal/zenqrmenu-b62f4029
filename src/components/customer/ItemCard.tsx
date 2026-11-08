@@ -1,5 +1,6 @@
 // Menu item card — supports veg/non-veg dot, bestseller, out-of-stock,
 // quantity stepper, notes, addons/variants (placeholder).
+import { PriceTag } from "@/components/menu/PriceTag";
 import { useState } from "react";
 import { Minus, Plus, StickyNote, Star } from "lucide-react";
 import { Card } from "@/components/ui/card";
@@ -13,6 +14,8 @@ export interface MenuItem {
   name: string;
   description?: string;
   price: number;
+  /** Optional "was" price; `price` is what's charged. */
+  originalPrice?: number | null;
   image?: string;
   isVeg?: boolean;
   bestseller?: boolean;
@@ -59,7 +62,7 @@ export function ItemCard({ item, quantity, onAdd, onInc, onDec, onNotes, notes }
           {disabled && <Badge variant="destructive" className="text-[10px]">Out of Stock</Badge>}
         </div>
         <h3 className="font-medium leading-tight line-clamp-1">{item.name}</h3>
-        <div className="text-sm font-semibold">{sym}{item.price}</div>
+        <PriceTag price={item.price} originalPrice={item.originalPrice} symbol={sym} />
         {item.description && (
           <p className="text-xs text-muted-foreground line-clamp-2">{item.description}</p>
         )}

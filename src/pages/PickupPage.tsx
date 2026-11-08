@@ -78,6 +78,9 @@ export default function PickupPage() {
         tip_recipient: tipRecipient("pickup"),
         customer_note: instructions.trim() || undefined,
         items: cartToOrderItems(cart.items),
+        // Server re-validates the code and recomputes the discount.
+        ...(cart.charges.couponCode ? { coupon_code: cart.charges.couponCode } : {}),
+        payment_method: "cash",
       } as Parameters<typeof createOrder>[0]);
       cart.clear();
       navigate(order?.id ? `/track/${order.id}` : "/account");

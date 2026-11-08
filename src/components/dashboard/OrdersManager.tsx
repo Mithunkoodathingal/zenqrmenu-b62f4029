@@ -11,6 +11,15 @@ import {
 } from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
 import { formatDistanceToNow } from "date-fns";
+import { Bike, Lock, PackageCheck, Undo2 } from "lucide-react";
+import { AssignPartnerDialog } from "@/components/delivery/AssignPartnerDialog";
+
+const TYPE_LABEL = { dinein: "Table", pickup: "Pickup", delivery: "Delivery" } as const;
+const STOCK_LABEL: Record<string, { text: string; icon: typeof Lock }> = {
+  reserved: { text: "Stock held", icon: Lock },
+  deducted: { text: "Stock used", icon: PackageCheck },
+  released: { text: "Stock returned", icon: Undo2 },
+};
 
 const statusConfig = {
   pending: { label: "New Order", color: "bg-orange-100 text-orange-700 border-orange-200", icon: Clock },
@@ -32,6 +41,7 @@ const OrdersManager = ({ onPendingCountChange }: OrdersManagerProps = {}) => {
   const [expandedOrder, setExpandedOrder] = useState<number | null>(null);
   const [updatingId, setUpdatingId] = useState<number | null>(null);
   const [cancellingId, setCancellingId] = useState<number | null>(null);
+  const [assignFor, setAssignFor] = useState<Order | null>(null);
   const { data: tables } = useTables();
 
   const tableNumberMap = new Map<number, string>();
@@ -76,8 +86,8 @@ const OrdersManager = ({ onPendingCountChange }: OrdersManagerProps = {}) => {
         prev.map((o) => (o.id === orderId ? { ...o, ...updated } : o))
       );
       toast.success(`Order #${orderId} marked as ${newStatus}`);
-    } catch {
-      toast.error("Failed to update order status");
+    } catch (e) {
+      toast.error("Couldn't update the order", { description: (e as Error).message, duration: 9000 });
     } finally {
       setUpdatingId(null);
     }
@@ -91,8 +101,8 @@ const OrdersManager = ({ onPendingCountChange }: OrdersManagerProps = {}) => {
         prev.map((o) => (o.id === orderId ? { ...o, ...updated, status: "cancelled" } : o))
       );
       toast.success(`Order #${orderId} cancelled`);
-    } catch {
-      toast.error("Failed to cancel order");
+    } catch (e) {
+      toast.error("Couldn't cancel the order", { description: (e as Error).message });
     } finally {
       setCancellingId(null);
     }
@@ -187,9 +197,11 @@ const OrdersManager = ({ onPendingCountChange }: OrdersManagerProps = {}) => {
                   onClick={() => setExpandedOrder(isExpanded ? null : order.id)}
                 >
                   <div className="flex items-center gap-4">
-                    <div className="flex flex-col items-center">
-                      <span className="text-xs text-muted-foreground">Table</span>
-                      <span className="text-lg font-bold text-primary">{getDisplayTableNumber(order)}</span>
+                    <div className="flex flex-col items-center min-w-[52px]">
+                      <span className="text-xs text-muted-foreground">{TYPE_LABEL[order.order_type ?? "dinein"]}</span>
+                      {(order.order_type ?? "dinein") === "dinein"
+                        ? <span className="text-lg font-bold text-primary">{getDisplayTableNumber(order)}</span>
+                        : order.order_type === "delivery" ? <Bike className="h-5 w-5 text-primary" /> : <Utensils className="h-5 w-5 text-primary" />}
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
@@ -198,6 +210,9 @@ const OrdersManager = ({ onPendingCountChange }: OrdersManagerProps = {}) => {
                           <StatusIcon className="h-3 w-3 mr-1" />
                           {config.label}
                         </Badge>
+                        {order.stock_state && STOCK_LABEL[order.stock_state] && (() => { const S = STOCK_LABEL[order.stock_state!]; return (
+                          <Badge variant="secondary" className="text-xs font-normal"><S.icon className="h-3 w-3 mr-1" />{S.text}</Badge>); })()}
+                        {order.branch_name && <span className="text-xs text-muted-foreground">{order.branch_name}</span>}
                       </div>
                       <p className="text-xs text-muted-foreground mt-0.5">
                         {order.customer_name && `${order.customer_name} · `}
@@ -232,6 +247,21 @@ const OrdersManager = ({ onPendingCountChange }: OrdersManagerProps = {}) => {
                     )}
                     {order.customer_phone && (
                       <p className="text-xs text-muted-foreground mb-2">📞 {order.customer_phone}</p>
+                    )}
+                    {order.customer_address && <p className="text-xs text-muted-foreground mb-2">Deliver to: {order.customer_address}</p>}
+                    {order.coupon_code && <p className="text-xs text-muted-foreground mb-2">Coupon {order.coupon_code} · −₹{order.discount_amount}</p>}
+                    {order.order_type === "delivery" && (
+                      <div className="flex items-center justify-between gap-2 rounded-md border p-2 mb-2 text-sm">
+                        <span className="flex items-center gap-2">
+                          <Bike className="h-4 w-4 text-primary" />
+                          {order.delivery_partner ? <>Delivery partner: <span className="font-medium">{order.delivery_partner.name}</span>{order.delivery_partner.phone && <span className="text-muted-foreground">· {order.delivery_partner.phone}</span>}</> : <span className="text-muted-foreground">No delivery partner yet</span>}
+                        </span>
+                        {!["completed", "cancelled"].includes(order.status) && (
+                          <Button size="sm" variant="outline" onClick={(e) => { e.stopPropagation(); setAssignFor(order); }}>
+                            {order.delivery_partner ? "Change" : "Assign partner"}
+                          </Button>
+                        )}
+                      </div>
                     )}
                     <div className="flex items-center justify-between pt-3 border-t">
                       <span className="font-semibold">Total: ₹{order.total_price}</span>
@@ -332,6 +362,15 @@ const OrdersManager = ({ onPendingCountChange }: OrdersManagerProps = {}) => {
           })
         )}
       </div>
+      {assignFor && (
+        <AssignPartnerDialog
+          open
+          orderId={assignFor.id}
+          currentPartnerId={assignFor.delivery_partner?.id ?? null}
+          onOpenChange={(o) => !o && setAssignFor(null)}
+          onDone={loadOrders}
+        />
+      )}
     </div>
   );
 };

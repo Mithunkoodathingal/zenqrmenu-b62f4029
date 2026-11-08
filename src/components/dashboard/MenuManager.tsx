@@ -32,10 +32,13 @@ import { useRestaurantProfile } from "@/hooks/useRestaurantData";
 import { fetchSubscriptionStatus } from "@/lib/subscriptionApi";
 import { useQueryClient } from "@tanstack/react-query";
 import { Settings } from "lucide-react";
+import { PriceFields, pricesValid } from "./PriceFields";
+import { discountPercent } from "@/lib/pricing";
 
 type MenuItemFormState = {
   name: string;
   price: string;
+  original_price: string;
   description: string;
   category: number | "";
   imageFile: File | null;
@@ -46,6 +49,7 @@ type MenuItemFormState = {
 const createEmptyItemForm = (defaultCategory?: number): MenuItemFormState => ({
   name: "",
   price: "",
+  original_price: "",
   description: "",
   category: defaultCategory ?? "",
   imageFile: null,
@@ -166,6 +170,10 @@ const MenuManager = ({ onNavigateToRestaurant, onFirstItemCreated }: { onNavigat
       toast({ title: "Missing required fields", description: "Name, price, and category are required.", variant: "destructive" });
       return;
     }
+    if (!pricesValid(newItem.price, newItem.original_price)) {
+      toast({ title: "Check the prices", description: "The discounted price must be lower than the original price.", variant: "destructive" });
+      return;
+    }
 
     let imageFile = newItem.imageFile;
     try {
@@ -182,6 +190,7 @@ const MenuManager = ({ onNavigateToRestaurant, onFirstItemCreated }: { onNavigat
       const payload: MenuItemInput = {
         name: newItem.name.trim(),
         price: Number(newItem.price),
+        original_price: Number(newItem.original_price) > 0 ? Number(newItem.original_price) : null,
         description: newItem.description.trim(),
         category: Number(newItem.category),
         is_paused: false,
@@ -243,6 +252,7 @@ const MenuManager = ({ onNavigateToRestaurant, onFirstItemCreated }: { onNavigat
     setEditForm({
       name: item.name,
       price: String(item.price),
+      original_price: item.original_price ? String(item.original_price) : "",
       description: item.description,
       category: item.category,
       imageFile: null,
@@ -254,6 +264,10 @@ const MenuManager = ({ onNavigateToRestaurant, onFirstItemCreated }: { onNavigat
   const saveEdit = async (id: number) => {
     if (!editForm.name.trim() || !editForm.price || editForm.category === "") {
       toast({ title: "Missing required fields", description: "Name, price, and category are required.", variant: "destructive" });
+      return;
+    }
+    if (!pricesValid(editForm.price, editForm.original_price)) {
+      toast({ title: "Check the prices", description: "The discounted price must be lower than the original price.", variant: "destructive" });
       return;
     }
 
@@ -269,6 +283,7 @@ const MenuManager = ({ onNavigateToRestaurant, onFirstItemCreated }: { onNavigat
     const payload: Partial<MenuItemInput> = {
       name: editForm.name.trim(),
       price: Number(editForm.price),
+      original_price: Number(editForm.original_price) > 0 ? Number(editForm.original_price) : null,
       description: editForm.description.trim(),
       category: Number(editForm.category),
       is_veg: editForm.is_veg ?? true,
@@ -384,10 +399,8 @@ const MenuManager = ({ onNavigateToRestaurant, onFirstItemCreated }: { onNavigat
               <Label>Item Name</Label>
               <Input value={newItem.name} onChange={(e) => setNewItem({ ...newItem, name: e.target.value })} placeholder="e.g. Butter Chicken" className="mt-1" />
             </div>
-            <div>
-              <Label>Price (₹)</Label>
-              <Input type="number" min="0" value={newItem.price} onChange={(e) => setNewItem({ ...newItem, price: e.target.value })} placeholder="e.g. 349" className="mt-1" />
-            </div>
+            <PriceFields idPrefix="new" price={newItem.price} originalPrice={newItem.original_price}
+              onChange={(v) => setNewItem({ ...newItem, price: v.price, original_price: v.originalPrice })} />
             <div className="sm:col-span-2">
               <Label>Description</Label>
               <Textarea value={newItem.description} onChange={(e) => setNewItem({ ...newItem, description: e.target.value })} placeholder="Brief description..." className="mt-1" rows={2} />
@@ -524,10 +537,8 @@ const MenuManager = ({ onNavigateToRestaurant, onFirstItemCreated }: { onNavigat
                                 <Label>Name</Label>
                                 <Input value={editForm.name} onChange={(e) => setEditForm({ ...editForm, name: e.target.value })} className="mt-1" />
                               </div>
-                              <div>
-                                <Label>Price (₹)</Label>
-                                <Input type="number" min="0" value={editForm.price} onChange={(e) => setEditForm({ ...editForm, price: e.target.value })} className="mt-1" />
-                              </div>
+                              <PriceFields idPrefix={`edit-${item.id}`} price={editForm.price} originalPrice={editForm.original_price}
+                                onChange={(v) => setEditForm({ ...editForm, price: v.price, original_price: v.originalPrice })} />
                               <div className="sm:col-span-2">
                                 <Label>Description</Label>
                                 <Textarea value={editForm.description} onChange={(e) => setEditForm({ ...editForm, description: e.target.value })} className="mt-1" rows={2} />
@@ -607,7 +618,11 @@ const MenuManager = ({ onNavigateToRestaurant, onFirstItemCreated }: { onNavigat
                             </div>
                           </div>
                           <div className="flex shrink-0 items-center gap-1 sm:gap-2 ml-2">
-                            <span className="text-sm font-semibold whitespace-nowrap">₹{item.price}</span>
+                            <span className="text-sm whitespace-nowrap text-right">
+                              {item.original_price ? <span className="text-xs text-muted-foreground line-through mr-1">₹{item.original_price}</span> : null}
+                              <span className="font-semibold">₹{item.price}</span>
+                              {item.original_price ? <span className="ml-1 rounded bg-primary/10 px-1 text-[10px] font-semibold text-primary">{discountPercent(item.original_price, item.price)}% off</span> : null}
+                            </span>
                             <Button
                               variant="ghost"
                               size="icon"

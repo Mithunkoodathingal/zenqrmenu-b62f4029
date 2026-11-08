@@ -33,7 +33,6 @@ const RestaurantLocationSettings = () => {
   const [pincode, setPincode] = useState("");
   const [phoneCode, setPhoneCode] = useState<string>("IN"); // ISO or CUSTOM
   const [customCode, setCustomCode] = useState("");
-  const [phone, setPhone] = useState("");
   const [initialized, setInitialized] = useState(false);
 
   useEffect(() => {
@@ -118,15 +117,15 @@ const RestaurantLocationSettings = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <Label>City</Label>
-            <Input value={picked?.city ?? ""} onChange={(e) => picked && setPicked({ ...picked, city: e.target.value })} className="mt-1" />
+            <Input aria-label="City" value={picked?.city ?? ""} disabled={!picked} placeholder={picked ? "" : "Pin the location first"} onChange={(e) => picked && setPicked({ ...picked, city: e.target.value })} className="mt-1" />
           </div>
           <div>
             <Label>State</Label>
-            <Input value={picked?.state ?? ""} onChange={(e) => picked && setPicked({ ...picked, state: e.target.value })} className="mt-1" />
+            <Input aria-label="State" value={picked?.state ?? ""} disabled={!picked} placeholder={picked ? "" : "Pin the location first"} onChange={(e) => picked && setPicked({ ...picked, state: e.target.value })} className="mt-1" />
           </div>
           <div>
             <Label>Country</Label>
-            <Input value={picked?.country ?? ""} onChange={(e) => picked && setPicked({ ...picked, country: e.target.value })} className="mt-1" />
+            <Input aria-label="Country" value={picked?.country ?? ""} disabled={!picked} placeholder={picked ? "" : "Pin the location first"} onChange={(e) => picked && setPicked({ ...picked, country: e.target.value })} className="mt-1" />
           </div>
           <div>
             <Label>Pincode</Label>
@@ -161,17 +160,10 @@ const RestaurantLocationSettings = () => {
           </div>
           <div>
             <Label>Phone Number</Label>
-            <div className="flex mt-1">
-              <span className="inline-flex items-center px-3 rounded-l-md border border-r-0 bg-muted text-sm text-muted-foreground">
-                +{dialCode || "—"}
-              </span>
-              <Input
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="Restaurant contact number"
-                className="rounded-l-none"
-              />
-            </div>
+            {/* The restaurant's phone is saved on the Restaurant page; this field only sets its country code. */}
+            <p className="mt-2 text-sm text-muted-foreground">
+              Diners will see +{dialCode || "—"} before the number you enter on the <a href="/dashboard?tab=restaurant" className="text-primary hover:underline">Restaurant</a> page.
+            </p>
           </div>
         </div>
 

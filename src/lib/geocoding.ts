@@ -21,10 +21,18 @@ export interface GeocodeResult {
   };
 }
 
+export class GeocodeUnavailable extends Error {
+  constructor() { super("Address search is busy right now. Try again in a moment, or tap the map to drop the pin."); this.name = "GeocodeUnavailable"; }
+}
+
+/** Throws GeocodeUnavailable on network errors / rate limits so the UI can say so instead of "No results". */
 export async function searchAddress(query: string, signal?: AbortSignal): Promise<GeocodeResult[]> {
   if (!query.trim()) return [];
   const url = `${NOMINATIM}/search?format=json&addressdetails=1&limit=5&q=${encodeURIComponent(query)}`;
-  const res = await fetch(url, { signal, headers: { Accept: "application/json" } });
+  let res: Response;
+  try { res = await fetch(url, { signal, headers: { Accept: "application/json" } }); }
+  catch (e) { if ((e as Error).name === "AbortError") throw e; throw new GeocodeUnavailable(); }
+  if (res.status === 429 || res.status >= 500) throw new GeocodeUnavailable();
   if (!res.ok) return [];
   const data = (await res.json()) as any[];
   return data.map((d) => ({
@@ -41,9 +49,15 @@ export async function reverseGeocode(
   signal?: AbortSignal
 ): Promise<GeocodeResult | null> {
   const url = `${NOMINATIM}/reverse?format=json&addressdetails=1&lat=${lat}&lon=${lng}`;
-  const res = await fetch(url, { signal, headers: { Accept: "application/json" } });
-  if (!res.ok) return null;
-  const d = await res.json();
+  let d: any;
+  try {
+    const res = await fetch(url, { signal, headers: { Accept: "application/json" } });
+    if (!res.ok) return null;
+    d = await res.json();
+  } catch (e) {
+    if ((e as Error).name === "AbortError") throw e;
+    return null; // offline / blocked — caller falls back to raw coordinates
+  }
   if (!d || d.error) return null;
   return {
     latitude: parseFloat(d.lat),
