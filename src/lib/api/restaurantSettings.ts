@@ -1,5 +1,5 @@
 import { apiClient } from "@/lib/apiClient";
-import type { WorkingHours } from "@/lib/workingHours";
+import { DEFAULT_WORKING_HOURS, normalizeWorkingHours, toServerWorkingHours, type WorkingHours } from "@/lib/workingHours";
 
 // Restaurant misc settings (working hours, notification prefs).
 // Full profile still lives in `restaurantApi.ts`.
@@ -10,8 +10,10 @@ const P = {
 };
 
 export const restaurantSettingsApi = {
-  getWorkingHours: () => apiClient.get<WorkingHours>(P.workingHours),
-  saveWorkingHours: (payload: WorkingHours) => apiClient.put<WorkingHours>(P.workingHours, payload),
+  getWorkingHours: async (): Promise<WorkingHours> =>
+    normalizeWorkingHours(await apiClient.get<unknown>(P.workingHours)) ?? DEFAULT_WORKING_HOURS,
+  saveWorkingHours: async (payload: WorkingHours): Promise<WorkingHours> =>
+    normalizeWorkingHours(await apiClient.put<unknown>(P.workingHours, toServerWorkingHours(payload))) ?? payload,
 
   getSettings: () => apiClient.get<Record<string, unknown>>(P.settings),
   saveSettings: (payload: Record<string, unknown>) => apiClient.put<Record<string, unknown>>(P.settings, payload),

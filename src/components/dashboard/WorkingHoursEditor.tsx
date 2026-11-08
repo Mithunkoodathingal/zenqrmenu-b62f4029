@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { X, Plus } from "lucide-react";
 import {
-  DEFAULT_WORKING_HOURS, WEEKDAYS, WEEKDAY_LABELS,
+  DEFAULT_WORKING_HOURS, WEEKDAYS, normalizeWorkingHours, WEEKDAY_LABELS,
   type WorkingHours, type DaySchedule,
 } from "@/lib/workingHours";
 
@@ -17,7 +17,7 @@ interface Props {
 }
 
 export function WorkingHoursEditor({ value, onChange }: Props) {
-  const hours: WorkingHours = value ?? DEFAULT_WORKING_HOURS;
+  const hours: WorkingHours = normalizeWorkingHours(value) ?? DEFAULT_WORKING_HOURS;
   const [holidayInput, setHolidayInput] = useState("");
 
   const setDay = (day: keyof WorkingHours, patch: Partial<DaySchedule>) => {
