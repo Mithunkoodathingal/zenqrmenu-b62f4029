@@ -47,5 +47,5 @@
 - [ ] Remove demo data (src/lib/demo) once real backend is connected
 - [ ] Fresh Django backend rebuild, three stages, each ZIP includes earlier stages
   - [x] Stage 1: accounts, restaurants, branches, menu, tables/QR, plans — `ZenQRMenu_Backend_Stage1.zip` (27 checks on SQLite + PostgreSQL; website sign-up → restaurant → menu → table → diner menu tested live)
-  - [ ] Stage 2: customers, orders, checkout pricing, coupons, payments, receipts, subscriptions
+  - [x] Stage 2: customers, orders, checkout pricing, coupons, payments, receipts, subscriptions — `ZenQRMenu_Backend_Stage2.zip` (69 checks on SQLite + PostgreSQL; diner sign-up by email code → coupon dine-in order → pickup order → owner confirm/prepare/ready (handover email)/complete → cash payment + receipt tested live). Not tested: real Razorpay keys, paid plan checkout.
   - [ ] Stage 3: inventory/recipes/stock, delivery, KDS, staff, notifications, reviews, marketing, analytics/reports

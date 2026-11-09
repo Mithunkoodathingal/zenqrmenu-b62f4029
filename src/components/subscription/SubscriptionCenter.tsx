@@ -68,13 +68,14 @@ export default function SubscriptionCenter() {
   );
 }
 
-function UsageBar({ icon, label, used, limit }: { icon: React.ReactNode; label: string; used?: number; limit?: number }) {
+function UsageBar({ icon, label, used, limit }: { icon: React.ReactNode; label: string; used?: number; limit?: number | null }) {
+  const unlimited = used != null && !limit;
   const pct = limit && limit > 0 && used != null ? Math.min(100, Math.round((used / limit) * 100)) : 0;
   return (
     <div>
       <div className="flex items-center justify-between text-sm mb-1">
         <span className="inline-flex items-center gap-1">{icon} {label}</span>
-        <span className="text-muted-foreground">{used ?? "—"} / {limit ?? "—"}</span>
+        <span className="text-muted-foreground">{used ?? "—"} / {unlimited ? "Unlimited" : limit ?? "—"}</span>
       </div>
       <Progress value={pct} />
     </div>

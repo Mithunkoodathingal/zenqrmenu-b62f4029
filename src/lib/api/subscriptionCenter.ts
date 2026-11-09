@@ -19,10 +19,11 @@ export interface CurrentPlan {
 }
 
 export interface PlanUsage {
-  qr_codes: { used: number; limit: number };
-  tables:   { used: number; limit: number };
-  storage:  { used_mb: number; limit_mb: number };
-  menu_items: { used: number; limit: number };
+  /** A null (or 0) limit means the plan has no cap. */
+  qr_codes: { used: number; limit: number | null };
+  tables:   { used: number; limit: number | null };
+  storage:  { used_mb: number; limit_mb: number | null };
+  menu_items: { used: number; limit: number | null };
 }
 
 export interface Invoice {
