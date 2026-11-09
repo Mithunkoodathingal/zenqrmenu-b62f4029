@@ -45,7 +45,8 @@
 - [x] Phases 4–7 frontend on demo data: discounted prices + coupon visibility, branch payments, marketing emails + offers
 - [x] D2 frontend: inventory → branches → recipes → stock reserve/deduct
 - [ ] Remove demo data (src/lib/demo) once real backend is connected
-- [ ] Fresh Django backend rebuild, three stages, each ZIP includes earlier stages
+- [x] Fresh Django backend rebuild, three stages, each ZIP includes earlier stages
   - [x] Stage 1: accounts, restaurants, branches, menu, tables/QR, plans — `ZenQRMenu_Backend_Stage1.zip` (27 checks on SQLite + PostgreSQL; website sign-up → restaurant → menu → table → diner menu tested live)
   - [x] Stage 2: customers, orders, checkout pricing, coupons, payments, receipts, subscriptions — `ZenQRMenu_Backend_Stage2.zip` (69 checks on SQLite + PostgreSQL; diner sign-up by email code → coupon dine-in order → pickup order → owner confirm/prepare/ready (handover email)/complete → cash payment + receipt tested live). Not tested: real Razorpay keys, paid plan checkout.
-  - [ ] Stage 3: inventory/recipes/stock, delivery, KDS, staff, notifications, reviews, marketing, analytics/reports
+  - [x] Stage 3: inventory/recipes/stock, delivery, KDS, staff, notifications, reviews, marketing, analytics/reports — `ZenQRMenu_Backend_Stage3.zip` (complete server; 126 checks on SQLite + PostgreSQL). Not tested live in the browser against the website; real Razorpay, WhatsApp/push alerts not connected.
+  - [ ] Owner: deploy Stage 3 ZIP to api.zenqrmenu.com (fresh database), set up hourly `send_scheduled_reports`, then test live and remove demo data
