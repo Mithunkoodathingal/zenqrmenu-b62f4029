@@ -45,4 +45,7 @@
 - [x] Phases 4–7 frontend on demo data: discounted prices + coupon visibility, branch payments, marketing emails + offers
 - [x] D2 frontend: inventory → branches → recipes → stock reserve/deduct
 - [ ] Remove demo data (src/lib/demo) once real backend is connected
-- [ ] Fresh Django backend rebuild (one ZIP) — draft was lost in a workspace reset before packaging; waiting on the owner's go-ahead to rebuild, saving progress to Files as it goes
+- [ ] Fresh Django backend rebuild, three stages, each ZIP includes earlier stages
+  - [x] Stage 1: accounts, restaurants, branches, menu, tables/QR, plans — `ZenQRMenu_Backend_Stage1.zip` (27 checks on SQLite + PostgreSQL; website sign-up → restaurant → menu → table → diner menu tested live)
+  - [ ] Stage 2: customers, orders, checkout pricing, coupons, payments, receipts, subscriptions
+  - [ ] Stage 3: inventory/recipes/stock, delivery, KDS, staff, notifications, reviews, marketing, analytics/reports
