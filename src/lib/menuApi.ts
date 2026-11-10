@@ -3,7 +3,7 @@ import { isDemoOwnerSession } from "@/lib/demo/owner/db";
 import { normalizePricing } from "@/lib/pricing";
 import { encodeMenuItemDescription, extractMenuItemType, resolveMenuItemIsVeg, stripMenuItemTypeMarker } from "./menuItemType";
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://api.zenqrmenu.com";
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://api.orbitdine.com";
 
 // ─── Types ───
 

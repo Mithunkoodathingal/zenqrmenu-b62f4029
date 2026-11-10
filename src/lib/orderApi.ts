@@ -1,7 +1,7 @@
 import { isDemoTable, isDemoOrder, isDemoRestaurant, demoCreateOrder, demoGetOrder, isOwnerDemoOrderPayload } from "@/lib/demo/demoData";
 import { authHeaders, authFetch } from "./auth";
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://api.zenqrmenu.com";
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://api.orbitdine.com";
 
 // ─── Types ───
 

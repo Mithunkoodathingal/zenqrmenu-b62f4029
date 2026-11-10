@@ -7,7 +7,7 @@ import { clearStoredSubscriptionStatus } from "@/hooks/useSubscription";
 import { Loader2 } from "lucide-react";
 
 const GOOGLE_CLIENT_ID = "886773285585-fg35vj7ot1884qvkp64q9l7n8gst3tfn.apps.googleusercontent.com";
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://api.zenqrmenu.com";
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://api.orbitdine.com";
 
 declare global {
   interface Window {

@@ -1,6 +1,6 @@
 import { authHeaders, authFetch, getToken, refreshAccessToken } from "./auth";
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://api.zenqrmenu.com";
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://api.orbitdine.com";
 
 export interface ExtractedItem {
   id: string; // local uuid for review screen

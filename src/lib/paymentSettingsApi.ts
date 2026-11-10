@@ -1,7 +1,7 @@
 import { formatServerError } from "./api/serverError";
 import { authFetch } from "./auth";
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://api.zenqrmenu.com";
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://api.orbitdine.com";
 // Django: payments/urls.py → /payments/api/payment-settings/ (+ verify/).
 const ENDPOINT = `${BASE_URL}/payments/api/payment-settings/`;
 const VERIFY_ENDPOINT = `${BASE_URL}/payments/api/payment-settings/verify/`;

@@ -6,7 +6,7 @@ import { authFetch } from "./auth";
 import { formatServerError } from "./api/serverError";
 
 export const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || "https://api.zenqrmenu.com";
+  import.meta.env.VITE_API_BASE_URL || "https://api.orbitdine.com";
 
 export class ApiError extends Error {
   status: number;

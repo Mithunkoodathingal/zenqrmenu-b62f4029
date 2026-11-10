@@ -10,7 +10,7 @@ import { DEMO_ENABLED, demoGetOrder, isDemoOrder } from "@/lib/demo/demoData";
 import { DEMO_OWNER_RESTAURANT_ID, DEMO_OWNER_USERNAME, DEMO_OWNER_EMAIL, isDemoOwnerSession, isOwnerDemoOrder } from "./db";
 import { handleOwnerDemo, type DemoResponse } from "./routes";
 
-const API = (import.meta.env.VITE_API_BASE_URL || "https://api.zenqrmenu.com").replace(/\/$/, "");
+const API = (import.meta.env.VITE_API_BASE_URL || "https://api.orbitdine.com").replace(/\/$/, "");
 
 const fileToDataUrl = (f: Blob) => new Promise<string>((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = rej; r.readAsDataURL(f); });
 

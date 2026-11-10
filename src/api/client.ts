@@ -21,7 +21,7 @@ import {
 } from "@/lib/auth";
 
 export const API_BASE_URL: string =
-  import.meta.env.VITE_API_BASE_URL || "https://api.zenqrmenu.com";
+  import.meta.env.VITE_API_BASE_URL || "https://api.orbitdine.com";
 
 /** Resolve a media path returned by the backend into an absolute URL. */
 export function resolveMediaUrl(url?: string | null): string | null {
