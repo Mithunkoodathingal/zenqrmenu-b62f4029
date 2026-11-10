@@ -28,6 +28,15 @@ No server changes and no destructive Git commands. The `api.orbitdine.com` addre
   - **Real restaurants with the demo diner:** never sent to the real server with a fake token. Show a clear note instead: "Demo account can order only at demo restaurants. Sign in with a real account to order here." This avoids faking a production order.
 - Add a test for both cases.
 
+## 3b. Live tracking on the account page
+- Seen: demo order #DEMO-101 has a tracking page with a map, but My account > Order history lists only the old completed order (#9900001). The new order is missing.
+- Fix:
+  - List every order, demo and real, in Order history.
+  - Add an "Active orders" card at the top of the account page with live status steps and a map (restaurant, rider, delivery address).
+  - The card refreshes on its own and links to the full tracking page.
+- The card stays until the order is marked **Delivered after the handover code is confirmed** (for pickup: collected with the code). Cancelled orders drop off. A plain "Ready" or "Out for delivery" status does not remove it.
+- Demo: the rider confirms the demo code, then the card disappears and the order moves to history as Delivered.
+
 ## 4. Catering as its own experience
 - Today `?service=catering` shows only a "not available on server" card.
 - Build a separate catering flow:
