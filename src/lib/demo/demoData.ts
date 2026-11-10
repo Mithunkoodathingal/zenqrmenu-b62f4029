@@ -210,17 +210,24 @@ export function ownerDemoCreateOrder(payload: Record<string, unknown>) {
   return res.data as Record<string, unknown>;
 }
 
-export function demoCreateOrder(payload: { table?: unknown; restaurant?: unknown; customer_name?: string; items?: { food_item_id: number; quantity: number }[] }) {
+export function demoCreateOrder(payload: { table?: unknown; restaurant?: unknown; order_type?: string; customer_name?: string; items?: { food_item_id: number; quantity: number; selected_addons_ids?: number[] }[] }) {
   if (isOwnerDemoOrderPayload(payload)) return ownerDemoCreateOrder(payload as Record<string, unknown>);
-  const menu = demoMenu(String(payload.table));
+  // Dine-in orders name a demo table; pickup/delivery orders only name the restaurant.
+  const byRestaurant = !isDemoTable(payload.table) ? R.find((x) => DEMO_REST_BASE + x.n === Number(payload.restaurant)) : undefined;
+  const tableId = byRestaurant ? demoTableIdFor(byRestaurant.n) : Number(payload.table);
+  const menu = demoMenu(tableId);
   const items = (payload.items ?? []).map((i) => {
     const it = menu.items.find((m) => m.id === i.food_item_id);
-    return { id: i.food_item_id, food_item: i.food_item_id, food_item_name: it?.name ?? "Item", name: it?.name ?? "Item", quantity: i.quantity, price: it?.price ?? 0 };
+    const addons = (it?.addons ?? []).filter((a) => i.selected_addons_ids?.includes(a.id));
+    const price = (it?.price ?? 0) + addons.reduce((s, a) => s + a.price, 0);
+    return { id: i.food_item_id, food_item: i.food_item_id, food_item_name: it?.name ?? "Item", name: it?.name ?? "Item", quantity: i.quantity, price };
   });
   const list = loadOrders();
   const id = DEMO_ORDER_BASE + 100 + list.length + 1;
   const order: DemoOrder = {
-    id, order_number: `DEMO-${id - DEMO_ORDER_BASE}`, table: Number(payload.table), table_number: "1", restaurant: payload.restaurant,
+    id, order_number: `DEMO-${id - DEMO_ORDER_BASE}`, table: byRestaurant ? null : tableId, table_number: byRestaurant ? null : "1",
+    restaurant: menu.restaurant.id, restaurant_name: menu.restaurant.name, order_type: payload.order_type ?? "dinein",
+    ...((r) => (r ? { restaurant_latitude: r.lat, restaurant_longitude: r.lng, restaurant_phone: r.phone } : {}))(R.find((x) => DEMO_REST_BASE + x.n === menu.restaurant.id)),
     customer_name: payload.customer_name ?? "", status: "pending", items,
     total_price: items.reduce((s, i) => s + i.price * i.quantity, 0), created_at: new Date().toISOString(), created_ms: Date.now(),
   };

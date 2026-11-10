@@ -1,6 +1,6 @@
 import { SavedAddresses } from "./SavedAddresses";
 import { useCart } from "@/context/CartContext";
-import { customerSession } from "@/lib/api/planned";
+import { customerSession, type CustomerAddress } from "@/lib/api/planned";
 import { Link, useLocation } from "react-router-dom";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -11,12 +11,12 @@ import { Button } from "@/components/ui/button";
 import { ScheduledOrderPicker, type ScheduleChoice } from "./ScheduledOrderPicker";
 import { isRestaurantOpen, type WorkingHours } from "@/lib/workingHours";
 import { nextAvailableSlot, validSchedule } from "@/lib/fulfillment";
-export function FulfillmentDialog({ open, onClose, mode, hours, onConfirm }: { open: boolean; onClose: () => void; mode: "pickup" | "delivery"; hours?: WorkingHours | null; onConfirm: (v: ScheduleChoice) => void }) {
+export function FulfillmentDialog({ open, onClose, mode, hours, onConfirm }: { open: boolean; onClose: () => void; mode: "pickup" | "delivery"; hours?: WorkingHours | null; onConfirm: (v: ScheduleChoice, details: { address: CustomerAddress | null; instructions: string }) => void }) {
   const cart = useCart();
   const location = useLocation();
   const [address, setAddress] = useState(cart.fulfillment?.address ?? null);
   const [instructions, setInstructions] = useState(cart.fulfillment?.instructions ?? "");
-  const confirm = (v: ScheduleChoice) => { cart.setFulfillment({ schedule: v, address, instructions }); onConfirm(v); };
+  const confirm = (v: ScheduleChoice) => { cart.setFulfillment({ schedule: v, address, instructions }); onConfirm(v, { address, instructions }); };
   const [editing, setEditing] = useState(false);
   const next = hours ? nextAvailableSlot(hours) : null;
   const closed = !!hours && !isRestaurantOpen(hours).open;

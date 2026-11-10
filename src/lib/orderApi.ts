@@ -1,4 +1,4 @@
-import { isDemoTable, isDemoOrder, demoCreateOrder, demoGetOrder, isOwnerDemoOrderPayload } from "@/lib/demo/demoData";
+import { isDemoTable, isDemoOrder, isDemoRestaurant, demoCreateOrder, demoGetOrder, isOwnerDemoOrderPayload } from "@/lib/demo/demoData";
 import { authHeaders, authFetch } from "./auth";
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://api.zenqrmenu.com";
@@ -100,7 +100,8 @@ function customerToken(): string | null {
 }
 
 export async function createOrder(payload: CreateOrderPayload): Promise<Order | null> {
-  if (isDemoTable(payload.table) || isOwnerDemoOrderPayload(payload)) return normalizeOrder(demoCreateOrder(payload as never));
+  // Pickup/delivery orders carry no table, so demo restaurants are matched by restaurant ID too.
+  if (isDemoTable(payload.table) || isDemoRestaurant(payload.restaurant) || isOwnerDemoOrderPayload(payload)) return normalizeOrder(demoCreateOrder(payload as never));
   const res = await fetch(`${BASE_URL}/menu/api/orders/`, {
     method: "POST",
     headers: {

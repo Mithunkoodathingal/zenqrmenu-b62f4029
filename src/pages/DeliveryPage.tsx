@@ -247,7 +247,13 @@ export default function DeliveryPage() {
         </div>
         </RequireCustomer>
       </main>
-      {timeDialog && <FulfillmentDialog open mode="delivery" hours={hours} onClose={() => setTimeDialog(false)} onConfirm={(v) => { setSchedule(v); setTimeDialog(false); }} />}
+      {timeDialog && <FulfillmentDialog open mode="delivery" hours={hours} onClose={() => setTimeDialog(false)} onConfirm={(v, d) => {
+        // Keep the address and instructions chosen in the popup; otherwise the page's sync effect would overwrite them.
+        setSchedule(v);
+        if (d.address) setSaved(d.address);
+        if (d.instructions.trim()) setInstructions(d.instructions);
+        setTimeDialog(false);
+      }} />}
       <Footer />
     </div>
   );
