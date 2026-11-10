@@ -26,6 +26,8 @@ import TermsPage from "./pages/TermsPage";
 import RefundPolicyPage from "./pages/RefundPolicyPage";
 import CancellationPolicyPage from "./pages/CancellationPolicyPage";
 import NearbyRestaurantsPage from "./pages/NearbyRestaurantsPage";
+import CateringPage from "./pages/CateringPage";
+import CateringEnquiryPage from "./pages/CateringEnquiryPage";
 import PickupPage from "./pages/PickupPage";
 import DeliveryPage from "./pages/DeliveryPage";
 import CheckoutPage from "./pages/CheckoutPage";
@@ -72,6 +74,8 @@ const App = () => (
               <Route path="/menu" element={<MenuViewPage />} />
               <Route path="/menu/:tableId" element={<MenuViewPage />} />
               <Route path="/nearby" element={<NearbyRestaurantsPage />} />
+              <Route path="/catering/enquiry/:enquiryId" element={<CateringEnquiryPage />} />
+              <Route path="/catering/:restaurantId" element={<CateringPage />} />
               <Route path="/pickup" element={<PickupPage />} />
               <Route path="/delivery" element={<DeliveryPage />} />
               <Route path="/checkout" element={<CheckoutPage />} />

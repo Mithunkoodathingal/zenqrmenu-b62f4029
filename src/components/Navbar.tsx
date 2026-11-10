@@ -1,7 +1,7 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Menu, X, UserRound, Store } from "lucide-react";
+import { Menu, X, UserRound, Store, MapPin } from "lucide-react";
 import zenLogo from "@/assets/zen-logo.png";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -81,6 +81,9 @@ const Navbar = () => {
             </>
           ) : (
             <>
+              <Link to="/nearby">
+                <Button variant="ghost" size="sm"><MapPin className="h-4 w-4 mr-1" />Find restaurants</Button>
+              </Link>
               <Link to={hasCustomer ? "/account" : "/account/login"}>
                 <Button variant="ghost" size="sm"><UserRound className="h-4 w-4 mr-1" />{hasCustomer ? "My account" : "Diner sign in"}</Button>
               </Link>
@@ -132,6 +135,9 @@ const Navbar = () => {
                 </>
               ) : (
                 <>
+                  <Link to="/nearby" className="flex-1" onClick={() => setMobileOpen(false)}>
+                    <Button variant="outline" className="w-full"><MapPin className="h-4 w-4 mr-1" />Find restaurants</Button>
+                  </Link>
                   <Link to={hasCustomer ? "/account" : "/account/login"} className="flex-1" onClick={() => setMobileOpen(false)}>
                     <Button variant="outline" className="w-full">{hasCustomer ? "My account" : "Diner sign in"}</Button>
                   </Link>

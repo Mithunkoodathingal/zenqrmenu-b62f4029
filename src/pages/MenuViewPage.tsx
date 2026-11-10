@@ -1,4 +1,5 @@
 import { PriceTag } from "@/components/menu/PriceTag";
+import { toStage } from "@/lib/orderStatus";
 import { MenuOffers } from "@/components/menu/MenuOffers";
 import { useCart as useSharedCart } from "@/context/CartContext";
 import { ServiceSelector, type ServiceMode } from "@/components/customer/ServiceSelector";
@@ -92,6 +93,12 @@ function getStatusStepIndex(status: string): number {
   }
 }
 
+/** Shared status mapping, folded into the table menu's five steps. */
+function dineStatus(status?: string | null, kitchen?: string | null): Order["status"] {
+  const st = toStage(status, kitchen);
+  return st === "picked_up" || st === "out_for_delivery" || st === "delivered" ? "completed" : st;
+}
+
 function normalizeClientOrder(order: Order): Order {
   return {
     ...order,
@@ -99,7 +106,7 @@ function normalizeClientOrder(order: Order): Order {
     table: Number(order.table ?? 0),
     table_number: String(order.table_number ?? order.table ?? ""),
     total_price: Number(order.total_price ?? 0),
-    status: (order.status || "pending") as Order["status"],
+    status: dineStatus(order.status, (order as Order & { kitchen_status?: string }).kitchen_status),
     items: Array.isArray(order.items) ? order.items : [],
   };
 }
@@ -374,13 +381,18 @@ const MenuViewPage = () => {
       }
     };
 
-    // Fire immediately, then every 4s.
+    // Fire immediately, then every 4s while the page is visible; catch up as soon as it's shown again.
     poll();
-    const interval = setInterval(poll, 4000);
+    const interval = setInterval(() => { if (document.visibilityState === "visible") poll(); }, 4000);
+    const onVisible = () => { if (document.visibilityState === "visible") poll(); };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("online", onVisible);
 
     return () => {
       cancelled = true;
       clearInterval(interval);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("online", onVisible);
     };
   }, [tableId, inFlightIdsKey]);
 
@@ -484,7 +496,7 @@ const MenuViewPage = () => {
         onClose={() => setAddonItem(null)}
         onConfirm={(addons) => { if (addonItem) addLine(addonItem, addons); setAddonItem(null); }}
       />
-      {service !== "dinein" && <div className="max-w-lg mx-auto px-4 py-4 space-y-3"><ServiceSelector value={service} catering onChange={(v) => { setService(v); setDetailsOpen(v !== "catering"); }} />{service === "catering" ? <ServerPending feature="Catering orders" endpoint="Catering order support" /> : <Button variant="outline" className="w-full" onClick={() => setDetailsOpen(true)}>{schedule.mode === "asap" ? "Select date and time" : `${schedule.date} · ${schedule.time}`}</Button>}</div>}
+      {service !== "dinein" && <div className="max-w-lg mx-auto px-4 py-4 space-y-3"><ServiceSelector value={service} catering onChange={(v) => { setService(v); setDetailsOpen(v !== "catering"); }} />{service === "catering" ? <Button className="w-full" onClick={() => navigate(`/catering/${menuData.restaurant.id}`)}>Open catering packages</Button> : <Button variant="outline" className="w-full" onClick={() => setDetailsOpen(true)}>{schedule.mode === "asap" ? "Select date and time" : `${schedule.date} · ${schedule.time}`}</Button>}</div>}
       {detailsOpen && service !== "dinein" && service !== "catering" && <FulfillmentDialog open mode={service} hours={publicRestaurant.data?.working_hours} onClose={() => setDetailsOpen(false)} onConfirm={(v) => { setSchedule(v); setDetailsOpen(false); }} />}
       {/* Cover Photo with overlapping logo */}
       <div className="relative">

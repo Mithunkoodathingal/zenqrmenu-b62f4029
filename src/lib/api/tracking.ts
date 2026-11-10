@@ -17,6 +17,10 @@ export interface OrderTracking {
   order_id: number | string;
   order_number: string;
   status: TrackingStage;
+  /** Exactly what the server sent, for the shared diner status mapping. */
+  raw_status?: string;
+  kitchen_status?: string;
+  order_type?: string;
   events: TrackingEvent[];
   restaurant?: { name: string; latitude: number; longitude: number; phone?: string };
   customer?: { name?: string; latitude?: number; longitude?: number; address?: string };
@@ -44,6 +48,9 @@ function mapTracking(o: any): OrderTracking {
     order_id: o.id,
     order_number: o.order_number,
     status,
+    raw_status: o.status,
+    kitchen_status: o.kitchen_status,
+    order_type: o.order_type === "dine_in" ? "dinein" : o.order_type,
     events,
     restaurant: o.restaurant_name
       ? {

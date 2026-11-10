@@ -6,7 +6,7 @@
 import axios from "axios";
 import { http } from "@/api/client";
 import type { NearbyRestaurant } from "@/lib/api/delivery";
-import { DEMO_ENABLED, DEMO_OTP, demoNearby, demoStore, demoTokenFor, isDemoToken } from "@/lib/demo/demoData";
+import { DEMO_ENABLED, DEMO_OTP, demoNearby, demoStore, demoTokenFor, isDemoToken, demoDinerOrders } from "@/lib/demo/demoData";
 
 export class NotAvailableYet extends Error {
   constructor(public endpoint: string) {
@@ -47,6 +47,8 @@ export interface CustomerAddress {
 export interface CustomerOrderSummary {
   id: number; order_number?: string; restaurant_name: string; order_type: string;
   status: string; total_price: number | string; created_at: string; can_review: boolean; reviewed: boolean;
+  /** Code the diner shows at handover; the order finishes only after it is confirmed. */
+  handover_code?: string | null; handover_confirmed?: boolean | null; is_test_order?: boolean;
 }
 export interface ReviewEligibility { eligible: boolean; reason?: string; existing_review_id?: number | null; editable_until?: string | null }
 export interface BranchRow {
@@ -239,7 +241,14 @@ export const plannedApi: typeof realApi = {
     const consentAt = p.marketing_opt_in === undefined ? s.me.marketing_consent_at : p.marketing_opt_in ? (s.me.marketing_opt_in ? s.me.marketing_consent_at : new Date().toISOString()) : null;
     s.me = { ...s.me, ...p, marketing_consent_at: consentAt };
   }), later(store().me)) : realApi.updateMe(p)),
-  myOrders: () => (isDemoSession() ? later(store().orders) : realApi.myOrders()),
+  myOrders: () => (isDemoSession() ? later([
+    ...demoDinerOrders().map((o) => ({
+      id: Number(o.id), order_number: String(o.order_number), restaurant_name: String(o.restaurant_name ?? ""), order_type: String(o.order_type),
+      status: String(o.status), total_price: Number(o.total_price ?? 0), created_at: String(o.created_at), can_review: false, reviewed: false,
+      handover_code: (o.handover_code as string) ?? null, handover_confirmed: !!o.handover_confirmed, is_test_order: true,
+    })).reverse(),
+    ...store().orders,
+  ]) : realApi.myOrders()),
   myOrder: (id) => (isDemoSession() ? later(store().orders.find((o) => o.id === id)!) : realApi.myOrder(id)),
   addresses: () => (isDemoSession() ? later(store().addresses) : realApi.addresses()),
   createAddress: (a) => {

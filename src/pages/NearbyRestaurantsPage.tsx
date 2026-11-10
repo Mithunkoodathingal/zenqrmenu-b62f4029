@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { RestaurantMap } from "@/components/maps/RestaurantMap";
 import { ServiceSelector, type ServiceMode } from "@/components/customer/ServiceSelector";
@@ -26,15 +26,22 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SEO from "@/components/SEO";
 import { DEMO_ENABLED, KOZHIKODE } from "@/lib/demo/demoData";
+import { searchAddress } from "@/lib/geocoding";
 
 type SortKey = "distance" | "eta" | "rating";
 
 export default function NearbyRestaurantsPage() {
   const navigate = useNavigate();
-  const [service, setService] = useState<ServiceMode>("pickup");
+  const linkParams = useMemo(() => new URLSearchParams(window.location.search), []);
+  const [service, setService] = useState<ServiceMode>(() => {
+    const m = linkParams.get("mode");
+    return m === "delivery" || m === "catering" ? m : "pickup";
+  });
   const [selected, setSelected] = useState<{ restaurant: NearbyRestaurant; mode: "pickup" | "delivery" } | null>(null);
   const start = (r: NearbyRestaurant, mode: ServiceMode) => {
-    if (mode === "catering") { navigate(`${r.href ?? `/menu?restaurant=${r.id}`}${r.href?.includes("?") ? "&" : "?"}service=catering`); return; }
+    if (mode === "catering") { navigate(`/catering/${r.id}`); return; }
+    // Close the map pin's popup so it doesn't linger behind the details dialog.
+    document.querySelectorAll<HTMLElement>(".leaflet-popup-close-button").forEach((b) => b.click());
     setSelected({ restaurant: r, mode });
   };
   const confirm = (schedule: ScheduleChoice) => {
@@ -45,8 +52,26 @@ export default function NearbyRestaurantsPage() {
     navigate(`${r.href ?? `/menu?restaurant=${r.id}`}${r.href?.includes("?") || !r.href ? "&" : "?"}${params}`);
   };
   const { request, loading: locLoading, error: locError } = useCurrentLocation();
-  const [location, setLocation] = useState<Coords | null>(() =>
-    DEMO_ENABLED && new URLSearchParams(window.location.search).get("q") ? ({ ...KOZHIKODE } as Coords) : null);
+  // Home page links pass either coordinates (current location) or a typed area.
+  const [location, setLocation] = useState<Coords | null>(() => {
+    const lat = Number(linkParams.get("lat")), lng = Number(linkParams.get("lng"));
+    return linkParams.get("lat") && Number.isFinite(lat) && Number.isFinite(lng) ? ({ latitude: lat, longitude: lng } as Coords) : null;
+  });
+  const [areaError, setAreaError] = useState<string | null>(null);
+  useEffect(() => {
+    const q = linkParams.get("q")?.trim();
+    if (!q || location) return;
+    const ctl = new AbortController();
+    searchAddress(q, ctl.signal)
+      .then((r) => {
+        if (r[0]) setLocation({ latitude: r[0].latitude, longitude: r[0].longitude } as Coords);
+        else if (DEMO_ENABLED) setLocation({ ...KOZHIKODE } as Coords);
+        else setAreaError(`We couldn't find “${q}”. Try another area or use your current location.`);
+      })
+      .catch(() => { if (DEMO_ENABLED) setLocation({ ...KOZHIKODE } as Coords); else setAreaError("Area search is unavailable right now. Use your current location instead."); });
+    return () => ctl.abort();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const askLocation = async () => {
     try { setLocation(await request()); } catch { /* handled */ }
   };
@@ -110,6 +135,7 @@ export default function NearbyRestaurantsPage() {
               </Button>
             )}
             {locError && <p className="text-xs text-red-600">{locError}</p>}
+            {areaError && <p className="text-xs text-red-600">{areaError}</p>}
           </Card>
         )}
 

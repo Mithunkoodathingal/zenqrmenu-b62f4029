@@ -50,3 +50,13 @@
   - [x] Stage 2: customers, orders, checkout pricing, coupons, payments, receipts, subscriptions — `ZenQRMenu_Backend_Stage2.zip` (69 checks on SQLite + PostgreSQL; diner sign-up by email code → coupon dine-in order → pickup order → owner confirm/prepare/ready (handover email)/complete → cash payment + receipt tested live). Not tested: real Razorpay keys, paid plan checkout.
   - [x] Stage 3: inventory/recipes/stock, delivery, KDS, staff, notifications, reviews, marketing, analytics/reports — `ZenQRMenu_Backend_Stage3.zip` (complete server; 126 checks on SQLite + PostgreSQL). Not tested live in the browser against the website; real Razorpay, WhatsApp/push alerts not connected.
   - [ ] Owner: deploy Stage 3 ZIP to api.zenqrmenu.com (fresh database), set up hourly `send_scheduled_reports`, then test live and remove demo data
+
+## Nov 10 — regression check, map, demo ordering, catering, kitchen sync, account tracking
+- [x] Git cleanup investigation: nothing lost in the project; GitHub main is complete
+- [x] Home page: "Find nearby restaurants" with Pick-up/Delivery/Catering, Find button, current location; navbar link
+- [x] Map no longer covers the Delivery details dialog (desktop/tablet/mobile checked)
+- [x] Demo diner: demo restaurants order end to end; real restaurants show a clear note instead of a server rejection
+- [x] Account page: Active orders with live steps + map until handover code is confirmed
+- [x] Catering: packages, event details, enquiry + status page (demo works; real restaurants show "not available yet")
+- [x] Kitchen status: shared status mapping, kitchen_status fallback, refresh when screen wakes (demo verified with two orders)
+- [ ] Server: catering endpoints; handover_code/handover_confirmed on customer orders; confirm live table-menu sync on orbitdine.com after deploy

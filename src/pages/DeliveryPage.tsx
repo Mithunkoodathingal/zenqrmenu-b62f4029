@@ -10,6 +10,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Loader2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { demoDinerBlockedAt, DEMO_DINER_REAL_RESTAURANT_MSG } from "@/lib/demo/demoData";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Navbar from "@/components/Navbar";
@@ -230,9 +231,10 @@ export default function DeliveryPage() {
                   </p>
                 )}
                 {!validSchedule(hours, schedule) && <p className="text-xs text-red-600">Restaurant currently closed — please schedule for later.</p>}
+                {demoDinerBlockedAt(restaurantId) && <p role="alert" className="rounded-md border border-primary/40 bg-primary/10 p-3 text-sm">{DEMO_DINER_REAL_RESTAURANT_MSG}</p>}
                 <div className="flex justify-between">
                   <Button variant="ghost" onClick={() => setStep(2)}>Back</Button>
-                  <Button disabled={!canPlace || submitting} onClick={placeOrder}>
+                  <Button disabled={!canPlace || submitting || demoDinerBlockedAt(restaurantId)} onClick={placeOrder}>
                     {submitting ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : null} Place order
                   </Button>
                 </div>

@@ -1,4 +1,4 @@
-import { isDemoTable, isDemoOrder, isDemoRestaurant, demoCreateOrder, demoGetOrder, isOwnerDemoOrderPayload } from "@/lib/demo/demoData";
+import { isDemoTable, isDemoOrder, isDemoRestaurant, demoCreateOrder, demoGetOrder, isOwnerDemoOrderPayload, demoDinerBlockedAt, DEMO_DINER_REAL_RESTAURANT_MSG } from "@/lib/demo/demoData";
 import { authHeaders, authFetch } from "./auth";
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://api.orbitdine.com";
@@ -48,6 +48,7 @@ export interface Order {
   customer_phone?: string;
   total_price: number;
   status: "pending" | "confirmed" | "preparing" | "ready" | "completed" | "cancelled";
+  kitchen_status?: string;
   created_at: string;
   items: OrderItem[];
   order_type?: "dinein" | "pickup" | "delivery";
@@ -78,7 +79,8 @@ function normalizeOrder(raw: any, fallbackOrderId?: number): Order {
     customer_name: raw.customer_name || undefined,
     customer_phone: raw.customer_phone || undefined,
     total_price: parseFloat(raw.total_price_cached || raw.total_price || raw.total || "0"),
-    status: raw.status || "pending",
+    status: raw.status || raw.kitchen_status || "pending",
+    kitchen_status: raw.kitchen_status || undefined,
     created_at: raw.created_at || new Date().toISOString(),
     items: orderItems,
     order_type: raw.order_type === "dine_in" ? "dinein" : raw.order_type || undefined,
@@ -102,6 +104,8 @@ function customerToken(): string | null {
 export async function createOrder(payload: CreateOrderPayload): Promise<Order | null> {
   // Pickup/delivery orders carry no table, so demo restaurants are matched by restaurant ID too.
   if (isDemoTable(payload.table) || isDemoRestaurant(payload.restaurant) || isOwnerDemoOrderPayload(payload)) return normalizeOrder(demoCreateOrder(payload as never));
+  // Never send the browser-only demo token to the real server for pickup/delivery.
+  if (payload.order_type !== "dinein" && demoDinerBlockedAt(payload.restaurant, payload.table)) throw new Error(DEMO_DINER_REAL_RESTAURANT_MSG);
   const res = await fetch(`${BASE_URL}/menu/api/orders/`, {
     method: "POST",
     headers: {

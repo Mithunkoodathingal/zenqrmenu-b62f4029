@@ -72,6 +72,19 @@ function Recenter({ center, follow, zoom }: { center: Props["center"]; follow?: 
   return null;
 }
 
+/** Leaflet measures once; re-measure when the box resizes (e.g. inside a dialog that animates open). */
+function AutoResize() {
+  const map = useMap();
+  useEffect(() => {
+    const el = map.getContainer();
+    const ro = new ResizeObserver(() => map.invalidateSize());
+    ro.observe(el);
+    const t = setTimeout(() => map.invalidateSize(), 250);
+    return () => { ro.disconnect(); clearTimeout(t); };
+  }, [map]);
+  return null;
+}
+
 function ClickHandler({ onClick }: { onClick?: Props["onClick"] }) {
   useMapEvents({
     click(e) {
@@ -89,7 +102,7 @@ export function RestaurantMap({
 }: Props) {
   const tile = TILES[tileProvider];
   return (
-    <div className={cn("w-full rounded-lg overflow-hidden border", className)} style={{ height }}>
+    <div className={cn("relative isolate z-0 w-full rounded-lg overflow-hidden border", className)} style={{ height }}>
       <MapContainer
         center={[center.latitude, center.longitude]}
         zoom={zoom}
@@ -99,6 +112,7 @@ export function RestaurantMap({
         <TileLayer attribution={tile.attribution} url={tile.url} />
         <Recenter center={center} follow={followCenter} zoom={zoom} />
         <ClickHandler onClick={onClick} />
+        <AutoResize />
         {polygons.map((p, i) => (
           <Polygon
             key={`poly-${i}`}
@@ -125,7 +139,7 @@ export function RestaurantMap({
                 m.onDragEnd?.(ll.lat, ll.lng);
               },
             }}
-          >{(m.popup || m.label) && <Popup>{m.popup || m.label}</Popup>}</Marker>
+          >{(m.popup || m.label) && <Popup autoPanPadding={[24, 24]} maxWidth={280}>{m.popup || m.label}</Popup>}</Marker>
         ))}
       </MapContainer>
     </div>

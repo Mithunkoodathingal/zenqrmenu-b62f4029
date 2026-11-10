@@ -5,18 +5,9 @@ import { Card } from "@/components/ui/card";
 import SEO from "@/components/SEO";
 import { LiveTrackingMap } from "@/components/delivery/LiveTrackingMap";
 import { useOrderTracking } from "@/hooks/useOrderTracking";
-import type { TrackingStage } from "@/lib/api/tracking";
+import { kindOf, stageIndex, stagesFor, toStage } from "@/lib/orderStatus";
 import { ErrorState } from "@/components/common/ErrorState";
 
-const STAGES: { key: TrackingStage; label: string }[] = [
-  { key: "received", label: "Order Received" },
-  { key: "confirmed", label: "Confirmed" },
-  { key: "preparing", label: "Preparing" },
-  { key: "ready", label: "Ready" },
-  { key: "picked_up", label: "Picked Up" },
-  { key: "out_for_delivery", label: "Out for Delivery" },
-  { key: "delivered", label: "Delivered" },
-];
 
 export default function CustomerTrackingPage() {
   const { orderId } = useParams();
@@ -24,14 +15,17 @@ export default function CustomerTrackingPage() {
 
   if (isError) return <ErrorState title="Couldn't load your order" onRetry={() => refetch()} />;
 
-  const currentIdx = data ? Math.max(0, STAGES.findIndex((s) => s.key === data.status)) : 0;
+  const kind = kindOf(data?.order_type);
+  const STAGES = stagesFor(kind);
+  const stage = toStage(data?.raw_status ?? data?.status, data?.kitchen_status);
+  const currentIdx = data ? Math.max(0, stageIndex(stage, kind)) : 0;
 
   return (
     <div className="min-h-dvh bg-background">
       <SEO title="Track Your Order" description="Live status of your food order." noindex />
       <div className="max-w-3xl mx-auto p-4 space-y-4">
-        <Link to="/" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-          <ArrowLeft className="h-4 w-4" /> Home
+        <Link to="/account" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+          <ArrowLeft className="h-4 w-4" /> My account
         </Link>
 
         <Card className="p-4">
@@ -53,6 +47,7 @@ export default function CustomerTrackingPage() {
             </div>
           </div>
 
+          {stage === "cancelled" && <p className="mb-2 text-sm font-semibold text-destructive">This order was cancelled.</p>}
           <ol className="space-y-2">
             {STAGES.map((s, i) => (
               <li key={s.key} className="flex items-center gap-3">

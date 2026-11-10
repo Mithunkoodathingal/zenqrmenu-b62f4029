@@ -229,6 +229,8 @@ export function demoCreateOrder(payload: { table?: unknown; restaurant?: unknown
     restaurant: menu.restaurant.id, restaurant_name: menu.restaurant.name, order_type: payload.order_type ?? "dinein",
     ...((r) => (r ? { restaurant_latitude: r.lat, restaurant_longitude: r.lng, restaurant_phone: r.phone } : {}))(R.find((x) => DEMO_REST_BASE + x.n === menu.restaurant.id)),
     customer_name: payload.customer_name ?? "", status: "pending", items,
+    customer_email: sessionEmail(), is_test_order: true,
+    ...(byRestaurant ? { handover_code: String(1000 + Math.floor(Math.random() * 9000)), handover_confirmed_at: null } : {}),
     total_price: items.reduce((s, i) => s + i.price * i.quantity, 0), created_at: new Date().toISOString(), created_ms: Date.now(),
   };
   localStorage.setItem(OK, JSON.stringify([...list, order]));
@@ -245,5 +247,78 @@ export function demoGetOrder(id: number) {
   const o = loadOrders().find((x) => x.id === id);
   if (!o) return null;
   const s = (Date.now() - o.created_ms) / 1000;
+  if (o.order_type === "pickup" || o.order_type === "delivery") {
+    // Pickup/delivery stop at the handover: only the code check finishes them.
+    if (o.handover_confirmed_at) return { ...o, status: o.order_type === "delivery" ? "delivered" : "completed", handover_confirmed: true };
+    const last = o.order_type === "delivery" ? (s > 60 ? "out_for_delivery" : "ready") : "ready";
+    return { ...o, status: s > 40 ? last : s > 20 ? "preparing" : "confirmed", handover_confirmed: false };
+  }
   return { ...o, status: s > 60 ? "completed" : s > 40 ? "ready" : s > 20 ? "preparing" : "confirmed" };
+}
+
+/** Demo stand-in for the rider/counter entering the diner's handover code. */
+export function demoConfirmHandover(id: number, code: string): { ok: boolean; message: string } {
+  const list = loadOrders();
+  const o = list.find((x) => x.id === id);
+  if (!o) return { ok: false, message: "Order not found." };
+  if (String(o.handover_code) !== code.trim()) return { ok: false, message: "That code doesn't match." };
+  o.handover_confirmed_at = new Date().toISOString();
+  localStorage.setItem(OK, JSON.stringify(list));
+  return { ok: true, message: o.order_type === "delivery" ? "Delivered — code confirmed." : "Collected — code confirmed." };
+}
+
+/** Demo pickup/delivery orders placed by this diner, with their current status. */
+export function demoDinerOrders(email: string = sessionEmail()) {
+  return loadOrders()
+    .filter((o) => (o.order_type === "pickup" || o.order_type === "delivery") && String(o.customer_email ?? DEMO_CUSTOMER_EMAIL).toLowerCase() === email.toLowerCase())
+    .map((o) => demoGetOrder(o.id) as Record<string, unknown> | null)
+    .filter((o): o is Record<string, unknown> => !!o);
+}
+
+/** The demo diner exists only in this browser, so the real server can't accept its orders. */
+export const DEMO_DINER_REAL_RESTAURANT_MSG =
+  "The demo diner account can order only at the demo restaurants (marked “Demo”). Sign in with a real diner account to order here.";
+export function demoDinerBlockedAt(restaurant: unknown, table?: unknown): boolean {
+  if (!DEMO_ENABLED) return false;
+  if (isDemoTable(table) || isDemoRestaurant(restaurant) || isOwnerDemoOrderPayload({ table, restaurant })) return false;
+  let t: string | null = null;
+  try { t = JSON.parse(localStorage.getItem("zen_customer_session") || "null")?.access ?? null; } catch { /* none */ }
+  return isDemoToken(t);
+}
+
+// ─── Demo catering (packages + enquiries, browser-only, labelled test) ─────
+const CATER_KEY = "zen_demo_catering";
+const DEMO_CATER_BASE = 9800000;
+export const isDemoCateringEnquiry = (id: unknown) => DEMO_ENABLED && Number(id) > DEMO_CATER_BASE && Number(id) < DEMO_CATER_BASE + 100000;
+export function demoCateringPackages(restaurantId: number) {
+  const r = R.find((x) => DEMO_REST_BASE + x.n === Number(restaurantId));
+  if (!r || !(r.n === 1 || r.n === 4)) return [];
+  const pick = (n: number) => r.items.slice(0, n).map((i) => i.name);
+  return [
+    { id: restaurantId * 10 + 1, restaurant: restaurantId, name: "Family Feast Platter", description: "A shareable spread for small gatherings.", pricing: "per_package" as const, price: 2400, serves: 8, min_guests: null, items: pick(4), is_veg: false },
+    { id: restaurantId * 10 + 2, restaurant: restaurantId, name: "Wedding Sadya / Buffet", description: "Full buffet with service staff, priced per guest.", pricing: "per_guest" as const, price: 450, serves: null, min_guests: 50, items: pick(6), is_veg: false },
+    { id: restaurantId * 10 + 3, restaurant: restaurantId, name: "Office Lunch Box", description: "Individually packed meals for teams.", pricing: "per_guest" as const, price: 220, serves: null, min_guests: 15, items: pick(3), is_veg: true },
+  ];
+}
+type DemoCater = Record<string, unknown> & { id: number; created_ms: number };
+const loadCater = (): DemoCater[] => { try { return JSON.parse(localStorage.getItem(CATER_KEY) || "[]"); } catch { return []; } };
+export function demoCreateCateringEnquiry(input: { restaurant: number; packages: { package_id: number; quantity: number }[]; guest_count: number } & Record<string, unknown>) {
+  const pk = demoCateringPackages(input.restaurant);
+  const total = input.packages.reduce((s, l) => {
+    const p = pk.find((x) => x.id === l.package_id); if (!p) return s;
+    return s + (p.pricing === "per_guest" ? p.price * Math.max(input.guest_count, p.min_guests ?? 0) * l.quantity : p.price * l.quantity);
+  }, 0);
+  const list = loadCater();
+  const id = DEMO_CATER_BASE + list.length + 1;
+  const r = R.find((x) => DEMO_REST_BASE + x.n === Number(input.restaurant));
+  const row: DemoCater = { ...input, id, reference: `CAT-DEMO-${list.length + 1}`, status: "requested", estimated_total: total, quoted_total: null, restaurant_name: r?.name, created_at: new Date().toISOString(), created_ms: Date.now(), is_test_order: true };
+  localStorage.setItem(CATER_KEY, JSON.stringify([...list, row]));
+  return row as never;
+}
+/** Demo enquiries get a quote after 20s so the status page can be tried. */
+export function demoGetCateringEnquiry(id: number) {
+  const o = loadCater().find((x) => x.id === id);
+  if (!o) throw new Error("Enquiry not found");
+  const quoted = Date.now() - o.created_ms > 20_000;
+  return { ...o, status: quoted ? "quoted" : "requested", quoted_total: quoted ? o.estimated_total : null } as never;
 }

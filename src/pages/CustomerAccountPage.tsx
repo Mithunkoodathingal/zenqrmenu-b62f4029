@@ -23,6 +23,8 @@ import { Switch } from "@/components/ui/switch";
 import type { CustomerMe } from "@/lib/api/planned";
 import { PhotoInput } from "@/components/common/PhotoInput";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { ActiveOrderCard } from "@/components/customer/ActiveOrderCard";
+import { isActiveOrder, kindOf, stagesFor, stageIndex, toStage } from "@/lib/orderStatus";
 
 function ProfileForm({ me }: { me: CustomerMe }) {
   const qc = useQueryClient();
@@ -125,7 +127,8 @@ export default function CustomerAccountPage() {
   const nav = useNavigate();
   const session = customerSession.get();
   const me = useQuery({ queryKey: ["customer-me"], enabled: !!session, retry: false, queryFn: plannedApi.me });
-  const orders = useQuery({ queryKey: ["my-orders"], enabled: !!session, retry: false, queryFn: plannedApi.myOrders });
+  const orders = useQuery({ queryKey: ["my-orders"], enabled: !!session, retry: false, queryFn: plannedApi.myOrders, refetchInterval: 15_000 });
+  const active = (orders.data ?? []).filter((o) => kindOf(o.order_type) !== "dinein" && isActiveOrder(o));
   const [reviewing, setReviewing] = useState<CustomerOrderSummary | null>(null);
   if (!session) return <Navigate to="/account/login" replace />;
 
@@ -149,6 +152,12 @@ export default function CustomerAccountPage() {
             <LogOut className="h-4 w-4 mr-2" />Sign out
           </Button>
         </header>
+        {active.length > 0 && (
+          <section aria-labelledby="active-orders" className="space-y-3">
+            <h2 id="active-orders" className="text-lg font-semibold">Active orders</h2>
+            {active.map((o) => <ActiveOrderCard key={o.id} order={o} />)}
+          </section>
+        )}
         <Tabs defaultValue="orders">
           <TabsList><TabsTrigger value="orders">Order history</TabsTrigger><TabsTrigger value="addresses">Addresses</TabsTrigger><TabsTrigger value="profile">My details</TabsTrigger></TabsList>
           <TabsContent value="orders" className="space-y-3 mt-4">
@@ -157,13 +166,13 @@ export default function CustomerAccountPage() {
             {orders.data?.map((o) => (
               <Card key={o.id} className="p-4 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <p className="font-semibold">{o.restaurant_name} <span className="text-muted-foreground font-normal">#{o.id}</span></p>
+                  <p className="font-semibold">{o.restaurant_name} <span className="text-muted-foreground font-normal">#{o.order_number ?? o.id}</span></p>
                   <p className="text-xs text-muted-foreground">{new Date(o.created_at).toLocaleString()} · {o.order_type}</p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Badge variant="outline" className="capitalize">{o.status}</Badge>
+                  <Badge variant="outline">{toStage(o.status) === "cancelled" ? "Cancelled" : stagesFor(kindOf(o.order_type))[Math.max(0, stageIndex(toStage(o.status), kindOf(o.order_type)))].label}</Badge>
                   <span className="font-semibold">₹{o.total_price}</span>
-                  {o.order_type !== "dinein" && o.order_type !== "dine_in" && o.status !== "completed" && (
+                  {kindOf(o.order_type) !== "dinein" && isActiveOrder(o) && (
                     <Button asChild size="sm" variant="outline"><Link to={`/track/${o.id}`}>Track</Link></Button>
                   )}
                   {o.can_review && !o.reviewed && <Button size="sm" onClick={() => setReviewing(o)}>Rate</Button>}

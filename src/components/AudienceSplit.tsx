@@ -1,6 +1,15 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, MapPin, UserRound, Store } from "lucide-react";
+import { ArrowRight, MapPin, UserRound, Store, ShoppingBag, Bike, Users, LocateFixed, Loader2 } from "lucide-react";
+import { useCurrentLocation } from "@/hooks/useCurrentLocation";
+import { cn } from "@/lib/utils";
+
+type Mode = "pickup" | "delivery" | "catering";
+const MODES: { id: Mode; label: string; icon: typeof Bike }[] = [
+  { id: "pickup", label: "Pick-up", icon: ShoppingBag },
+  { id: "delivery", label: "Delivery", icon: Bike },
+  { id: "catering", label: "Catering", icon: Users },
+];
 import { Button } from "@/components/ui/button";
 import dinerHero from "@/assets/diner-hero.jpg";
 import ownerHero from "@/assets/owner-hero.jpg";
@@ -9,11 +18,20 @@ import ownerHero from "@/assets/owner-hero.jpg";
 export default function AudienceSplit() {
   const navigate = useNavigate();
   const [place, setPlace] = useState("");
+  const [mode, setMode] = useState<Mode>("pickup");
+  const { request, loading, error } = useCurrentLocation();
 
   const findFood = (e: React.FormEvent) => {
     e.preventDefault();
-    const q = place.trim();
-    navigate(q ? `/nearby?q=${encodeURIComponent(q)}` : "/nearby");
+    const p = new URLSearchParams({ mode });
+    if (place.trim()) p.set("q", place.trim());
+    navigate(`/nearby?${p}`);
+  };
+  const useMyLocation = async () => {
+    try {
+      const c = await request();
+      navigate(`/nearby?${new URLSearchParams({ mode, lat: String(c.latitude), lng: String(c.longitude) })}`);
+    } catch { /* message shown below */ }
   };
 
   return (
@@ -27,16 +45,31 @@ export default function AudienceSplit() {
           <div className="relative w-full p-6 sm:p-8 text-center text-background">
             <p className="font-semibold text-lg">Feeling hungry?</p>
             <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold font-heading leading-tight">
-              Order for pickup or delivery
+              Find nearby restaurants
             </h2>
+            <div role="radiogroup" aria-label="How do you want your food?" className="mt-5 inline-flex gap-1 rounded-full bg-background/95 p-1 text-foreground">
+              {MODES.map((m) => (
+                <button key={m.id} type="button" role="radio" aria-checked={mode === m.id} onClick={() => setMode(m.id)}
+                  className={cn("inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors",
+                    mode === m.id ? "bg-primary text-primary-foreground" : "hover:bg-muted")}>
+                  <m.icon className="h-4 w-4" /> {m.label}
+                </button>
+              ))}
+            </div>
             <form onSubmit={findFood} className="mt-6 mx-auto flex max-w-md items-center gap-2 rounded-full bg-background p-1.5 pl-4 text-foreground">
               <MapPin className="h-5 w-5 shrink-0 text-primary" />
               <input value={place} onChange={(e) => setPlace(e.target.value)} placeholder="Enter your area or city"
                 aria-label="Your area or city" className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
-              <Button type="submit" size="icon" variant="hero" className="rounded-full shrink-0" aria-label="Find restaurants">
-                <ArrowRight className="h-4 w-4" />
+              <Button type="submit" size="sm" variant="hero" className="rounded-full shrink-0">
+                Find restaurants <ArrowRight className="h-4 w-4 ml-1" />
               </Button>
             </form>
+            <button type="button" onClick={useMyLocation} disabled={loading}
+              className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium underline-offset-4 hover:underline disabled:opacity-70">
+              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <LocateFixed className="h-4 w-4" />} Use my current location
+            </button>
+            {error && <p className="mt-1 text-xs opacity-90">{error}. Type your area instead.</p>}
+            <br />
             <Link to="/account/login" className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium underline-offset-4 hover:underline">
               <UserRound className="h-4 w-4" /> Diner sign in
             </Link>

@@ -4,3 +4,5 @@
 - Stock and price rules live in `src/lib/inventoryRules.ts` and `src/lib/pricing.ts`, covered by `src/test/owner-workflows.test.ts`; the Django backend must implement the same rules (price = amount charged, stock tracked per ingredient per branch).
 - Public checkout hours come from restaurant-scoped public details, never owner settings; shared fulfillment utilities validate slots and the menu transfers its basket into the shared checkout cart to preserve add-ons and mode switching.
 - Working hours pass through `normalizeWorkingHours` on every read and are saved via `toServerWorkingHours` (Django monday/is_open/open/close shape) — the UI uses a short internal shape, so raw server JSON must never reach components.
+- Diner-facing order status always goes through `src/lib/orderStatus.ts` (`toStage`, `stagesFor`, `isActiveOrder`) — the table menu, tracking page and My account must show the same step for the same order; pickup/delivery stay active until the handover code is confirmed.
+- Catering uses its own contract in `src/lib/api/catering.ts` (packages + enquiries), never the normal order endpoint.
