@@ -33,3 +33,31 @@ No changes planned to OTP itself.
 - `plannedApi.myOrders` (demo branch): merge owner-DB orders where `customer_email` matches the session email; map to `CustomerOrderSummary`.
 - `createOwnerOrder` in `demo/owner/routes.ts`: add `handover_code` / `handover_confirmed_at` for non-dine-in; owner "complete" requires the code; `demoConfirmHandover` handles owner-DB ids (995xxxx).
 - Payment: `PickupPage`/`DeliveryPage` use `payment_method` from new selector; Razorpay flow via existing `src/lib/razorpay.ts` against the Stage 2 order-payment endpoints through `planned.ts` (NotAvailableYet on the old server).
+
+---
+
+## 4. Diner email verification fix and permanent password login (from your OrbitDine document)
+
+### What I found (report before changes)
+1. **Why the email never arrives:** while demo mode is on, the website answers *every* diner sign-up and sign-in in the browser. It never contacts the server, so no email is sent. It still shows "We sent a 6-digit code", and the code is always 123456. The new server already creates a random code, hashes it, expires it, limits resends and reports failed sends. It just never gets called.
+2. **Diner logins today:** email code only, every time. There's no password, and the account gets an unusable password.
+3. **Restaurant logins:** username/password with email verification. These won't change.
+4. **Server migration:** yes, one small one (password-setup flag, reset tokens). Existing diners, orders, addresses and reviews stay as they are.
+5. **Risk:** the demo diner has to stay separate. Only `demo@zenqrmenu.com` will use the demo; every other email goes to the real server.
+
+### Website changes
+- Demo only for the demo email. Real emails always reach the server. A success message shows only after the server confirms the email was sent; failures show a clear error. The "code is 123456" hint shows only for the demo email.
+- **Create account:** name, email, phone, password, confirm password (show/hide). Then a Verify Email step with a 6-digit code, Resend with a countdown, and expiry text.
+- **Sign in:** email + password, show/hide, Remember me, Forgot password, Create account. No code at sign-in.
+- **Forgot password:** email → "if an account exists, we've sent a link". The link opens a new reset page (new + confirm password).
+- **My account → My details:** a Change password card (current + new).
+- **Existing code-only diners:** signing in shows "Set a password". This sends a reset link to their email, which also confirms they own the address. No default passwords are created.
+
+### Server changes (new Stage 4 ZIP, built on the Stage 3 backend)
+- Register (pending, inactive until the code is verified), verify, resend (rate-limited). Login with email + password. Repeated wrong attempts trigger a 15-minute lockout per email + IP. Password reset uses Django's time-limited tokens; it won't activate unverified accounts. Change password.
+- Neutral replies so nobody can find out which emails are registered. Codes, tokens and passwords never appear in replies or logs.
+- Emails go through your existing Zoho mail settings (EMAIL_HOST etc. on the server).
+- Tests for all 14 cases in your list, except actual inbox delivery. Delivery can only be checked after you deploy with the Zoho settings.
+
+### Order of work
+Section 1 (account tracking) first, then this section, then section 2 (online payment).
