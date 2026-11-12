@@ -51,3 +51,19 @@ describe("catering estimate", () => {
     expect(cateringEstimate(p, { 1: 1 }, 20)).toBe(22500);
   });
 });
+
+import { loadDB } from "@/lib/demo/owner/db";
+import { demoDinerOrders } from "@/lib/demo/demoData";
+describe("Zen Demo Kitchen orders on My account", () => {
+  beforeEach(() => { localStorage.clear(); localStorage.setItem("zen_customer_session", JSON.stringify({ access: DEMO_TOKEN })); });
+  it("a delivery order shows as active until its handover code is confirmed", () => {
+    const db = loadDB();
+    const item = db.items[0];
+    const o = demoCreateOrder({ restaurant: 99100, table: null, order_type: "delivery", items: [{ food_item_id: item.id, quantity: 1 }] }) as { id: number; handover_code: string };
+    const mine = () => demoDinerOrders().find((x) => Number(x.id) === o.id) as Record<string, unknown> | undefined;
+    expect(mine()).toBeTruthy();
+    expect(isActiveOrder(mine() as never)).toBe(true);
+    expect(demoConfirmHandover(o.id, o.handover_code).ok).toBe(true);
+    expect(isActiveOrder(mine() as never)).toBe(false);
+  });
+});

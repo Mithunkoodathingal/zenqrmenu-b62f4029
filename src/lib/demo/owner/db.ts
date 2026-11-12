@@ -45,6 +45,7 @@ export interface DOrder {
   subtotal: number; discount_amount: number; coupon_code?: string; tip_amount: number; total_price: number;
   payment_method: "online" | "cash"; payment_status: "paid" | "pending"; payment_account: string; razorpay_payment_id?: string;
   settlement_status: "settled" | "pending" | "mismatch";
+  handover_code?: string; handover_confirmed_at?: string | null;
   delivery_partner: number | null; assigned_at?: string | null;
   order_items: DOrderItem[]; created_at: string; updated_at: string; status_history: { status: string; created_at: string }[];
 }

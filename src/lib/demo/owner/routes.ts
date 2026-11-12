@@ -158,6 +158,9 @@ function shortfallMessage(db: OwnerDB, order: DOrder) {
 }
 
 export function setOrderStatus(db: OwnerDB, order: DOrder, status: string): DemoResponse | null {
+  // Pickup/delivery only finish through the diner's 4-digit handover code.
+  if ((status === "completed" || status === "delivered") && order.handover_code && !order.handover_confirmed_at)
+    return bad("This order finishes when the diner's 4-digit handover code is confirmed.", 409);
   const prev = db.reservations.find((r) => r.order_id === order.id) ?? null;
   try {
     const r = applyOrderStatus(db.stock, prev, { id: order.id, branch_id: order.branch_id, usage: orderUsage(order.order_items, db.recipes) }, status);
@@ -209,9 +212,10 @@ export function createOwnerOrder(db: OwnerDB, b: Record<string, any>, email: str
     table: table?.id ?? null, table_number: table?.table_number ?? "", order_type: type, status: "pending",
     customer_name: b.customer_name ?? "", customer_phone: b.customer_phone ?? "", customer_email: email ?? b.customer_email ?? "",
     customer_address: b.customer_address, customer_note: b.customer_note, subtotal, discount_amount: discount, coupon_code: couponCode,
-    tip_amount: tip, total_price: Math.max(0, subtotal - discount + tip), payment_method: pay, payment_status: pay === "online" ? "paid" : "pending",
+    tip_amount: tip, total_price: Math.max(0, subtotal - discount + tip), payment_method: pay, payment_status: "pending",
     payment_account: acct.key_id, razorpay_payment_id: pay === "online" ? `pay_demo${id}` : undefined, settlement_status: "pending",
-    delivery_partner: null, order_items: lines, created_at: nowIso(), updated_at: nowIso(), status_history: [{ status: "pending", created_at: nowIso() }],
+    delivery_partner: null, order_items: lines,
+    ...(type !== "dinein" ? { handover_code: String(1000 + Math.floor(Math.random() * 9000)), handover_confirmed_at: null } : {}), created_at: nowIso(), updated_at: nowIso(), status_history: [{ status: "pending", created_at: nowIso() }],
   };
   db.orders.push(order);
   if (email) {

@@ -14,6 +14,9 @@ export const DEMO_ENABLED = true;
 
 export const DEMO_CUSTOMER_EMAIL = "demo@zenqrmenu.com";
 export const DEMO_OTP = "123456";
+export const DEMO_PASSWORD = "demo1234";
+/** Only this exact email is handled by the browser demo; real emails always go to the server. */
+export const isDemoEmail = (email: string) => DEMO_ENABLED && email.trim().toLowerCase() === DEMO_CUSTOMER_EMAIL;
 export const DEMO_TOKEN = "demo-customer-token";
 export const KOZHIKODE = { latitude: 11.2588, longitude: 75.7804 };
 
@@ -229,6 +232,7 @@ export function demoCreateOrder(payload: { table?: unknown; restaurant?: unknown
     restaurant: menu.restaurant.id, restaurant_name: menu.restaurant.name, order_type: payload.order_type ?? "dinein",
     ...((r) => (r ? { restaurant_latitude: r.lat, restaurant_longitude: r.lng, restaurant_phone: r.phone } : {}))(R.find((x) => DEMO_REST_BASE + x.n === menu.restaurant.id)),
     customer_name: payload.customer_name ?? "", status: "pending", items,
+    payment_method: (payload as { payment_method?: string }).payment_method === "online" ? "online" : "cash", payment_status: "pending",
     customer_email: sessionEmail(), is_test_order: true,
     ...(byRestaurant ? { handover_code: String(1000 + Math.floor(Math.random() * 9000)), handover_confirmed_at: null } : {}),
     total_price: items.reduce((s, i) => s + i.price * i.quantity, 0), created_at: new Date().toISOString(), created_ms: Date.now(),
@@ -256,13 +260,35 @@ export function demoGetOrder(id: number) {
   return { ...o, status: s > 60 ? "completed" : s > 40 ? "ready" : s > 20 ? "preparing" : "confirmed" };
 }
 
+/** Demo stand-in for Razorpay: marks an online demo order paid. No money moves. */
+export function demoPayOrder(id: number): boolean {
+  if (isOwnerDemoOrder(id)) {
+    const db = loadDB(); const oo = db.orders.find((x) => x.id === id);
+    if (!oo || oo.payment_method !== "online") return false;
+    oo.payment_status = "paid"; oo.razorpay_payment_id = `pay_demo_${id}`; saveDB(db); return true;
+  }
+  const list = loadOrders(); const o = list.find((x) => x.id === id);
+  if (!o || o.payment_method !== "online") return false;
+  o.payment_status = "paid"; localStorage.setItem(OK, JSON.stringify(list)); return true;
+}
+
 /** Demo stand-in for the rider/counter entering the diner's handover code. */
 export function demoConfirmHandover(id: number, code: string): { ok: boolean; message: string } {
+  if (isOwnerDemoOrder(id)) {
+    const db = loadDB(); const oo = db.orders.find((x) => x.id === id);
+    if (!oo) return { ok: false, message: "Order not found." };
+    if (String(oo.handover_code) !== code.trim()) return { ok: false, message: "That code doesn't match." };
+    oo.handover_confirmed_at = new Date().toISOString();
+    oo.status = "completed"; if (oo.payment_method === "cash") oo.payment_status = "paid";
+    saveDB(db);
+    return { ok: true, message: oo.order_type === "delivery" ? "Delivered — code confirmed." : "Collected — code confirmed." };
+  }
   const list = loadOrders();
   const o = list.find((x) => x.id === id);
   if (!o) return { ok: false, message: "Order not found." };
   if (String(o.handover_code) !== code.trim()) return { ok: false, message: "That code doesn't match." };
   o.handover_confirmed_at = new Date().toISOString();
+  if (o.payment_method === "cash") o.payment_status = "paid";
   localStorage.setItem(OK, JSON.stringify(list));
   return { ok: true, message: o.order_type === "delivery" ? "Delivered — code confirmed." : "Collected — code confirmed." };
 }
@@ -272,7 +298,16 @@ export function demoDinerOrders(email: string = sessionEmail()) {
   return loadOrders()
     .filter((o) => (o.order_type === "pickup" || o.order_type === "delivery") && String(o.customer_email ?? DEMO_CUSTOMER_EMAIL).toLowerCase() === email.toLowerCase())
     .map((o) => demoGetOrder(o.id) as Record<string, unknown> | null)
-    .filter((o): o is Record<string, unknown> => !!o);
+    .filter((o): o is Record<string, unknown> => !!o)
+    .concat(ownerDemoDinerOrders(email));
+}
+
+/** Pickup/delivery orders this diner placed at the demo owner's restaurant (Zen Demo Kitchen). */
+export function ownerDemoDinerOrders(email: string = sessionEmail()): Record<string, unknown>[] {
+  const db = loadDB();
+  return db.orders
+    .filter((o) => o.order_type !== "dinein" && o.customer_email.toLowerCase() === email.toLowerCase())
+    .map((o) => ({ ...o, restaurant_name: "Zen Demo Kitchen", handover_confirmed: !!o.handover_confirmed_at }));
 }
 
 /** The demo diner exists only in this browser, so the real server can't accept its orders. */

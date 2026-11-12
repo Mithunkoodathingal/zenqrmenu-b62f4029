@@ -7,6 +7,10 @@ import { LiveTrackingMap } from "@/components/delivery/LiveTrackingMap";
 import { useOrderTracking } from "@/hooks/useOrderTracking";
 import { kindOf, stageIndex, stagesFor, toStage } from "@/lib/orderStatus";
 import { ErrorState } from "@/components/common/ErrorState";
+import { useState } from "react";
+import { Loader2, CreditCard } from "lucide-react";
+import { payOrderOnline } from "@/lib/orderPayment";
+import { notify } from "@/lib/notify";
 
 
 export default function CustomerTrackingPage() {
@@ -19,6 +23,17 @@ export default function CustomerTrackingPage() {
   const STAGES = stagesFor(kind);
   const stage = toStage(data?.raw_status ?? data?.status, data?.kitchen_status);
   const currentIdx = data ? Math.max(0, stageIndex(stage, kind)) : 0;
+  const [paying, setPaying] = useState(false);
+  const needsPayment = data?.payment_method === "online" && data?.payment_status !== "paid" && stage !== "cancelled";
+  const pay = async () => {
+    if (!data) return;
+    setPaying(true);
+    try {
+      const r = await payOrderOnline({ id: data.order_id, restaurant_name: data.restaurant?.name }, { name: data.customer?.name });
+      if (r !== "cancelled") { notify.success(r === "demo-paid" ? "Demo payment done — no money was charged" : "Payment received"); refetch(); }
+    } catch (e) { notify.error(e instanceof Error ? e.message : "Payment didn't go through. Please try again."); }
+    finally { setPaying(false); }
+  };
 
   return (
     <div className="min-h-dvh bg-background">
@@ -47,6 +62,14 @@ export default function CustomerTrackingPage() {
             </div>
           </div>
 
+          {data?.payment_method === "online" && (
+            <p className="mb-2 text-sm">{data.payment_status === "paid" ? "Paid online" : "Online payment pending"}</p>
+          )}
+          {needsPayment && (
+            <Button className="mb-3" onClick={pay} disabled={paying}>
+              {paying ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <CreditCard className="h-4 w-4 mr-1" />} Pay now
+            </Button>
+          )}
           {stage === "cancelled" && <p className="mb-2 text-sm font-semibold text-destructive">This order was cancelled.</p>}
           <ol className="space-y-2">
             {STAGES.map((s, i) => (

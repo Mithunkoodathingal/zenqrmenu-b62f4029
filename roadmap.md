@@ -60,3 +60,6 @@
 - [x] Catering: packages, event details, enquiry + status page (demo works; real restaurants show "not available yet")
 - [x] Kitchen status: shared status mapping, kitchen_status fallback, refresh when screen wakes (demo verified with two orders)
 - [ ] Server: catering endpoints; handover_code/handover_confirmed on customer orders; confirm live table-menu sync on orbitdine.com after deploy
+- [x] Permanent diner accounts: password login, email-code activation, forgot/reset/change password (frontend + Stage 4 backend ZIP)
+- [x] Online payment choice on pickup/delivery + Pay now on tracking page
+- [ ] Deploy Stage 4 backend and set SMTP (Zoho) + FRONTEND_URL — blocked on server access; real email delivery and real Razorpay payments not verified here

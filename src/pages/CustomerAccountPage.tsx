@@ -23,6 +23,7 @@ import { Switch } from "@/components/ui/switch";
 import type { CustomerMe } from "@/lib/api/planned";
 import { PhotoInput } from "@/components/common/PhotoInput";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { ChangePasswordCard } from "@/components/customer/ChangePasswordCard";
 import { ActiveOrderCard } from "@/components/customer/ActiveOrderCard";
 import { isActiveOrder, kindOf, stagesFor, stageIndex, toStage } from "@/lib/orderStatus";
 
@@ -185,6 +186,7 @@ export default function CustomerAccountPage() {
           <TabsContent value="profile" className="mt-4">
             <QueryState q={me} feature="Customer profile" />
             {me.data && <ProfileForm me={me.data} />}
+            {me.data && <ChangePasswordCard />}
           </TabsContent>
         </Tabs>
       </main>

@@ -6,7 +6,7 @@
 import axios from "axios";
 import { http } from "@/api/client";
 import type { NearbyRestaurant } from "@/lib/api/delivery";
-import { DEMO_ENABLED, DEMO_OTP, demoNearby, demoStore, demoTokenFor, isDemoToken, demoDinerOrders } from "@/lib/demo/demoData";
+import { DEMO_ENABLED, DEMO_OTP, DEMO_CUSTOMER_EMAIL, DEMO_PASSWORD, isDemoEmail, demoNearby, demoStore, demoTokenFor, isDemoToken, demoDinerOrders } from "@/lib/demo/demoData";
 
 export class NotAvailableYet extends Error {
   constructor(public endpoint: string) {
@@ -109,6 +109,21 @@ const realApi = {
   verifyEmailOtp: (email: string, code: string, name?: string, extras?: RegisterExtras) =>
     planned(`${CUST}/auth/email/verify-otp/`, () =>
       http.post<{ access: string; refresh: string; customer: CustomerMe }>(`${CUST}/auth/email/verify-otp/`, { email, code, name, ...extras }, { skipAuth: true })),
+  // Permanent diner accounts: password login; the email code is only for activating a new account.
+  register: (b: { name: string; email: string; password: string; phone?: string; marketing_opt_in?: boolean }) =>
+    planned(`${CUST}/auth/register/`, () => http.post<{ detail: string; expires_minutes?: number }>(`${CUST}/auth/register/`, b, { skipAuth: true })),
+  verifyEmail: (email: string, code: string) =>
+    planned(`${CUST}/auth/verify-email/`, () => http.post<{ access: string; refresh: string; customer: CustomerMe }>(`${CUST}/auth/verify-email/`, { email, code }, { skipAuth: true })),
+  resendCode: (email: string) =>
+    planned(`${CUST}/auth/resend-code/`, () => http.post<{ detail: string }>(`${CUST}/auth/resend-code/`, { email }, { skipAuth: true })),
+  login: (email: string, password: string) =>
+    planned(`${CUST}/auth/login/`, () => http.post<{ access: string; refresh: string; customer: CustomerMe }>(`${CUST}/auth/login/`, { email, password }, { skipAuth: true })),
+  forgotPassword: (email: string) =>
+    planned(`${CUST}/auth/password/forgot/`, () => http.post<{ detail: string }>(`${CUST}/auth/password/forgot/`, { email }, { skipAuth: true })),
+  resetPassword: (uid: string, token: string, password: string) =>
+    planned(`${CUST}/auth/password/reset/`, () => http.post<{ detail: string }>(`${CUST}/auth/password/reset/`, { uid, token, password }, { skipAuth: true })),
+  changePassword: (current_password: string, new_password: string) =>
+    planned(`${CUST}/me/password/`, () => http.post<{ detail: string }>(`${CUST}/me/password/`, { current_password, new_password }, co())),
   /** Multipart upload of the signed-in customer's photo (`profile_photo`); null removes it. */
   uploadMyPhoto: (file: File | null) =>
     planned(`${CUST}/me/`, () => {
@@ -215,14 +230,14 @@ export const plannedApi: typeof realApi = {
   ...realApi,
   // In the demo every email signs in / registers locally with code 123456.
   requestEmailOtp: (email, intent = "login") => {
-    if (!DEMO_ENABLED) return realApi.requestEmailOtp(email, intent);
+    if (!isDemoEmail(email)) return realApi.requestEmailOtp(email, intent);
     const known = demoStore.exists(email);
     if (intent === "login" && !known) return Promise.reject(new Error("No account for this email yet. Create one instead."));
     if (intent === "register" && known) return Promise.reject(new Error("This email already has an account. Sign in instead."));
     return later({ detail: "Demo code sent" });
   },
   verifyEmailOtp: (email, code, name, extras) => {
-    if (!DEMO_ENABLED) return realApi.verifyEmailOtp(email, code, name, extras);
+    if (!isDemoEmail(email)) return realApi.verifyEmailOtp(email, code, name, extras);
     if (code.trim() !== DEMO_OTP) return Promise.reject(new Error("Wrong code. In the demo the code is 123456."));
     const e = email.trim().toLowerCase();
     const s = demoStore.exists(e) ? demoStore.get(e)
@@ -236,6 +251,18 @@ export const plannedApi: typeof realApi = {
     save((s) => { s.me = { ...s.me, photo_url: url }; });
     return later(store().me);
   },
+  // Only the demo email is answered in the browser; every other email reaches the real server.
+  register: (b) => (isDemoEmail(b.email) ? Promise.reject(new Error("This email already has an account. Sign in instead.")) : realApi.register(b)),
+  verifyEmail: (email, code) => (isDemoEmail(email) ? Promise.reject(new Error("The demo account is already verified.")) : realApi.verifyEmail(email, code)),
+  resendCode: (email) => (isDemoEmail(email) ? later({ detail: "Demo account is already verified." }) : realApi.resendCode(email)),
+  login: (email, password) => {
+    if (!isDemoEmail(email)) return realApi.login(email, password);
+    if (password !== DEMO_PASSWORD) return Promise.reject(new Error("Email or password is incorrect."));
+    const e = DEMO_CUSTOMER_EMAIL; const s = demoStore.get(e); const t = demoTokenFor(e);
+    return later({ access: t, refresh: t, customer: s.me });
+  },
+  forgotPassword: (email) => (isDemoEmail(email) ? later({ detail: `The demo password is ${DEMO_PASSWORD}.` }) : realApi.forgotPassword(email)),
+  changePassword: (c, n) => (isDemoSession() ? Promise.reject(new Error("The demo account's password can't be changed.")) : realApi.changePassword(c, n)),
   me: () => (isDemoSession() ? later(store().me) : realApi.me()),
   updateMe: (p) => (isDemoSession() ? (save((s) => {
     const consentAt = p.marketing_opt_in === undefined ? s.me.marketing_consent_at : p.marketing_opt_in ? (s.me.marketing_opt_in ? s.me.marketing_consent_at : new Date().toISOString()) : null;

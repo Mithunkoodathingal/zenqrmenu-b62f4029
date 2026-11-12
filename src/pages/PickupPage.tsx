@@ -29,6 +29,8 @@ import { customerSession } from "@/lib/api/planned";
 import { createOrder } from "@/lib/orderApi";
 import { cartToOrderItems, scheduleToIso } from "@/lib/checkoutOrder";
 import { notify } from "@/lib/notify";
+import { PaymentChoice, type PayMethod } from "@/components/customer/PaymentChoice";
+import { payOrderOnline } from "@/lib/orderPayment";
 
 const STEPS = ["Details", "Schedule", "Review"];
 
@@ -55,6 +57,7 @@ export default function PickupPage() {
   useEffect(() => { cart.setMode("pickup"); }, []);
   const switchMode = (next: string) => { if (next === "pickup") return; cart.setMode(next === "delivery" ? "delivery" : "pickup"); cart.setCharges({ tip: 0, delivery: 0 }); navigate(`/${next}?restaurant=${restaurantId}`); };
   const [submitting, setSubmitting] = useState(false);
+  const [payMethod, setPayMethod] = useState<PayMethod>("online");
 
   const open = isRestaurantOpen(hours);
   const canContinue0 = name.trim() && phone.trim().length >= 8;
@@ -81,9 +84,19 @@ export default function PickupPage() {
         items: cartToOrderItems(cart.items),
         // Server re-validates the code and recomputes the discount.
         ...(cart.charges.couponCode ? { coupon_code: cart.charges.couponCode } : {}),
-        payment_method: "cash",
+        payment_method: payMethod,
       } as Parameters<typeof createOrder>[0]);
       cart.clear();
+      if (order?.id && payMethod === "online") {
+        try {
+          const r = await payOrderOnline({ id: order.id, restaurant_name: restaurantQuery.data?.name }, { name: name.trim(), email: email.trim(), contact: phone.trim() });
+          if (r === "paid") notify.success("Payment received");
+          else if (r === "demo-paid") notify.success("Demo payment done — no money was charged");
+          else notify.info("Order placed. You can pay from the tracking page.");
+        } catch (e) {
+          notify.error(e instanceof Error ? e.message : "Payment didn't go through. You can retry from the tracking page.");
+        }
+      }
       navigate(order?.id ? `/track/${order.id}` : "/account");
     } catch (e) {
       notify.error(e instanceof Error ? e.message : "Couldn't place the order. Please try again.");
@@ -138,13 +151,14 @@ export default function PickupPage() {
                 <p className="text-sm text-muted-foreground">
                   Pickup {schedule.mode === "asap" ? "ASAP" : `on ${schedule.date} at ${schedule.time}`}
                 </p>
+                <PaymentChoice mode="pickup" value={payMethod} onChange={setPayMethod} />
                 <p className="text-sm"><span className="text-muted-foreground">Contact:</span> {name} · {phone}</p>
                 {!validSchedule(hours, schedule) && <p className="text-xs text-red-600">Restaurant is currently closed — please schedule for later.</p>}
                 {demoDinerBlockedAt(restaurantId) && <p role="alert" className="rounded-md border border-primary/40 bg-primary/10 p-3 text-sm">{DEMO_DINER_REAL_RESTAURANT_MSG}</p>}
                 <div className="flex justify-between">
                   <Button variant="ghost" onClick={() => setStep(1)}>Back</Button>
                   <Button disabled={!canPlace || submitting || demoDinerBlockedAt(restaurantId)} onClick={placeOrder}>
-                    {submitting ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : null} Place order
+                    {submitting ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : null} {payMethod === "online" ? "Place order & pay" : "Place order"}
                   </Button>
                 </div>
               </Card>

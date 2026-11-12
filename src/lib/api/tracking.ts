@@ -21,6 +21,8 @@ export interface OrderTracking {
   raw_status?: string;
   kitchen_status?: string;
   order_type?: string;
+  payment_method?: string;
+  payment_status?: string;
   events: TrackingEvent[];
   restaurant?: { name: string; latitude: number; longitude: number; phone?: string };
   customer?: { name?: string; latitude?: number; longitude?: number; address?: string };
@@ -51,6 +53,8 @@ function mapTracking(o: any): OrderTracking {
     raw_status: o.status,
     kitchen_status: o.kitchen_status,
     order_type: o.order_type === "dine_in" ? "dinein" : o.order_type,
+    payment_method: o.payment_method,
+    payment_status: o.payment_status,
     events,
     restaurant: o.restaurant_name
       ? {

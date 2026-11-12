@@ -33,6 +33,7 @@ import DeliveryPage from "./pages/DeliveryPage";
 import CheckoutPage from "./pages/CheckoutPage";
 import CustomerProfilePage from "./pages/CustomerProfilePage";
 import CustomerLoginPage from "./pages/CustomerLoginPage";
+import CustomerResetPasswordPage from "./pages/CustomerResetPasswordPage";
 import UnsubscribePage from "./pages/UnsubscribePage";
 import CustomerAccountPage from "./pages/CustomerAccountPage";
 import DeliveryStaffPage from "./pages/DeliveryStaffPage";
@@ -82,6 +83,7 @@ const App = () => (
               <Route path="/profile" element={<CustomerProfilePage />} />
               <Route path="/account" element={<CustomerAccountPage />} />
               <Route path="/account/login" element={<CustomerLoginPage />} />
+              <Route path="/account/reset-password" element={<CustomerResetPasswordPage />} />
               <Route path="/staff" element={<StaffHomePage />} />
               <Route path="/staff/deliveries" element={<DeliveryStaffPage />} />
               <Route path="/pricing" element={<PricingPage />} />
