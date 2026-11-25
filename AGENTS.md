@@ -6,3 +6,7 @@
 - Working hours pass through `normalizeWorkingHours` on every read and are saved via `toServerWorkingHours` (Django monday/is_open/open/close shape) — the UI uses a short internal shape, so raw server JSON must never reach components.
 - Diner-facing order status always goes through `src/lib/orderStatus.ts` (`toStage`, `stagesFor`, `isActiveOrder`) — the table menu, tracking page and My account must show the same step for the same order; pickup/delivery stay active until the handover code is confirmed.
 - Catering uses its own contract in `src/lib/api/catering.ts` (packages + enquiries), never the normal order endpoint.
+
+- Public identity is centralized in `src/lib/brand.ts` and rendered by `BrandMark`; never derive API URLs or storage identifiers from the brand configuration, so rebrands do not break integrations.
+- The restaurant dashboard retains its existing tab components inside `PortalShell`; grouped desktop and mobile navigation share the same destinations, preserving operational capabilities across layouts.
+- Branch selection in the portal header is shown only for screens that currently consume branch context, so a global-looking filter never implies unimplemented branch scoping.

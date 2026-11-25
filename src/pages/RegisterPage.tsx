@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Loader2 } from "lucide-react";
-import zenLogo from "@/assets/zen-logo.png";
+import BrandMark from "@/components/BrandMark";
 import { useToast } from "@/hooks/use-toast";
 import { apiRegister } from "@/lib/api";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
@@ -49,18 +49,15 @@ const RegisterPage = () => {
   };
 
   return (
-    <div className="min-h-screen gradient-hero flex items-center justify-center p-4">
-      <SEO title="Sign Up — ZenQR Menu" description="Create your free ZenQR Menu account and start building your digital restaurant menu in minutes." canonical="/register" />
+    <div className="min-h-screen bg-background flex items-center justify-center p-4">
+      <SEO title="Sign Up — OrbitDine" description="Create your free OrbitDine account and start building your digital restaurant menu in minutes." canonical="/register" />
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <Link to="/" className="inline-flex items-center gap-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg gradient-primary p-1.5">
-              <img src={zenLogo} alt="Zen Menu" className="h-full w-full object-contain" />
-            </div>
-            <span className="text-2xl font-bold font-heading text-gradient">zen menu</span>
+            <BrandMark />
           </Link>
         </div>
-        <div className="bg-card rounded-xl shadow-elevated p-8 border">
+        <div className="bg-card rounded-lg shadow-elevated p-8 border">
           <h1 className="text-2xl font-bold font-heading text-center text-primary mb-6">{t("auth.createAccount")}</h1>
 
           <GoogleSignInButton />

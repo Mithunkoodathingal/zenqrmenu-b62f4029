@@ -1,7 +1,8 @@
 import { Helmet } from "react-helmet-async";
 
-const SITE_URL = "https://www.zenqrmenu.com";
-const DEFAULT_IMAGE = `${SITE_URL}/og-image.png`;
+import { BRAND, publicBrandText } from "@/lib/brand";
+
+const SITE_URL = BRAND.website;
 
 interface SEOProps {
   title?: string;
@@ -14,38 +15,38 @@ interface SEOProps {
 }
 
 const SEO = ({
-  title = "ZenQR Menu - Digital QR Menu Platform for Restaurants",
-  description = "Create digital QR menus, manage restaurant items, generate QR codes, and streamline restaurant ordering with ZenQR Menu.",
+  title = BRAND.title,
+  description = BRAND.description,
   keywords = "QR menu, digital menu, restaurant QR, menu generator, restaurant SaaS, QR ordering, contactless menu",
-  image = DEFAULT_IMAGE,
+  image,
   canonical,
   schema,
   noindex = false,
 }: SEOProps) => {
   const path = typeof window !== "undefined" ? window.location.pathname : "/";
   const url = canonical ? (canonical.startsWith("http") ? canonical : `${SITE_URL}${canonical}`) : `${SITE_URL}${path}`;
-  const imageUrl = image.startsWith("http") ? image : `${SITE_URL}${image}`;
+  const imageUrl = image?.startsWith("https://") ? image : undefined;
   const schemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [];
 
   return (
     <Helmet>
-      <title>{title}</title>
-      <meta name="description" content={description} />
+      <title>{publicBrandText(title)}</title>
+      <meta name="description" content={publicBrandText(description)} />
       <meta name="keywords" content={keywords} />
       {noindex && <meta name="robots" content="noindex, nofollow" />}
       <link rel="canonical" href={url} />
 
       <meta property="og:type" content="website" />
-      <meta property="og:site_name" content="ZenQR Menu" />
-      <meta property="og:title" content={title} />
-      <meta property="og:description" content={description} />
+      <meta property="og:site_name" content={BRAND.name} />
+      <meta property="og:title" content={publicBrandText(title)} />
+      <meta property="og:description" content={publicBrandText(description)} />
       <meta property="og:url" content={url} />
-      <meta property="og:image" content={imageUrl} />
+      {imageUrl && <meta property="og:image" content={imageUrl} />}
 
       <meta name="twitter:card" content="summary_large_image" />
-      <meta name="twitter:title" content={title} />
-      <meta name="twitter:description" content={description} />
-      <meta name="twitter:image" content={imageUrl} />
+      <meta name="twitter:title" content={publicBrandText(title)} />
+      <meta name="twitter:description" content={publicBrandText(description)} />
+      {imageUrl && <meta name="twitter:image" content={imageUrl} />}
 
       {schemas.map((s, i) => (
         <script key={i} type="application/ld+json">{JSON.stringify(s)}</script>

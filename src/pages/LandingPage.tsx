@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import SEO from "@/components/SEO";
+import { BRAND } from "@/lib/brand";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -105,22 +106,7 @@ const LandingPage = () => {
 
   return (
     <div className="min-h-screen">
-      <SEO
-        title="ZenQR Menu - Digital QR Menu Platform for Restaurants"
-        description="Create beautiful QR code menus for your restaurant in minutes. Go contactless, cut printing costs, and update your menu anytime from anywhere."
-        canonical="/"
-        keywords="QR menu, digital menu, restaurant QR, menu generator, restaurant SaaS, QR ordering, contactless menu"
-        schema={{
-          "@context": "https://schema.org",
-          "@type": "SoftwareApplication",
-          name: "ZenQR Menu",
-          applicationCategory: "BusinessApplication",
-          operatingSystem: "Web",
-          url: "https://www.zenqrmenu.com",
-          description: "Digital QR menu platform for restaurants",
-          offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
-        }}
-      />
+      <SEO title={BRAND.title} description={BRAND.description} canonical="/" />
       <Navbar />
       <main>
       <AudienceSplit />

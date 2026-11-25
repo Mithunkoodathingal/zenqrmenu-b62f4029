@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import zenLogo from "@/assets/zen-logo.png";
+import BrandMark from "@/components/BrandMark";
+import { BRAND } from "@/lib/brand";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 const Footer = () => {
@@ -11,13 +12,10 @@ const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="col-span-1 md:col-span-2">
             <Link to="/" className="flex items-center gap-2 mb-4">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg gradient-primary p-1.5">
-                <img src={zenLogo} alt="Zen Menu" className="h-full w-full object-contain" />
-              </div>
-              <span className="text-xl font-bold font-heading text-gradient">zen menu</span>
+              <BrandMark />
             </Link>
             <p className="text-muted-foreground text-sm max-w-sm">
-              {t("footer.tagline")}
+              Restaurants, ordering and operations — connected.
             </p>
             <div className="mt-4">
               <LanguageSwitcher variant="compact" />
@@ -55,7 +53,7 @@ const Footer = () => {
         </div>
 
         <div className="border-t mt-8 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
-          <p>© {new Date().getFullYear()} ZenQR Menu. {t("footer.rights")}</p>
+          <p>© {new Date().getFullYear()} {BRAND.name}. {t("footer.rights")}</p>
           <div className="flex gap-4">
             <Link to="/privacy" className="hover:text-primary transition-colors">{t("footer.privacy")}</Link>
             <Link to="/terms" className="hover:text-primary transition-colors">{t("footer.terms")}</Link>

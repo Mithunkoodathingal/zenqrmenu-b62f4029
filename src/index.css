@@ -1,13 +1,11 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    --background: 30 50% 98%;
-    --foreground: 20 15% 15%;
+    --background: 0 0% 98%;
+    --foreground: 160 10% 14%;
 
     --card: 0 0% 100%;
     --card-foreground: 20 15% 15%;
@@ -18,11 +16,11 @@
     --primary: 24 95% 53%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 30 30% 96%;
-    --secondary-foreground: 20 15% 25%;
+    --secondary: 155 12% 94%;
+    --secondary-foreground: 155 18% 25%;
 
-    --muted: 30 20% 95%;
-    --muted-foreground: 20 10% 45%;
+    --muted: 150 5% 95%;
+    --muted-foreground: 150 4% 43%;
 
     --accent: 24 100% 95%;
     --accent-foreground: 24 95% 40%;
@@ -30,11 +28,11 @@
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 30 15% 90%;
-    --input: 30 15% 88%;
+    --border: 150 5% 89%;
+    --input: 150 5% 86%;
     --ring: 24 95% 53%;
 
-    --radius: 0.75rem;
+    --radius: 0.5rem;
 
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
@@ -151,4 +149,12 @@
   .sidebar-scroll::-webkit-scrollbar-corner {
     background: transparent;
   }
+}
+
+@layer base {
+  body { letter-spacing: 0; }
+}
+
+@media (max-width: 767px) {
+  body:has(nav[aria-label="Diner navigation"]) { padding-bottom: calc(4rem + env(safe-area-inset-bottom)); }
 }

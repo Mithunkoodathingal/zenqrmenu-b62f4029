@@ -63,3 +63,12 @@
 - [x] Permanent diner accounts: password login, email-code activation, forgot/reset/change password (frontend + Stage 4 backend ZIP)
 - [x] Online payment choice on pickup/delivery + Pay now on tracking page
 - [ ] Deploy Stage 4 backend and set SMTP (Zoho) + FRONTEND_URL — blocked on server access; real email delivery and real Razorpay payments not verified here
+
+## OrbitDine transformation — approved Nov 25
+- [x] Stage 1: evidence-based route and feature audit (`docs/ORBITDINE_AUDIT.md`)
+- [x] Stage 2: centralized identity, tokens, restaurant shell and diner navigation
+- [x] Verify this delivery on desktop/mobile/tablet and existing regression tests (55 passed; `docs/ORBITDINE_STAGE_1_2.md`)
+- Scheduled Stage 3: operations dashboard, delivery/Porter simulation, owner catering and remaining operational gaps
+- Scheduled Stage 4: discovery-first diner home and complete ordering experience
+- Scheduled Stage 5: platform administration — capability must be established before adding live controls
+- Scheduled Stage 6: full acceptance walkthroughs after remaining stages

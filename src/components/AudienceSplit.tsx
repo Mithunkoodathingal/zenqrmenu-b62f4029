@@ -47,10 +47,10 @@ export default function AudienceSplit() {
             <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold font-heading leading-tight">
               Find nearby restaurants
             </h2>
-            <div role="radiogroup" aria-label="How do you want your food?" className="mt-5 inline-flex gap-1 rounded-full bg-background/95 p-1 text-foreground">
+            <div role="radiogroup" aria-label="How do you want your food?" className="mt-5 grid grid-cols-3 gap-1 rounded-full bg-background/95 p-1 text-foreground max-w-md mx-auto">
               {MODES.map((m) => (
                 <button key={m.id} type="button" role="radio" aria-checked={mode === m.id} onClick={() => setMode(m.id)}
-                  className={cn("inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors",
+                  className={cn("inline-flex items-center justify-center gap-1 rounded-full px-1 sm:px-3.5 py-1.5 text-xs sm:text-sm whitespace-nowrap font-medium transition-colors",
                     mode === m.id ? "bg-primary text-primary-foreground" : "hover:bg-muted")}>
                   <m.icon className="h-4 w-4" /> {m.label}
                 </button>
