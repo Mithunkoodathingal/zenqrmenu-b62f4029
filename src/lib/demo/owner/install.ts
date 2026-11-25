@@ -7,7 +7,7 @@
 import axios, { AxiosError, type AxiosAdapter, type InternalAxiosRequestConfig } from "axios";
 import { apiClient as axiosClient } from "@/api/client";
 import { DEMO_ENABLED, demoGetOrder, isDemoOrder } from "@/lib/demo/demoData";
-import { DEMO_OWNER_RESTAURANT_ID, DEMO_OWNER_USERNAME, DEMO_OWNER_EMAIL, isDemoOwnerSession, isOwnerDemoOrder } from "./db";
+import { DEMO_OWNER_RESTAURANT_ID, DEMO_OWNER_USERNAME, DEMO_OWNER_EMAIL, isDemoOwnerSession, isOwnerDemoOrder, loadDB } from "./db";
 import { handleOwnerDemo, type DemoResponse } from "./routes";
 
 const API = (import.meta.env.VITE_API_BASE_URL || "https://api.orbitdine.com").replace(/\/$/, "");
@@ -26,11 +26,13 @@ async function parseBody(body: unknown): Promise<unknown> {
 }
 
 function wants(method: string, path: string, body: unknown, auth: string | null): boolean {
+  // An owner demo session must never capture a real customer's public unsubscribe link.
+  const unsubscribe = path.match(/^\/api\/marketing\/unsubscribe\/([^/]+)\/$/);
+  if (unsubscribe) return loadDB().customers.some(c => c.unsubscribe_token === decodeURIComponent(unsubscribe[1]));
   if (isDemoOwnerSession()) return true;
   const b = (body ?? {}) as Record<string, unknown>;
   if (path === "/api/login/" && [DEMO_OWNER_USERNAME, DEMO_OWNER_EMAIL].includes(String(b.username ?? "").trim().toLowerCase())) return true;
   if (path.includes(`/${DEMO_OWNER_RESTAURANT_ID}/`)) return true;
-  if (path.startsWith("/api/marketing/unsubscribe")) return true;
   if (path === "/api/marketing/consent/" && /demo-customer-token/.test(auth ?? "")) return true;
   if (method === "POST" && path === "/menu/api/orders/" && Number(b.restaurant) === DEMO_OWNER_RESTAURANT_ID) return true;
   const m = path.match(/^\/menu\/api\/orders\/(\d+)\/public\/$/);

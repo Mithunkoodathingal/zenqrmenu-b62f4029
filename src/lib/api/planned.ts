@@ -6,6 +6,7 @@
 import axios from "axios";
 import { http } from "@/api/client";
 import type { NearbyRestaurant } from "@/lib/api/delivery";
+import type { CateringPackage, CateringEnquiry } from "@/lib/api/catering";
 import { DEMO_ENABLED, DEMO_OTP, DEMO_CUSTOMER_EMAIL, DEMO_PASSWORD, isDemoEmail, demoNearby, demoStore, demoTokenFor, isDemoToken, demoDinerOrders } from "@/lib/demo/demoData";
 
 export class NotAvailableYet extends Error {
@@ -101,6 +102,13 @@ const co = () => {
 };
 
 const realApi = {
+  customerReceipt: (id: number | string) => planned("/payments/receipt/{id}/", () => http.get<{ invoice_number?: string; total?: number; total_amount?: number; currency?: string; invoice_date?: string }>(`/payments/receipt/${id}/`, co())),
+  // Proposed owner catering contract, pending Django deployment; never use customer auth here.
+  ownerCateringEnquiries: () => planned("/menu/api/catering/owner/enquiries/", () => http.get<CateringEnquiry[]>("/menu/api/catering/owner/enquiries/")),
+  ownerCateringPackages: () => planned("/menu/api/catering/owner/packages/", () => http.get<CateringPackage[]>("/menu/api/catering/owner/packages/")),
+  saveOwnerCateringPackage: (body: CateringPackage) => planned("/menu/api/catering/owner/packages/", () => body.id ? http.patch<CateringPackage>(`/menu/api/catering/owner/packages/${body.id}/`, body) : http.post<CateringPackage>("/menu/api/catering/owner/packages/", body)),
+  deleteOwnerCateringPackage: (id: number) => planned("/menu/api/catering/owner/packages/{id}/", () => http.delete(`/menu/api/catering/owner/packages/${id}/`)),
+  updateOwnerCateringEnquiry: (id: number, body: { status: CateringEnquiry["status"]; quoted_total?: number }) => planned("/menu/api/catering/owner/enquiries/{id}/", () => http.patch<CateringEnquiry>(`/menu/api/catering/owner/enquiries/${id}/`, body)),
   publicRestaurant: (id: number) => planned("/api/public/restaurants/{id}/", () => http.get<NearbyRestaurant>(`/api/public/restaurants/${id}/`, { skipAuth: true })),
   // Customer auth (email OTP — approved decision)
   /** `register` fails if the email already has an account; `login` fails if it doesn't. */

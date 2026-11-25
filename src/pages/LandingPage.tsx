@@ -1,295 +1,63 @@
-import { useState, useEffect } from "react";
-import SEO from "@/components/SEO";
-import { BRAND } from "@/lib/brand";
-import { motion } from "framer-motion";
-import { Link } from "react-router-dom";
-import { useTranslation } from "react-i18next";
-import { Button } from "@/components/ui/button";
-import { ArrowRight, QrCode, Utensils, BarChart3, Smartphone } from "lucide-react";
-import menuPhone from "@/assets/menu-phone.jpg";
-import qrScan from "@/assets/qr-scan.jpg";
-import dashboardManage from "@/assets/dashboard-manage.jpg";
+import { useMemo, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { MapPin, Search, LocateFixed, ArrowRight, Loader2, Store, QrCode } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import AudienceSplit from "@/components/AudienceSplit";
-import { fetchPlans, normalizePlan } from "@/lib/api";
+import SEO from "@/components/SEO";
+import { BRAND } from "@/lib/brand";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { ServiceSelector, type ServiceMode } from "@/components/customer/ServiceSelector";
+import { RestaurantCard } from "@/components/customer/RestaurantCard";
+import { CuisineIcon } from "@/components/customer/CuisineIcon";
+import { useCurrentLocation } from "@/hooks/useCurrentLocation";
+import { plannedApi } from "@/lib/api/planned";
+import { DEMO_ENABLED, demoNearby, KOZHIKODE } from "@/lib/demo/demoData";
+import { loadProfile, toggleFavoriteRestaurant } from "@/lib/customerProfile";
+import foodPhoto from "@/assets/orbitdine-food.asset.json";
 
-const features = [
-  {
-    icon: QrCode,
-    title: "Generate QR Codes",
-    description: "Create unique QR codes for each table in your restaurant. Print them and place them on tables for instant access.",
-  },
-  {
-    icon: Utensils,
-    title: "Manage Your Menu",
-    description: "Add, edit, and organize your menu items with categories, prices, descriptions, and images — all in real time.",
-  },
-  {
-    icon: Smartphone,
-    title: "Mobile-First Experience",
-    description: "Your customers scan the QR code and instantly see a beautiful, fast-loading digital menu on their phones.",
-  },
-  {
-    icon: BarChart3,
-    title: "Track & Analyze",
-    description: "Get insights into which items are viewed most, peak hours, and customer engagement analytics.",
-  },
-];
-
-const steps = [
-  {
-    step: "01",
-    title: "Register Your Restaurant",
-    description: "Sign up and add your restaurant details — name, logo, address, and cuisine type.",
-    image: dashboardManage,
-  },
-  {
-    step: "02",
-    title: "Create Your Digital Menu",
-    description: "Add categories and items with photos, descriptions, and prices. Organize however you like.",
-    image: menuPhone,
-  },
-  {
-    step: "03",
-    title: "Generate Table QR Codes",
-    description: "Generate unique QR codes for each table. Download, print, and place them for your diners.",
-    image: qrScan,
-  },
-];
-
-const fallbackPlans = [
-  { name: "Free", price: "₹0", period: "/month", features: ["1 Restaurant", "Up to 20 menu items", "5 QR codes", "Basic analytics"], cta: "Start Free", popular: false },
-  { name: "Basic", price: "₹100", period: "/month", features: ["Unlimited scans", "Unlimited categories & items", "Up to 10 QR codes"], cta: "Subscribe", popular: true },
-  { name: "Standard", price: "₹200", period: "/month", features: ["Unlimited scans", "Unlimited categories & items", "Up to 20 QR codes"], cta: "Subscribe", popular: false },
-  { name: "Enterprise", price: "₹500", period: "/month", features: ["Ideal for hotels", "Unlimited scans", "Unlimited categories & items", "Up to 100 QR codes"], cta: "Subscribe", popular: false },
-];
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 30 },
-  visible: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: { delay: i * 0.1, duration: 0.5, ease: [0.25, 0.1, 0.25, 1] as const },
-  }),
-};
-
-const LandingPage = () => {
-  const { t } = useTranslation();
-  const [plans, setPlans] = useState(fallbackPlans);
-
-  useEffect(() => {
-    fetchPlans()
-      .then((data) => {
-        if (data && data.length > 0) {
-          setPlans(
-            data.map((p) => {
-              const np = normalizePlan(p);
-              const features = typeof np.features === "string" ? np.features.split(",").map((f: string) => f.trim()) : [...np.features];
-              if (np.table_limit && !features.some(f => /table|qr/i.test(f))) {
-                features.push(`Up to ${np.table_limit} QR codes`);
-              }
-              return {
-                name: np.name,
-                price: np.price > 0 ? `₹${np.price}` : np.name === "Enterprise" ? "Custom" : "₹0",
-                period: np.period || "/month",
-                features,
-                cta: np.name === "Free" ? "Start Free" : np.name === "Enterprise" && np.price === 0 ? "Contact Us" : "Subscribe",
-                popular: np.popular ?? false,
-              };
-            })
-          );
-        }
-      })
-      .catch(() => {});
-  }, []);
-
-  return (
-    <div className="min-h-screen">
-      <SEO title={BRAND.title} description={BRAND.description} canonical="/" />
-      <Navbar />
-      <main>
-      <AudienceSplit />
-
-      {/* Features */}
-      <section id="features" className="py-20 lg:py-28">
-        <div className="container">
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-50px" }}
-            variants={fadeUp}
-            custom={0}
-            className="text-center max-w-2xl mx-auto mb-16"
-          >
-            <h2 className="text-3xl md:text-4xl font-bold font-heading">
-              {t("landing.featuresTitle1")} <span className="text-gradient">{t("landing.featuresTitle2")}</span>
-            </h2>
-            <p className="mt-4 text-muted-foreground text-lg">
-              {t("landing.featuresSub")}
-            </p>
-          </motion.div>
-
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {features.map((feature, i) => (
-              <motion.div
-                key={feature.title}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, margin: "-30px" }}
-                variants={fadeUp}
-                custom={i}
-                className="group rounded-xl border bg-card p-6 shadow-card hover:shadow-elevated transition-shadow"
-              >
-                <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-accent mb-4">
-                  <feature.icon className="h-6 w-6 text-accent-foreground" />
-                </div>
-                <h3 className="font-semibold text-lg mb-2">{feature.title}</h3>
-                <p className="text-sm text-muted-foreground">{feature.description}</p>
-              </motion.div>
-            ))}
+export default function LandingPage() {
+  const navigate = useNavigate();
+  const [mode, setMode] = useState<ServiceMode>("pickup");
+  const [area, setArea] = useState(""); const [search, setSearch] = useState(""); const [cuisine, setCuisine] = useState("all");
+  const [coords, setCoords] = useState<{ latitude: number; longitude: number } | null>(null);
+  const [favVersion, setFavVersion] = useState(0);
+  const { request, loading, error } = useCurrentLocation();
+  const q = useQuery({ queryKey: ["home-restaurants", coords?.latitude, coords?.longitude], enabled: !!coords || DEMO_ENABLED, retry: false,
+    queryFn: () => coords ? plannedApi.nearby(coords.latitude, coords.longitude, 50) : Promise.resolve(demoNearby(KOZHIKODE.latitude, KOZHIKODE.longitude)) });
+  const favorites = useMemo(() => loadProfile().favoriteRestaurants, [favVersion]);
+  const cuisines = [...new Set((q.data ?? []).flatMap(r => r.cuisine ?? []))];
+  const restaurants = (q.data ?? []).filter(r => (mode === "pickup" ? r.pickup_available : mode === "delivery" ? r.delivery_available : r.catering_available) && (cuisine === "all" || r.cuisine?.includes(cuisine)) && (!coords || r.distance_km <= 25) && `${r.name} ${(r.cuisine ?? []).join(" ")}`.toLowerCase().includes(search.toLowerCase()));
+  const find = (e: React.FormEvent) => { e.preventDefault(); navigate(`/nearby?${new URLSearchParams({ mode, ...(area.trim() ? { q: area.trim() } : {}) })}`); };
+  const locate = async () => { try { setCoords(await request()); } catch { /* location hook displays error */ } };
+  return <div className="min-h-screen bg-background">
+    <SEO title={BRAND.title} description={BRAND.description} canonical="/" /><Navbar />
+    <main>
+      <section className="relative isolate overflow-hidden border-b">
+        <img src={foodPhoto.url} alt="Malabar biryani, parotta and fish curry" className="absolute inset-0 h-full w-full object-cover object-right" fetchPriority="high" />
+        <div className="absolute inset-0 discovery-photo-shade" />
+        <div className="container relative py-10 sm:py-14 min-h-[370px] flex items-center">
+          <div className="w-full max-w-lg space-y-5">
+            <div><p className="text-sm font-medium text-primary mb-2">Discover · order · enjoy</p><h1 className="text-4xl sm:text-5xl font-extrabold">OrbitDine</h1><p className="text-lg mt-3 max-w-sm">Your next meal, from a restaurant you’ll love.</p></div>
+            <ServiceSelector value={mode} onChange={setMode} catering />
+            <form onSubmit={find} className="flex flex-wrap sm:flex-nowrap gap-2"><div className="relative flex-1 min-w-40"><MapPin className="absolute left-3 top-3 h-4 w-4 text-primary" /><Input className="pl-9 bg-card" aria-label="Your area or city" placeholder="Enter your area or city" value={area} onChange={e => setArea(e.target.value)} /></div><Button type="submit"><Search className="h-4 w-4 mr-2" />Find restaurants</Button></form>
+            <Button onClick={locate} disabled={loading} variant="ghost" className="px-0 gap-2">{loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <LocateFixed className="h-4 w-4" />}Use my current location</Button>
+            {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           </div>
         </div>
       </section>
-
-      {/* How It Works */}
-      <section id="how-it-works" className="py-20 lg:py-28 bg-muted/50">
-        <div className="container">
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            variants={fadeUp}
-            custom={0}
-            className="text-center max-w-2xl mx-auto mb-16"
-          >
-            <h2 className="text-3xl md:text-4xl font-bold font-heading">
-              {t("landing.stepsTitle1")} <span className="text-gradient">{t("landing.stepsTitle2")}</span>
-            </h2>
-            <p className="mt-4 text-muted-foreground text-lg">
-              {t("landing.stepsSub")}
-            </p>
-          </motion.div>
-
-          <div className="space-y-16">
-            {steps.map((step, i) => (
-              <motion.div
-                key={step.step}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, margin: "-50px" }}
-                variants={fadeUp}
-                custom={i}
-                className={`grid lg:grid-cols-2 gap-10 items-center ${i % 2 === 1 ? "lg:direction-rtl" : ""}`}
-              >
-                <div className={i % 2 === 1 ? "lg:order-2" : ""}>
-                  <span className="text-5xl font-extrabold text-gradient opacity-40">{step.step}</span>
-                  <h3 className="text-2xl font-bold mt-2 mb-3">{step.title}</h3>
-                  <p className="text-muted-foreground text-lg">{step.description}</p>
-                </div>
-                <div className={i % 2 === 1 ? "lg:order-1" : ""}>
-                  <img
-                    src={step.image}
-                    alt={step.title}
-                    loading="lazy"
-                    width={512}
-                    height={512}
-                    className="rounded-xl shadow-card w-full max-w-md mx-auto"
-                  />
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
+      <section className="container py-7 sm:py-10 space-y-6">
+        <header className="flex flex-wrap gap-3 items-center justify-between"><div><h2 className="text-2xl font-bold">{mode === "catering" ? "Catering for your occasion" : "Find your next favourite"}</h2><p className="text-sm text-muted-foreground mt-1">{coords ? "Within 25 km of your location" : DEMO_ENABLED ? "Kozhikode · demo restaurant collection" : "Choose a location to see restaurants"}</p></div><Button asChild variant="outline"><Link to={`/nearby?${new URLSearchParams({ mode, ...(coords ? { lat: String(coords.latitude), lng: String(coords.longitude) } : DEMO_ENABLED ? { lat: String(KOZHIKODE.latitude), lng: String(KOZHIKODE.longitude) } : {}) })}`}>Map & filters<ArrowRight className="h-4 w-4 ml-2" /></Link></Button></header>
+        <div className="flex gap-2 overflow-x-auto pb-2" aria-label="Cuisine filters"><Button variant={cuisine === "all" ? "default" : "outline"} className="shrink-0 h-12" onClick={() => setCuisine("all")}>All cuisines</Button>{cuisines.map(c => <Button key={c} className="gap-2 h-12 shrink-0" variant={cuisine === c ? "secondary" : "outline"} onClick={() => setCuisine(c)}><CuisineIcon cuisine={c} />{c}</Button>)}</div>
+        <div className="relative max-w-sm"><Search className="h-4 w-4 absolute left-3 top-3 text-muted-foreground" /><Input value={search} onChange={e => setSearch(e.target.value)} aria-label="Search restaurants or cuisines" placeholder="Restaurant or cuisine" className="pl-9" /></div>
+        {q.isLoading && <Loader2 className="h-6 w-6 animate-spin text-primary" />}{q.error && <p className="text-destructive">Restaurants could not load. <Button variant="outline" onClick={() => q.refetch()}>Retry</Button></p>}
+        {!q.isLoading && !q.error && !restaurants.length && <p className="py-10 text-center text-muted-foreground">No restaurants match this search.</p>}
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">{restaurants.map(r => <RestaurantCard key={r.id} r={r} href={`/restaurants/${r.id}?mode=${mode}`} favorite={favorites.includes(r.id)} onFavorite={id => { toggleFavoriteRestaurant(id); setFavVersion(v => v + 1); }} />)}</div>
       </section>
-
-      {/* Pricing */}
-      <section id="pricing" className="py-20 lg:py-28">
-        <div className="container">
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            variants={fadeUp}
-            custom={0}
-            className="text-center max-w-2xl mx-auto mb-16"
-          >
-            <h2 className="text-3xl md:text-4xl font-bold font-heading">
-              {t("landing.pricingTitle1")} <span className="text-gradient">{t("landing.pricingTitle2")}</span>
-            </h2>
-            <p className="mt-4 text-muted-foreground text-lg">
-              {t("landing.pricingSub")}
-            </p>
-          </motion.div>
-
-          <div className={`grid gap-8 max-w-5xl mx-auto ${plans.length === 4 ? 'md:grid-cols-2 lg:grid-cols-4' : 'md:grid-cols-3'}`}>
-            {plans.map((plan, i) => (
-              <motion.div
-                key={plan.name}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true }}
-                variants={fadeUp}
-                custom={i}
-                className={`rounded-xl border p-8 flex flex-col ${
-                  plan.popular
-                    ? "border-primary shadow-elevated relative bg-card"
-                    : "bg-card shadow-card"
-                }`}
-              >
-                {plan.popular && (
-                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 gradient-primary text-primary-foreground text-xs font-semibold px-4 py-1 rounded-full">
-                    {t("landing.popular")}
-                  </span>
-                )}
-                <h3 className="text-xl font-bold">{plan.name}</h3>
-                <div className="mt-4 mb-6">
-                  <span className="text-4xl font-extrabold">{plan.price}</span>
-                  <span className="text-muted-foreground">{plan.period}</span>
-                </div>
-                <ul className="space-y-3 mb-8 flex-1">
-                  {plan.features.map((f) => (
-                    <li key={f} className="flex items-center gap-2 text-sm text-muted-foreground">
-                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent text-accent-foreground text-xs">✓</span>
-                      {f}
-                    </li>
-                  ))}
-                </ul>
-                <Link to="/pricing">
-                  <Button
-                    variant={plan.popular ? "hero" : "outline"}
-                    className="w-full"
-                  >
-                    {plan.cta}
-                  </Button>
-                </Link>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section className="py-20 gradient-primary">
-        <div className="container text-center">
-          <h2 className="text-3xl md:text-4xl font-bold text-primary-foreground font-heading">
-            {t("landing.ctaTitle")}
-          </h2>
-          <p className="mt-4 text-primary-foreground/80 text-lg max-w-lg mx-auto">
-            {t("landing.ctaSub")}
-          </p>
-          <Link to="/register">
-            <Button variant="hero-outline" size="lg" className="mt-8 bg-white text-primary border-2 border-white hover:bg-primary-foreground/10 hover:text-primary-foreground">
-              {t("landing.ctaPrimary")} <ArrowRight className="ml-2 h-4 w-4 rtl:rotate-180" />
-            </Button>
-          </Link>
-        </div>
-      </section>
-      </main>
-
-      <Footer />
-    </div>
-  );
-};
-
-export default LandingPage;
+      <section className="border-y bg-secondary"><div className="container py-7 flex flex-wrap gap-6 justify-between items-center"><div><h2 className="text-xl font-bold flex items-center gap-2"><Store className="h-5 w-5 text-primary" />Run your restaurant with OrbitDine</h2><p className="text-sm text-muted-foreground mt-2">Orders, kitchen, delivery, menus and inventory — one restaurant workspace.</p></div><Button asChild variant="outline"><Link to="/login">Restaurant portal<ArrowRight className="ml-2 h-4 w-4" /></Link></Button></div></section>
+      <div className="container py-6 flex flex-wrap gap-2 items-center text-sm text-muted-foreground"><QrCode className="h-4 w-4" /><span>Dining in? Open the QR menu at your table.</span><Badge variant="outline">Dine-in</Badge></div>
+    </main><Footer />
+  </div>;
+}

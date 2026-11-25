@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
 import { Bike, Clock, Heart, MapPin, ShoppingBag, Star, Sparkles } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Utensils } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import type { NearbyRestaurant } from "@/lib/api/delivery";
@@ -26,7 +28,7 @@ export function RestaurantCard({ r, favorite, onFavorite, href, onSelect }: Prop
           {r.cover_image ? (
             <img src={r.cover_image} alt={r.name} className="h-full w-full object-cover" loading="lazy" />
           ) : (
-            <div className="h-full w-full bg-gradient-to-br from-primary/20 to-primary/5" />
+            <div className="h-full w-full bg-secondary flex items-center justify-center"><Utensils className="h-10 w-10 text-muted-foreground" /></div>
           )}
           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-foreground/60 to-transparent p-2">
             <div className="flex items-center gap-1 flex-wrap">
@@ -50,14 +52,14 @@ export function RestaurantCard({ r, favorite, onFavorite, href, onSelect }: Prop
             <img src={r.logo} alt="" className="absolute top-2 right-2 h-10 w-10 rounded-lg border-2 border-background object-cover shadow" />
           )}
           {onFavorite && (
-            <button
+            <Button variant="ghost" size="icon"
               type="button"
               onClick={(e) => { e.preventDefault(); onFavorite(r.id); }}
               className="absolute top-2 left-2 h-8 w-8 rounded-full bg-background/90 flex items-center justify-center shadow"
               aria-label="Favorite"
             >
               <Heart className={cn("h-4 w-4", favorite ? "fill-primary text-primary" : "text-muted-foreground")} />
-            </button>
+            </Button>
           )}
         </div>
       </Link>

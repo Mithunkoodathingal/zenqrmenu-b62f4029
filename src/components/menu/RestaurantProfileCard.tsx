@@ -40,7 +40,7 @@ export function RestaurantProfileCard({ restaurantId, name, address, phone, emai
         </div>
       )}
 
-      <button
+      <Button variant="ghost"
         type="button"
         onClick={() => document.getElementById("reviews")?.scrollIntoView({ behavior: "smooth", block: "start" })}
         className="flex items-center gap-2 text-sm hover:underline"
@@ -49,7 +49,7 @@ export function RestaurantProfileCard({ restaurantId, name, address, phone, emai
         {summary && summary.count > 0
           ? <span><strong>{summary.avg.toFixed(1)}</strong> · {summary.count} {summary.count === 1 ? "review" : "reviews"} from diners</span>
           : <span className="text-muted-foreground">No reviews yet — see reviews</span>}
-      </button>
+      </Button>
 
       <div className="flex flex-wrap gap-2">
         {phone && (

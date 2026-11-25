@@ -23,6 +23,8 @@ export interface OrderTracking {
   order_type?: string;
   payment_method?: string;
   payment_status?: string;
+  handover_code?: string | null;
+  handover_confirmed?: boolean;
   events: TrackingEvent[];
   restaurant?: { name: string; latitude: number; longitude: number; phone?: string };
   customer?: { name?: string; latitude?: number; longitude?: number; address?: string };
@@ -41,7 +43,7 @@ export interface OrderTracking {
 }
 
 function mapTracking(o: any): OrderTracking {
-  const status = (o.status ?? "received") as TrackingStage;
+  const status = (o.delivery_status === "out_for_delivery" ? "out_for_delivery" : o.status ?? "received") as TrackingStage;
   const events: TrackingEvent[] = Array.isArray(o.status_history)
     ? o.status_history.map((e: any) => ({ stage: e.status, at: e.created_at ?? e.at }))
     : [{ stage: status, at: o.updated_at ?? o.created_at ?? new Date().toISOString() }];
@@ -50,11 +52,13 @@ function mapTracking(o: any): OrderTracking {
     order_id: o.id,
     order_number: o.order_number,
     status,
-    raw_status: o.status,
+    raw_status: status,
     kitchen_status: o.kitchen_status,
     order_type: o.order_type === "dine_in" ? "dinein" : o.order_type,
     payment_method: o.payment_method,
     payment_status: o.payment_status,
+    handover_code: o.handover_code,
+    handover_confirmed: o.handover_confirmed ?? !!o.handover_confirmed_at,
     events,
     restaurant: o.restaurant_name
       ? {

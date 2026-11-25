@@ -12,8 +12,9 @@ import { QRCustomizerPanel } from "./qr/QRCustomizerPanel";
 import CustomQRCode, { downloadCustomQR } from "./qr/CustomQRCode";
 import { QRFrame } from "./qr/QRFrame";
 import { DEFAULT_QR_CONFIG, loadQRConfig, saveQRConfig, type QRCustomConfig } from "./qr/qrConfig";
+import ServiceQRHub from "./ServiceQRHub";
 
-const PUBLISHED_URL = "https://zenqrmenu.com";
+const PUBLISHED_URL = window.location.origin;
 
 const getNextTableNumber = (tables: Array<{ table_number: number | string }>) => {
   const usedNumbers = new Set(
@@ -125,6 +126,7 @@ const QRManager = ({ onFirstQRCreated }: { onFirstQRCreated?: () => void } = {})
       )}
 
       {/* Customizer + live preview */}
+      <ServiceQRHub />
       <div className="mb-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
         <Card className="p-4">
           <div className="mb-3 flex items-center justify-between">

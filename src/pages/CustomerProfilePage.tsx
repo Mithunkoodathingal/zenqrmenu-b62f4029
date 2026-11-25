@@ -14,8 +14,11 @@ import {
   loadProfile, updateProfile, removeSavedAddress, toggleFavoriteRestaurant,
 } from "@/lib/customerProfile";
 import { notify } from "@/lib/notify";
+import { Link, Navigate, useSearchParams } from "react-router-dom";
+import { customerSession } from "@/lib/api/planned";
 
 export default function CustomerProfilePage() {
+  const [params] = useSearchParams();
   const [version, setVersion] = useState(0);
   const profile = useMemo(() => loadProfile(), [version]);
   const bump = () => setVersion((v) => v + 1);
@@ -29,6 +32,7 @@ export default function CustomerProfilePage() {
     bump();
     notify.success("Profile updated");
   };
+  if (customerSession.get() && params.get("device") !== "1") return <Navigate to="/account" replace />;
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
@@ -114,7 +118,7 @@ export default function CustomerProfilePage() {
 
         <Card className="p-4">
           <h2 className="font-semibold text-sm mb-2">Order history</h2>
-          <p className="text-xs text-muted-foreground">Coming soon — connected to backend order history.</p>
+          <Button asChild variant="outline"><Link to="/account">My account & order tracking</Link></Button>
         </Card>
       </main>
       <Footer />

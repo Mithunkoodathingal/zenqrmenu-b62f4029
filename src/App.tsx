@@ -26,6 +26,7 @@ import TermsPage from "./pages/TermsPage";
 import RefundPolicyPage from "./pages/RefundPolicyPage";
 import CancellationPolicyPage from "./pages/CancellationPolicyPage";
 import NearbyRestaurantsPage from "./pages/NearbyRestaurantsPage";
+import RestaurantProfilePage from "./pages/RestaurantProfilePage";
 import CateringPage from "./pages/CateringPage";
 import CateringEnquiryPage from "./pages/CateringEnquiryPage";
 import PickupPage from "./pages/PickupPage";
@@ -42,6 +43,7 @@ import KitchenPage from "./pages/KitchenPage";
 import CustomerTrackingPage from "./pages/CustomerTrackingPage";
 import DevFlowTesterPage from "./pages/DevFlowTesterPage";
 import NotFound from "./pages/NotFound";
+import RouteScrollReset from "./components/RouteScrollReset";
 
 export const queryClient = new QueryClient();
 
@@ -53,6 +55,7 @@ const App = () => (
       <CartProvider>
         <BranchProvider>
           <BrowserRouter>
+            <RouteScrollReset />
             <OfflineBanner />
             <Routes>
               <Route path="/" element={<LandingPage />} />
@@ -75,6 +78,7 @@ const App = () => (
               <Route path="/menu" element={<MenuViewPage />} />
               <Route path="/menu/:tableId" element={<MenuViewPage />} />
               <Route path="/nearby" element={<NearbyRestaurantsPage />} />
+              <Route path="/restaurants/:restaurantId" element={<RestaurantProfilePage />} />
               <Route path="/catering/enquiry/:enquiryId" element={<CateringEnquiryPage />} />
               <Route path="/catering/:restaurantId" element={<CateringPage />} />
               <Route path="/pickup" element={<PickupPage />} />

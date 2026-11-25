@@ -67,18 +67,6 @@ export default function DeliveryPage() {
   const [submitting, setSubmitting] = useState(false);
   const [payMethod, setPayMethod] = useState<PayMethod>("online");
 
-  const zoneQuery = useQuery({
-    queryKey: ["delivery-zone-public", restaurantId],
-    queryFn: deliveryApi.getZone,
-    enabled: !!restaurantId,
-    retry: false,
-  });
-  const locationQuery = useQuery({
-    queryKey: ["restaurant-location-public", restaurantId],
-    queryFn: deliveryApi.getLocation,
-    enabled: !!restaurantId,
-    retry: false,
-  });
   const quoteQuery = useQuery({
     queryKey: ["delivery-quote", restaurantId, address?.latitude, address?.longitude, cart.totals.subtotal],
     queryFn: () => deliveryApi.quote({
@@ -99,14 +87,15 @@ export default function DeliveryPage() {
   }, [quoteQuery.data]); // eslint-disable-line
 
   const open = isRestaurantOpen(hours);
-  const restCoords = locationQuery.data && locationQuery.data.latitude != null && locationQuery.data.longitude != null
-    ? { latitude: locationQuery.data.latitude, longitude: locationQuery.data.longitude }
+  const publicDetails = restaurantQuery.data;
+  const restCoords = publicDetails?.latitude != null && publicDetails.longitude != null
+    ? { latitude: publicDetails.latitude, longitude: publicDetails.longitude }
     : null;
-  const zone = zoneQuery.data;
+  const zone = publicDetails ? { enable_delivery: publicDetails.delivery_available, enable_pickup: publicDetails.pickup_available, max_delivery_km: publicDetails.max_delivery_km, free_delivery_km: publicDetails.free_delivery_km, charge_per_extra_km: publicDetails.charge_per_extra_km, minimum_delivery_order: publicDetails.minimum_delivery_order } : null;
   const insideArea = quoteQuery.data ? quoteQuery.data.inside_area : true;
   const belowMin = quoteQuery.data ? cart.totals.subtotal < quoteQuery.data.minimum_order_amount : false;
 
-  const canPlace = cart.items.length > 0 && !!saved && !!instructions.trim() && validSchedule(hours, schedule) && insideArea && !belowMin;
+  const canPlace = cart.items.length > 0 && !!saved && !!instructions.trim() && validSchedule(hours, schedule) && !!quoteQuery.data && insideArea && !belowMin;
 
   const placeOrder = async () => {
     if (!canPlace) return;
@@ -193,7 +182,7 @@ export default function DeliveryPage() {
                 <Textarea id="delivery-instructions" value={instructions} onChange={(e) => setInstructions(e.target.value)} placeholder="Landmark, gate or handover instructions" />
                 <SavedAddresses selectable selectedId={saved?.id ?? null} onSelect={setSaved}
                   defaults={{ recipient_name: name, phone }} />
-                {restCoords && zone && address && (
+                {restCoords && zone && zone.max_delivery_km != null && address && (
                   <DeliveryValidator
                     restaurant={restCoords}
                     customer={{ latitude: address.latitude, longitude: address.longitude }}
@@ -235,6 +224,7 @@ export default function DeliveryPage() {
                 <Button variant="outline" onClick={() => setTimeDialog(true)}>{schedule.mode === "asap" ? "ASAP · Change time" : `${schedule.date} · ${schedule.time} · Change`}</Button>
                 <OrderExtras mode="delivery" utensils={utensils} onUtensils={setUtensils} tip={cart.totals.tip} onTip={(tip) => cart.setCharges({ tip })} subtotal={cart.totals.subtotal} />
                 <DeliveryInfoCard quote={quoteQuery.data ?? null} loading={quoteQuery.isLoading} />
+                {quoteQuery.error && <p role="alert" className="text-sm text-destructive">The delivery quote is unavailable. <Button variant="outline" size="sm" onClick={() => quoteQuery.refetch()}>Retry quote</Button></p>}
                 <p className="text-sm"><span className="text-muted-foreground">Deliver to:</span> {address?.address}</p>
                 <p className="text-sm"><span className="text-muted-foreground">Contact:</span> {name} · {phone}</p>
                 <PaymentChoice mode="delivery" value={payMethod} onChange={setPayMethod} />

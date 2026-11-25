@@ -225,9 +225,15 @@ function seed(): OwnerDB {
 export function loadDB(): OwnerDB {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) { const db = JSON.parse(raw) as OwnerDB; if (db.v === VERSION) return db; }
+    if (raw) { const db = JSON.parse(raw) as OwnerDB; if (db.v === VERSION) {
+      let changed = false;
+      for (const o of db.orders) if (o.order_type !== "dinein" && !o.handover_code) { o.handover_code = String(1000 + Math.floor(Math.random() * 9000)); o.handover_confirmed_at = ["completed", "delivered"].includes(o.status) ? o.updated_at : null; changed = true; }
+      if (changed) saveDB(db);
+      return db;
+    } }
   } catch { /* reseed */ }
   const db = seed();
+  for (const o of db.orders) if (o.order_type !== "dinein") { o.handover_code = String(1000 + Math.floor(Math.random() * 9000)); o.handover_confirmed_at = o.status === "completed" ? o.updated_at : null; }
   saveDB(db);
   return db;
 }

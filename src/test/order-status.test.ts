@@ -52,7 +52,8 @@ describe("catering estimate", () => {
   });
 });
 
-import { loadDB } from "@/lib/demo/owner/db";
+import { loadDB, saveDB } from "@/lib/demo/owner/db";
+import { setOrderStatus } from "@/lib/demo/owner/routes";
 import { demoDinerOrders } from "@/lib/demo/demoData";
 describe("Zen Demo Kitchen orders on My account", () => {
   beforeEach(() => { localStorage.clear(); localStorage.setItem("zen_customer_session", JSON.stringify({ access: DEMO_TOKEN })); });
@@ -63,6 +64,9 @@ describe("Zen Demo Kitchen orders on My account", () => {
     const mine = () => demoDinerOrders().find((x) => Number(x.id) === o.id) as Record<string, unknown> | undefined;
     expect(mine()).toBeTruthy();
     expect(isActiveOrder(mine() as never)).toBe(true);
+    const current = loadDB(); const row = current.orders.find(x => x.id === o.id);
+    if (!row) throw new Error("Missing test order");
+    setOrderStatus(current, row, "confirmed"); setOrderStatus(current, row, "ready"); saveDB(current);
     expect(demoConfirmHandover(o.id, o.handover_code).ok).toBe(true);
     expect(isActiveOrder(mine() as never)).toBe(false);
   });

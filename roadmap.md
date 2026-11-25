@@ -68,7 +68,9 @@
 - [x] Stage 1: evidence-based route and feature audit (`docs/ORBITDINE_AUDIT.md`)
 - [x] Stage 2: centralized identity, tokens, restaurant shell and diner navigation
 - [x] Verify this delivery on desktop/mobile/tablet and existing regression tests (55 passed; `docs/ORBITDINE_STAGE_1_2.md`)
-- Scheduled Stage 3: operations dashboard, delivery/Porter simulation, owner catering and remaining operational gaps
-- Scheduled Stage 4: discovery-first diner home and complete ordering experience
+- [x] Stage 3 frontend: operational overview, delivery dispatch with demo-only Porter/fallback, owner catering, service QR hub and server-role navigation; existing marketing/notification/inventory/payment tools preserved
+- [x] Stage 4 frontend: discovery-first diner home, restaurant profiles with reviews, compatible account entry, restaurant-scoped delivery quotes/address tracking and visible handover codes
+- [x] Verify Stage 3/4: 72 tests; signed-in demo delivery → payment → Porter Ready booking → account tracking → owner code confirmation; catering submission → owner quote → diner readback; manual fallback; discovery at phone/tablet/desktop
+- [ ] Live operations remain blocked on Django deployment/official provider integration: owner catering contracts, server staff authorization, email/payment/receipt verification, real delivery booking and provider-charge collection; no backend changed
 - Scheduled Stage 5: platform administration — capability must be established before adding live controls
 - Scheduled Stage 6: full acceptance walkthroughs after remaining stages

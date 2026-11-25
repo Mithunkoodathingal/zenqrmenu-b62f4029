@@ -1,6 +1,7 @@
 // Delivery zone + quote APIs (restaurant-owned).
 // TODO(backend-contract): confirm exact paths & payloads with Django team.
 import { apiClient } from "@/lib/apiClient";
+import { isDemoRestaurant, demoDeliveryQuote } from "@/lib/demo/demoData";
 
 export interface DeliveryZoneSettings {
   enable_delivery: boolean;
@@ -58,13 +59,14 @@ export const deliveryApi = {
     latitude: number;
     longitude: number;
     subtotal?: number;
-  }) => apiClient.post<DeliveryQuote>(PATHS.quote, payload, { auth: false }),
+  }) => isDemoRestaurant(payload.restaurant_id) ? Promise.resolve(demoDeliveryQuote(payload.restaurant_id, payload.latitude, payload.longitude)) : apiClient.post<DeliveryQuote>(PATHS.quote, payload, { auth: false }),
 
   nearby: (params: { latitude: number; longitude: number; sort?: string }) =>
     apiClient.get<NearbyRestaurant[]>(PATHS.nearby, { query: params, auth: false }),
 };
 
 export interface NearbyRestaurant {
+  max_delivery_km?: number;
   latitude?: number | null;
   longitude?: number | null;
   cuisine?: string[];

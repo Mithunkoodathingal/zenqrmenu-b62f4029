@@ -11,11 +11,18 @@ import { useState } from "react";
 import { Loader2, CreditCard } from "lucide-react";
 import { payOrderOnline } from "@/lib/orderPayment";
 import { notify } from "@/lib/notify";
+import { useQuery } from "@tanstack/react-query";
+import { plannedApi, isNotAvailable } from "@/lib/api/planned";
+import { ServerPending } from "@/components/common/ServerPending";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 
 export default function CustomerTrackingPage() {
   const { orderId } = useParams();
   const { data, isError, refetch } = useOrderTracking(orderId ?? null);
+  const [paying, setPaying] = useState(false);
+  const [receiptOpen, setReceiptOpen] = useState(false);
+  const receipt = useQuery({ queryKey: ["customer-receipt", orderId], enabled: receiptOpen && !!orderId, retry: false, queryFn: () => plannedApi.customerReceipt(orderId ?? "") });
 
   if (isError) return <ErrorState title="Couldn't load your order" onRetry={() => refetch()} />;
 
@@ -23,7 +30,6 @@ export default function CustomerTrackingPage() {
   const STAGES = stagesFor(kind);
   const stage = toStage(data?.raw_status ?? data?.status, data?.kitchen_status);
   const currentIdx = data ? Math.max(0, stageIndex(stage, kind)) : 0;
-  const [paying, setPaying] = useState(false);
   const needsPayment = data?.payment_method === "online" && data?.payment_status !== "paid" && stage !== "cancelled";
   const pay = async () => {
     if (!data) return;
@@ -71,6 +77,7 @@ export default function CustomerTrackingPage() {
             </Button>
           )}
           {stage === "cancelled" && <p className="mb-2 text-sm font-semibold text-destructive">This order was cancelled.</p>}
+          {kind !== "dinein" && data?.handover_code && !data.handover_confirmed && stage !== "cancelled" && <div className="bg-accent p-3 rounded-md mb-4"><p className="text-xs text-muted-foreground">Show this code only when you receive your food</p><p className="text-2xl font-bold text-primary">{data.handover_code}</p><p className="text-xs text-muted-foreground">The restaurant verifies it to confirm {kind === "delivery" ? "delivery" : "collection"}.</p></div>}
           <ol className="space-y-2">
             {STAGES.map((s, i) => (
               <li key={s.key} className="flex items-center gap-3">
@@ -113,8 +120,9 @@ export default function CustomerTrackingPage() {
           {data?.restaurant?.phone && (
             <a href={`tel:${data.restaurant.phone}`}><Button variant="outline"><Phone className="h-4 w-4 mr-1" /> Contact Restaurant</Button></a>
           )}
-          <Button variant="outline"><Receipt className="h-4 w-4 mr-1" /> View Receipt</Button>
+          <Button variant="outline" onClick={() => setReceiptOpen(true)}><Receipt className="h-4 w-4 mr-1" /> View Receipt</Button>
         </div>
+        <Dialog open={receiptOpen} onOpenChange={setReceiptOpen}><DialogContent><DialogHeader><DialogTitle>Order receipt</DialogTitle></DialogHeader>{receipt.isLoading ? <Loader2 className="animate-spin text-primary" /> : isNotAvailable(receipt.error) ? <ServerPending feature="Diner receipt" endpoint={receipt.error.endpoint} /> : receipt.error ? <p className="text-sm text-destructive">Your receipt could not load. <Button variant="outline" onClick={() => receipt.refetch()}>Retry</Button></p> : receipt.data ? <div className="space-y-2"><p className="font-semibold">{receipt.data.invoice_number || `Order ${orderId}`}</p><p>{receipt.data.currency || "INR"} {receipt.data.total ?? receipt.data.total_amount ?? "—"}</p>{receipt.data.invoice_date && <p className="text-sm text-muted-foreground">{receipt.data.invoice_date}</p>}</div> : null}</DialogContent></Dialog>
       </div>
     </div>
   );

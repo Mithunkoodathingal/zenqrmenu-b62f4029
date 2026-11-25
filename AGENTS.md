@@ -10,3 +10,8 @@
 - Public identity is centralized in `src/lib/brand.ts` and rendered by `BrandMark`; never derive API URLs or storage identifiers from the brand configuration, so rebrands do not break integrations.
 - The restaurant dashboard retains its existing tab components inside `PortalShell`; grouped desktop and mobile navigation share the same destinations, preserving operational capabilities across layouts.
 - Branch selection in the portal header is shown only for screens that currently consume branch context, so a global-looking filter never implies unimplemented branch scoping.
+- Portal operations run through `portalOperations`; demo Porter state lives in `demo/owner/dispatch` and is triggered idempotently by order Ready transitions, not component mounts, so dispatch survives navigation without inventing live provider endpoints.
+- Owner catering shares the diner package/enquiry store through `demo/cateringStore` and uses planned owner contracts for real accounts, so quotes read back without creating food orders.
+- Staff navigation is derived from the server staff identity through `portalNavigation`; UI visibility is not authorization, and Django must enforce all actions.
+- Service QR destinations use the current deployment origin with explicit service and menu-table context; public restaurant profiles use server-provided menu hrefs rather than fabricating table IDs.
+- RouteScrollReset resets page position on pathname changes only, so diner profile navigation starts at the restaurant identity without moving query-only filters.

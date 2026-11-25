@@ -160,6 +160,7 @@ export default function CustomerAccountPage() {
           </section>
         )}
         <Tabs defaultValue="orders">
+          <Button asChild variant="link" size="sm"><Link to="/profile?device=1">Saved on this device</Link></Button>
           <TabsList><TabsTrigger value="orders">Order history</TabsTrigger><TabsTrigger value="addresses">Addresses</TabsTrigger><TabsTrigger value="profile">My details</TabsTrigger></TabsList>
           <TabsContent value="orders" className="space-y-3 mt-4">
             <QueryState q={orders} feature="Order history" />

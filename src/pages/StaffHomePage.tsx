@@ -6,6 +6,7 @@ import SEO from "@/components/SEO";
 import { ServerPending } from "@/components/common/ServerPending";
 import { plannedApi, isNotAvailable } from "@/lib/api/planned";
 import { normalizeError } from "@/api/client";
+import { STAFF_DESTINATIONS } from "@/lib/portalNavigation";
 
 type Tile = { to: string; label: string; icon: typeof ChefHat; desc: string };
 const TILES: Record<string, Tile[]> = {
@@ -24,7 +25,7 @@ const TILES: Record<string, Tile[]> = {
 /** Role-based landing for staff — the role comes from the server, never chosen here. */
 export default function StaffHomePage() {
   const q = useQuery({ queryKey: ["staff-me"], retry: false, queryFn: plannedApi.staffMe });
-  const tiles = TILES[q.data?.role?.toLowerCase() ?? ""] ?? [];
+  const tiles = (STAFF_DESTINATIONS[q.data?.role?.toLowerCase() ?? ""] ?? []).map(d => ({ ...d, icon: d.to.includes("kitchen") ? ChefHat : d.to.includes("deliver") || d.to.includes("dispatch") ? Bike : LayoutDashboard, desc: "" }));
   return (
     <div className="min-h-screen bg-background">
       <SEO title="Staff | ZenQRMenu" description="Your staff workspace." noindex />

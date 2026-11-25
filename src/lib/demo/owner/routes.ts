@@ -15,6 +15,8 @@ import {
 } from "@/lib/inventoryRules";
 import { normalizePricing } from "@/lib/pricing";
 import { extractMenuItemType } from "@/lib/menuItemType";
+import { syncDemoDispatch, getDemoDispatch } from "./dispatch";
+import { calculateDemoDeliveryQuote } from "../deliveryQuote";
 
 export interface DemoRequest { method: string; path: string; query: URLSearchParams; body: unknown; auth: string | null }
 export interface DemoResponse { status: number; data: unknown }
@@ -93,8 +95,10 @@ function partnerRow(db: OwnerDB, id: number | null) {
 
 export function orderOut(db: OwnerDB, o: DOrder) {
   const res = db.reservations.find((r) => r.order_id === o.id);
+  const dispatch = getDemoDispatch(o.id);
   return {
-    ...o, items: o.order_items.map((i) => ({ ...i, name: i.food_item_name })), total_price_cached: o.total_price, grand_total: o.total_price,
+    ...o, delivery_status: dispatch?.state, handover_confirmed: !!o.handover_confirmed_at,
+    items: o.order_items.map((i) => ({ ...i, name: i.food_item_name })), total_price_cached: o.total_price, grand_total: o.total_price,
     branch_name: branchName(db, o.branch_id), kitchen_status: o.status, delivery_partner: partnerRow(db, o.delivery_partner),
     delivery_partner_id: o.delivery_partner, stock_state: res?.state ?? (orderUsage(o.order_items, db.recipes).length ? "not_reserved" : "no_recipe"),
     restaurant_name: db.restaurant.name, restaurant_latitude: db.location.latitude, restaurant_longitude: db.location.longitude,
@@ -177,6 +181,7 @@ export function setOrderStatus(db: OwnerDB, order: DOrder, status: string): Demo
   if (["completed", "cancelled"].includes(status) && order.delivery_partner) {
     const p = db.partners.find((x) => x.id === order.delivery_partner); if (p) p.is_available = true;
   }
+  syncDemoDispatch(order);
   return null;
 }
 
@@ -204,6 +209,9 @@ export function createOwnerOrder(db: OwnerDB, b: Record<string, any>, email: str
     discount = v.discount; couponCode = v.coupon.code; v.coupon.used_count += 1;
   }
   const tip = num(b.tip_amount);
+  const deliveryQuote = type === "delivery" && b.delivery_latitude != null && b.delivery_longitude != null ? calculateDemoDeliveryQuote({ latitude: Number(db.location.latitude), longitude: Number(db.location.longitude), max_km: Number(db.zone.max_delivery_km), free_km: Number(db.zone.free_delivery_km), per_km: Number(db.zone.charge_per_extra_km), minimum: Number(db.zone.minimum_delivery_order), prep: Number(db.zone.average_prep_minutes), enabled: !!db.zone.enable_delivery }, { latitude: Number(b.delivery_latitude), longitude: Number(b.delivery_longitude) }) : null;
+  if (deliveryQuote && !deliveryQuote.inside_area) return bad("This address is outside the restaurant's delivery area.");
+  if (deliveryQuote && subtotal < deliveryQuote.minimum_order_amount) return bad("The basket is below the delivery minimum.");
   const acct = accountFor(db, branchId);
   const pay = b.payment_method === "online" ? "online" : "cash";
   const id = DEMO_OWNER_ORDER_BASE + 1 + db.orders.reduce((m, o) => Math.max(m, o.id - DEMO_OWNER_ORDER_BASE), 0);
@@ -212,7 +220,8 @@ export function createOwnerOrder(db: OwnerDB, b: Record<string, any>, email: str
     table: table?.id ?? null, table_number: table?.table_number ?? "", order_type: type, status: "pending",
     customer_name: b.customer_name ?? "", customer_phone: b.customer_phone ?? "", customer_email: email ?? b.customer_email ?? "",
     customer_address: b.customer_address, customer_note: b.customer_note, subtotal, discount_amount: discount, coupon_code: couponCode,
-    tip_amount: tip, total_price: Math.max(0, subtotal - discount + tip), payment_method: pay, payment_status: "pending",
+    delivery_latitude: b.delivery_latitude, delivery_longitude: b.delivery_longitude,
+    tip_amount: tip, total_price: Math.max(0, subtotal - discount + tip + (deliveryQuote?.delivery_charge ?? 0)), payment_method: pay, payment_status: "pending",
     payment_account: acct.key_id, razorpay_payment_id: pay === "online" ? `pay_demo${id}` : undefined, settlement_status: "pending",
     delivery_partner: null, order_items: lines,
     ...(type !== "dinein" ? { handover_code: String(1000 + Math.floor(Math.random() * 9000)), handover_confirmed_at: null } : {}), created_at: nowIso(), updated_at: nowIso(), status_history: [{ status: "pending", created_at: nowIso() }],
@@ -688,6 +697,7 @@ const staffFields = (b: Record<string, any>) => {
   return out;
 };
 on("GET", "/api/staff/", (c) => ok(c.db.staff.map(staffOut)));
+on("GET", "/api/staff/me/", () => ok({ id: 1, name: "Demo owner", role: "owner", restaurant_id: DEMO_OWNER_RESTAURANT_ID }));
 on("POST", "/api/staff/create/", (c) => {
   const f = staffFields(B(c)) as Partial<OwnerDB["staff"][number]>;
   if (!f.first_name?.trim()) return ok({ first_name: ["First name is required."] }, 400);
@@ -737,6 +747,7 @@ on("POST", "/api/orders/{id}/assign-partner/", (c) => {
   if (o.delivery_partner) return bad("This order already has a partner. Remove the assignment first.");
   if (!p.is_active || !p.is_available) return bad(`${p.first_name} isn't available right now.`);
   o.delivery_partner = p.id; o.assigned_at = nowIso(); p.is_available = false;
+  syncDemoDispatch(o);
   return ok({ success: true, order: orderOut(c.db, o) });
 });
 on("POST", "/api/orders/{id}/unassign-partner/", (c) => {

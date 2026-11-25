@@ -102,6 +102,7 @@
 }
 
 @layer utilities {
+  .discovery-photo-shade { background: hsl(var(--background) / 0.68); }
   .gradient-primary {
     background: var(--gradient-primary);
   }
@@ -120,6 +121,10 @@
     -webkit-text-fill-color: transparent;
     background-clip: text;
   }
+}
+
+@media (min-width: 768px) {
+  .discovery-photo-shade { background: linear-gradient(90deg, hsl(var(--background) / 0.98) 0%, hsl(var(--background) / 0.9) 35%, hsl(var(--background) / 0.08) 75%); }
 }
 
 @layer utilities {

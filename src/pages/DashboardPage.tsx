@@ -27,6 +27,8 @@ import ReceiptsPage from "@/components/dashboard/ReceiptsPage";
 import ReportsPage from "@/components/dashboard/ReportsPage";
 import OnboardingWizard from "@/components/dashboard/OnboardingWizard";
 import DashboardWidgets from "@/components/dashboard/DashboardWidgets";
+import CateringManager from "@/components/dashboard/CateringManager";
+import DeliveryDispatch from "@/components/dashboard/DeliveryDispatch";
 import KitchenBoard from "@/components/kitchen/KitchenBoard";
 import PartnerManager from "@/components/delivery/PartnerManager";
 import InventoryManager from "@/components/inventory/InventoryManager";
@@ -42,9 +44,13 @@ import { apiGetUser, apiLogout } from "@/lib/api";
 import { fetchOrders } from "@/lib/orderApi";
 import { clearStoredSubscriptionStatus, hasActiveSubscription, useSubscription } from "@/hooks/useSubscription";
 import { useRestaurantProfile } from "@/hooks/useRestaurantData";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { plannedApi } from "@/lib/api/planned";
+import { portalTabsForRole } from "@/lib/portalNavigation";
+import { Button } from "@/components/ui/button";
 
 type DashboardTab =
+  | "dispatch" | "catering"
   | "recipes"
   | "branches"
   | "marketing"
@@ -54,6 +60,7 @@ type DashboardTab =
   | "payments" | "payment-history" | "refunds" | "receipts" | "reports"
   | "analytics" | "subscription";
 const TAB_KEYS: DashboardTab[] = [
+  "dispatch", "catering",
   "overview", "menu", "orders", "kitchen", "qr",
   "restaurant", "location", "delivery", "partners", "inventory",
   "coupons", "reviews", "notifications", "staff",
@@ -80,6 +87,8 @@ const DashboardPage = () => {
   }, [searchParams]);
 
   const [pendingOrderCount, setPendingOrderCount] = useState(0);
+  const staffIdentity = useQuery({ queryKey: ["staff-me"], queryFn: plannedApi.staffMe, retry: false });
+  const roleTabs = portalTabsForRole(staffIdentity.data?.role);
   const { data: restaurantProfile, isLoading: isLoadingProfile } = useRestaurantProfile();
   const { data: subscription, isLoading: isLoadingSubscription } = useSubscription();
 
@@ -194,6 +203,8 @@ const DashboardPage = () => {
     { key: "overview" as const, icon: LayoutDashboard, label: t("dashboard.sidebar.overview", "Overview") },
     { key: "menu" as const, icon: Utensils, label: "Menu management" },
     { key: "orders" as const, icon: ClipboardList, label: "Orders" },
+    { key: "dispatch" as const, icon: Truck, label: "Delivery management" },
+    { key: "catering" as const, icon: Users, label: "Catering enquiries" },
     { key: "kitchen" as const, icon: ChefHat, label: t("dashboard.sidebar.kitchen", "Kitchen (KDS)") },
     { key: "qr" as const, icon: QrCode, label: "Tables & QR" },
     { key: "restaurant" as const, icon: Settings, label: t("dashboard.sidebar.restaurant", "Restaurant") },
@@ -221,14 +232,14 @@ const DashboardPage = () => {
   return (
     <>
       <SEO title="Restaurant portal — OrbitDine" description="Manage restaurant orders, kitchen, menus, delivery, inventory and business operations." canonical="/dashboard" noindex />
-      <PortalShell items={sidebarItems} active={activeTab}
+      <PortalShell items={sidebarItems.filter(i => !roleTabs || roleTabs.includes(i.key))} active={activeTab}
         onSelect={(key) => { if (TAB_KEYS.includes(key as DashboardTab)) { setActiveTab(key as DashboardTab); setSearchParams({ tab: key }); } }}
         restaurantName={restaurantProfile?.name || "Your restaurant"} accountLabel={accountLabel}
         pendingCount={pendingOrderCount} demo={String(restaurantProfile?.id) === "99100"}
         onSearch={() => setSearchOpen(true)} onLogout={handleLogout}
         branchPicker={onboardingStep === 0 && ["inventory", "recipes"].includes(activeTab) ? <BranchSelector /> : undefined}>
         {/* Show Restaurant Settings when navigated there during onboarding */}
-        {onboardingStep > 0 && activeTab === "restaurant" ? (
+        {roleTabs && !roleTabs.includes(activeTab) ? <div className="space-y-3"><h1 className="text-xl font-semibold">Your staff workspace</h1><p className="text-sm text-muted-foreground">This screen is not assigned to your role.</p>{roleTabs[0] && <Button onClick={() => { setActiveTab(roleTabs[0] as DashboardTab); setSearchParams({ tab: roleTabs[0] }); }}>Open my workspace</Button>}</div> : onboardingStep > 0 && activeTab === "restaurant" ? (
           <RestaurantSettings onSavedFirstTime={() => setActiveTab("menu")} />
         ) : onboardingStep > 0 ? (
           <OnboardingWizard
@@ -245,6 +256,8 @@ const DashboardPage = () => {
             )}
 
             {activeTab === "orders" && <OrdersManager onPendingCountChange={setPendingOrderCount} />}
+            {activeTab === "dispatch" && <DeliveryDispatch />}
+            {activeTab === "catering" && <CateringManager />}
 
             {activeTab === "qr" && <QRManager />}
 

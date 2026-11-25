@@ -8,7 +8,11 @@ import type { NearbyRestaurant } from "@/lib/api/delivery";
 import type { CustomerMe, CustomerAddress, CustomerOrderSummary } from "@/lib/api/planned";
 import { DEFAULT_WORKING_HOURS, isRestaurantOpen } from "@/lib/workingHours";
 import { DEMO_OWNER_RESTAURANT_ID, DEMO_OWNER_TABLE_BASE, isOwnerDemoOrder, isOwnerDemoTable, loadDB, saveDB } from "./owner/db";
-import { createOwnerOrder, emailFromCustomerToken, orderOut, ownerPublicMenu } from "./owner/routes";
+import { createOwnerOrder, emailFromCustomerToken, orderOut, ownerPublicMenu, setOrderStatus } from "./owner/routes";
+import { ownerCateringPackages, savedCateringPackages } from "./cateringStore";
+import foodPhoto from "@/assets/orbitdine-food.asset.json";
+import { getDemoDispatch } from "./owner/dispatch";
+import { calculateDemoDeliveryQuote } from "./deliveryQuote";
 
 export const DEMO_ENABLED = true;
 
@@ -96,10 +100,10 @@ function haversine(aLat: number, aLng: number, bLat: number, bLng: number) {
 export function demoNearby(lat: number, lng: number): NearbyRestaurant[] {
   const o = { latitude: lat, longitude: lng };
   return R.map((r): NearbyRestaurant => ({
-    id: DEMO_REST_BASE + r.n, name: r.name, logo: null, cover_image: null,
+    id: DEMO_REST_BASE + r.n, name: r.name, logo: null, cover_image: foodPhoto.url,
     distance_km: Math.round(haversine(o.latitude, o.longitude, r.lat, r.lng) * 10) / 10,
     inside_delivery_area: true, free_delivery_km: 3, charge_per_extra_km: 10, minimum_delivery_order: 150,
-    pickup_available: true, delivery_available: true, average_prep_minutes: r.prep, rating: r.rating, currency_symbol: "₹",
+    pickup_available: true, delivery_available: true, max_delivery_km: 10, average_prep_minutes: r.prep, rating: r.rating, currency_symbol: "₹",
     latitude: r.lat, longitude: r.lng, address: `${r.area}, Kozhikode`, working_hours: DEFAULT_WORKING_HOURS,
     cuisine: r.cuisines, is_open: isRestaurantOpen(DEFAULT_WORKING_HOURS).open, catering_available: r.n === 1 || r.n === 4,
     offers: r.n === 1 ? ["Demo offer: 10% off selected meals"] : [], href: `/menu/${demoTableIdFor(r.n)}`,
@@ -112,12 +116,12 @@ function ownerNearby(lat: number, lng: number): NearbyRestaurant {
   const rl = Number(db.location.latitude), rg = Number(db.location.longitude);
   const hours = db.hours as typeof DEFAULT_WORKING_HOURS;
   return {
-    id: DEMO_OWNER_RESTAURANT_ID, name: String(db.restaurant.name), logo: null, cover_image: null,
+    id: DEMO_OWNER_RESTAURANT_ID, name: String(db.restaurant.name), logo: null, cover_image: foodPhoto.url,
     distance_km: Math.round(haversine(lat, lng, rl, rg) * 10) / 10, inside_delivery_area: true,
     free_delivery_km: Number(db.zone.free_delivery_km), charge_per_extra_km: Number(db.zone.charge_per_extra_km), minimum_delivery_order: Number(db.zone.minimum_delivery_order),
-    pickup_available: !!db.zone.enable_pickup, delivery_available: !!db.zone.enable_delivery, average_prep_minutes: Number(db.zone.average_prep_minutes), rating: 4.5, currency_symbol: "₹",
+    pickup_available: !!db.zone.enable_pickup, delivery_available: !!db.zone.enable_delivery, max_delivery_km: Number(db.zone.max_delivery_km), average_prep_minutes: Number(db.zone.average_prep_minutes), rating: 4.5, currency_symbol: "₹",
     latitude: rl, longitude: rg, address: String(db.location.address), working_hours: hours, cuisine: db.restaurant.cuisines as string[],
-    is_open: isRestaurantOpen(hours).open, catering_available: false,
+    is_open: isRestaurantOpen(hours).open, catering_available: ownerCateringPackages(DEMO_OWNER_RESTAURANT_ID).length > 0,
     offers: db.coupons.filter((c) => c.is_active && c.show_on_menu && c.audience === "everyone").map((c) => c.description || c.code),
     href: `/menu/${DEMO_OWNER_TABLE_BASE + 1}`,
   };
@@ -149,9 +153,9 @@ export function demoReviews(restaurantId: number | string) {
   return {
     count: 3, average_rating: rating,
     reviews: [
-      { id: 1, rating: 5, comment: "Loved the food, quick service!", customer_name: "Anjali", created_at: new Date(Date.now() - 86400000).toISOString() },
-      { id: 2, rating: 4, comment: "Good taste, slightly spicy.", customer_name: "Faisal", created_at: new Date(Date.now() - 3 * 86400000).toISOString() },
-      { id: 3, rating: 4, comment: "Will order again.", customer_name: "Rahul", created_at: new Date(Date.now() - 7 * 86400000).toISOString() },
+      { id: 1, restaurant_rating: 5, rating: 5, comment: "Loved the food, quick service!", customer_name: "Anjali", created_at: new Date(Date.now() - 86400000).toISOString() },
+      { id: 2, restaurant_rating: 4, rating: 4, comment: "Good taste, slightly spicy.", customer_name: "Faisal", created_at: new Date(Date.now() - 3 * 86400000).toISOString() },
+      { id: 3, restaurant_rating: 4, rating: 4, comment: "Will order again.", customer_name: "Rahul", created_at: new Date(Date.now() - 7 * 86400000).toISOString() },
     ],
   };
 }
@@ -207,7 +211,9 @@ export function ownerDemoCreateOrder(payload: Record<string, unknown>) {
   try { token = JSON.parse(localStorage.getItem("zen_customer_session") || "null")?.access ?? null; } catch { /* guest */ }
   const email = isDemoToken(token) ? emailFromCustomerToken(`Bearer ${token}`) : null;
   const me = email ? demoStore.get(email).me : undefined;
-  const res = createOwnerOrder(db, payload, email, me && { name: me.name, phone: me.phone, marketing_opt_in: !!me.marketing_opt_in });
+  const saved = email ? demoStore.get(email).addresses.find(a => a.id === Number(payload.address_id)) : undefined;
+  const enriched = saved ? { ...payload, customer_address: saved.full_address || [saved.house, saved.street, saved.area, saved.city, saved.state, saved.postal_code].filter(Boolean).join(", "), delivery_latitude: Number(saved.latitude), delivery_longitude: Number(saved.longitude) } : payload;
+  const res = createOwnerOrder(db, enriched, email, me && { name: me.name, phone: me.phone, marketing_opt_in: !!me.marketing_opt_in });
   if (res.status >= 400) throw new Error((res.data as { detail: string }).detail);
   saveDB(db);
   return res.data as Record<string, unknown>;
@@ -226,19 +232,32 @@ export function demoCreateOrder(payload: { table?: unknown; restaurant?: unknown
     return { id: i.food_item_id, food_item: i.food_item_id, food_item_name: it?.name ?? "Item", name: it?.name ?? "Item", quantity: i.quantity, price };
   });
   const list = loadOrders();
+  const extra = payload as typeof payload & { address_id?: number; customer_note?: string; customer_phone?: string; tip_amount?: number };
+  const address = demoStore.get().addresses.find(a => a.id === extra.address_id);
+  const quote = payload.order_type === "delivery" && address?.latitude != null && address.longitude != null ? demoDeliveryQuote(Number(menu.restaurant.id), Number(address.latitude), Number(address.longitude)) : null;
+  if (quote && !quote.inside_area) throw new Error("This address is outside the restaurant's delivery area.");
   const id = DEMO_ORDER_BASE + 100 + list.length + 1;
   const order: DemoOrder = {
     id, order_number: `DEMO-${id - DEMO_ORDER_BASE}`, table: byRestaurant ? null : tableId, table_number: byRestaurant ? null : "1",
     restaurant: menu.restaurant.id, restaurant_name: menu.restaurant.name, order_type: payload.order_type ?? "dinein",
     ...((r) => (r ? { restaurant_latitude: r.lat, restaurant_longitude: r.lng, restaurant_phone: r.phone } : {}))(R.find((x) => DEMO_REST_BASE + x.n === menu.restaurant.id)),
     customer_name: payload.customer_name ?? "", status: "pending", items,
+    customer_phone: extra.customer_phone, customer_note: extra.customer_note,
+    ...(address ? { customer_address: address.full_address || [address.house, address.street, address.area, address.city, address.state, address.postal_code].filter(Boolean).join(", "), delivery_latitude: address.latitude, delivery_longitude: address.longitude } : {}),
+    delivery_charge: quote?.delivery_charge ?? 0, tip_amount: extra.tip_amount ?? 0,
     payment_method: (payload as { payment_method?: string }).payment_method === "online" ? "online" : "cash", payment_status: "pending",
     customer_email: sessionEmail(), is_test_order: true,
     ...(byRestaurant ? { handover_code: String(1000 + Math.floor(Math.random() * 9000)), handover_confirmed_at: null } : {}),
-    total_price: items.reduce((s, i) => s + i.price * i.quantity, 0), created_at: new Date().toISOString(), created_ms: Date.now(),
+    total_price: items.reduce((s, i) => s + i.price * i.quantity, 0) + (quote?.delivery_charge ?? 0) + (extra.tip_amount ?? 0), created_at: new Date().toISOString(), created_ms: Date.now(),
   };
   localStorage.setItem(OK, JSON.stringify([...list, order]));
   return order;
+}
+
+export function demoDeliveryQuote(id: number, latitude: number, longitude: number) {
+  const r = demoNearby(KOZHIKODE.latitude, KOZHIKODE.longitude).find(r => r.id === id);
+  if (!r || r.latitude == null || r.longitude == null) throw new Error("Restaurant location unavailable.");
+  return calculateDemoDeliveryQuote({ latitude: r.latitude, longitude: r.longitude, max_km: r.max_delivery_km ?? 10, free_km: r.free_delivery_km, per_km: r.charge_per_extra_km, minimum: r.minimum_delivery_order, prep: r.average_prep_minutes, enabled: r.delivery_available }, { latitude, longitude });
 }
 
 /** Demo orders move forward on their own: received → preparing (20s) → ready (40s) → completed (60s). */
@@ -278,8 +297,11 @@ export function demoConfirmHandover(id: number, code: string): { ok: boolean; me
     const db = loadDB(); const oo = db.orders.find((x) => x.id === id);
     if (!oo) return { ok: false, message: "Order not found." };
     if (String(oo.handover_code) !== code.trim()) return { ok: false, message: "That code doesn't match." };
+    if (oo.handover_confirmed_at) return { ok: true, message: "Handover already confirmed." };
+    if (!["ready", "out_for_delivery"].includes(oo.status)) return { ok: false, message: "Food must be ready before handover." };
     oo.handover_confirmed_at = new Date().toISOString();
-    oo.status = "completed"; if (oo.payment_method === "cash") oo.payment_status = "paid";
+    const result = setOrderStatus(db, oo, "completed");
+    if (result) return { ok: false, message: "Could not complete this order." };
     saveDB(db);
     return { ok: true, message: oo.order_type === "delivery" ? "Delivered — code confirmed." : "Collected — code confirmed." };
   }
@@ -307,7 +329,7 @@ export function ownerDemoDinerOrders(email: string = sessionEmail()): Record<str
   const db = loadDB();
   return db.orders
     .filter((o) => o.order_type !== "dinein" && o.customer_email.toLowerCase() === email.toLowerCase())
-    .map((o) => ({ ...o, restaurant_name: "Zen Demo Kitchen", handover_confirmed: !!o.handover_confirmed_at }));
+    .map((o) => ({ ...o, status: getDemoDispatch(o.id)?.state === "out_for_delivery" && !o.handover_confirmed_at ? "out_for_delivery" : o.status, restaurant_name: "Zen Demo Kitchen", handover_confirmed: !!o.handover_confirmed_at }));
 }
 
 /** The demo diner exists only in this browser, so the real server can't accept its orders. */
@@ -326,6 +348,9 @@ const CATER_KEY = "zen_demo_catering";
 const DEMO_CATER_BASE = 9800000;
 export const isDemoCateringEnquiry = (id: unknown) => DEMO_ENABLED && Number(id) > DEMO_CATER_BASE && Number(id) < DEMO_CATER_BASE + 100000;
 export function demoCateringPackages(restaurantId: number) {
+  const saved = savedCateringPackages(restaurantId);
+  if (saved) return saved;
+  if (restaurantId === DEMO_OWNER_RESTAURANT_ID) return ownerCateringPackages(restaurantId);
   const r = R.find((x) => DEMO_REST_BASE + x.n === Number(restaurantId));
   if (!r || !(r.n === 1 || r.n === 4)) return [];
   const pick = (n: number) => r.items.slice(0, n).map((i) => i.name);
@@ -354,6 +379,7 @@ export function demoCreateCateringEnquiry(input: { restaurant: number; packages:
 export function demoGetCateringEnquiry(id: number) {
   const o = loadCater().find((x) => x.id === id);
   if (!o) throw new Error("Enquiry not found");
-  const quoted = Date.now() - o.created_ms > 20_000;
-  return { ...o, status: quoted ? "quoted" : "requested", quoted_total: quoted ? o.estimated_total : null } as never;
+  // The owner's demo restaurant is manually quoted; canned restaurants retain their guided simulation.
+  const quoted = Number(o.restaurant) !== DEMO_OWNER_RESTAURANT_ID && o.status === "requested" && Date.now() - o.created_ms > 20_000;
+  return { ...o, status: quoted ? "quoted" : o.status, quoted_total: quoted ? o.estimated_total : o.quoted_total } as never;
 }
