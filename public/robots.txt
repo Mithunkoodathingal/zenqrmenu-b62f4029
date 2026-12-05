@@ -11,4 +11,4 @@ Disallow: /reset-password
 Disallow: /payment-success
 Disallow: /payment-failure
 
-Sitemap: https://www.zenqrmenu.com/sitemap.xml
+Sitemap: https://orbitdine.com/sitemap.xml

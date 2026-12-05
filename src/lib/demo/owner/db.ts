@@ -14,7 +14,11 @@ export const DEMO_OWNER_RESTAURANT_ID = 99100;
 export const DEMO_OWNER_TABLE_BASE = 990100; // tables 990101..
 export const DEMO_OWNER_ORDER_BASE = 9950000; // orders 9950001..
 
+let ownerDemoAllowed = false;
+/** Set by the runtime config; when off, a leftover demo owner token is never treated as a demo session. */
+export const allowOwnerDemo = (on: boolean) => { ownerDemoAllowed = on; };
 export const isDemoOwnerSession = () => {
+  if (!ownerDemoAllowed) return false;
   try { return localStorage.getItem("zen_access_token") === DEMO_OWNER_TOKEN; } catch { return false; }
 };
 export const isOwnerDemoTable = (id: unknown) => Number(id) > DEMO_OWNER_TABLE_BASE && Number(id) < DEMO_OWNER_TABLE_BASE + 100;

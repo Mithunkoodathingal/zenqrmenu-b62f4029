@@ -7,7 +7,7 @@ import axios from "axios";
 import { http } from "@/api/client";
 import type { NearbyRestaurant } from "@/lib/api/delivery";
 import type { CateringPackage, CateringEnquiry } from "@/lib/api/catering";
-import { DEMO_ENABLED, DEMO_OTP, DEMO_CUSTOMER_EMAIL, DEMO_PASSWORD, isDemoEmail, demoNearby, demoStore, demoTokenFor, isDemoToken, demoDinerOrders } from "@/lib/demo/demoData";
+import { DEMO_ENABLED, DEMO_DISCOVERY, DEMO_OTP, DEMO_CUSTOMER_EMAIL, DEMO_PASSWORD, isDemoEmail, demoNearby, demoStore, demoTokenFor, isDemoToken, demoDinerOrders } from "@/lib/demo/demoData";
 
 export class NotAvailableYet extends Error {
   constructor(public endpoint: string) {
@@ -324,11 +324,11 @@ export const plannedApi: typeof realApi = {
     return later(undefined as never);
   },
   publicRestaurant: (id) => {
-    const demo = demoNearby(11.2588, 75.7804).find((r) => r.id === id);
+    const demo = DEMO_DISCOVERY ? demoNearby(11.2588, 75.7804).find((r) => r.id === id) : undefined;
     return demo ? later(demo) : realApi.publicRestaurant(id);
   },
   nearby: async (lat, lng, radius) => {
-    if (!DEMO_ENABLED) return realApi.nearby(lat, lng, radius);
+    if (!DEMO_DISCOVERY) return realApi.nearby(lat, lng, radius);
     let real: Awaited<ReturnType<typeof realApi.nearby>> = [];
     try { real = await realApi.nearby(lat, lng, radius); } catch { /* server not ready — demo only */ }
     return [...real, ...demoNearby(lat, lng)];

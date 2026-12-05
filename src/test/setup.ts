@@ -13,3 +13,9 @@ Object.defineProperty(window, "matchMedia", {
     dispatchEvent: () => {},
   }),
 });
+
+// Demo suites run with every Django Admin demo switch on, as the initial migration ships.
+import { applyDemoFlags } from "@/lib/demo/demoData";
+import { allowOwnerDemo } from "@/lib/demo/owner/db";
+applyDemoFlags({ demo_mode_enabled: true, demo_diner_enabled: true, demo_restaurant_enabled: true, demo_discovery_enabled: true });
+allowOwnerDemo(true);

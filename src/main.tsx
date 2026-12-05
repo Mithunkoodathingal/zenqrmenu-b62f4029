@@ -5,14 +5,17 @@ import "./index.css";
 import "./i18n";
 import { ThemeProvider } from "./components/ThemeProvider";
 import { installOwnerDemo } from "./lib/demo/owner/install";
+import { loadRuntimeConfig } from "./lib/runtimeConfig";
 
-// TEMPORARY: demo owner account runs on an in-browser server (src/lib/demo).
-installOwnerDemo();
-
-createRoot(document.getElementById("root")!).render(
+// Demo switches come from Django Admin and must be known before any demo interception installs.
+loadRuntimeConfig().then((cfg) => {
+  // TEMPORARY: demo owner account runs on an in-browser server (src/lib/demo).
+  if (cfg.demo_mode_enabled) installOwnerDemo();
+  createRoot(document.getElementById("root")!).render(
   <ThemeProvider>
     <HelmetProvider>
       <App />
     </HelmetProvider>
   </ThemeProvider>
 );
+});

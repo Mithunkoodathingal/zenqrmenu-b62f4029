@@ -6,7 +6,7 @@
  */
 import axios, { AxiosError, type AxiosAdapter, type InternalAxiosRequestConfig } from "axios";
 import { apiClient as axiosClient } from "@/api/client";
-import { DEMO_ENABLED, demoGetOrder, isDemoOrder } from "@/lib/demo/demoData";
+import { DEMO_ENABLED, DEMO_DINER, DEMO_RESTAURANT, demoGetOrder, isDemoOrder } from "@/lib/demo/demoData";
 import { DEMO_OWNER_RESTAURANT_ID, DEMO_OWNER_USERNAME, DEMO_OWNER_EMAIL, isDemoOwnerSession, isOwnerDemoOrder, loadDB } from "./db";
 import { handleOwnerDemo, type DemoResponse } from "./routes";
 
@@ -46,11 +46,11 @@ async function route(method: string, url: string, rawBody: unknown, auth: string
   const body = await parseBody(rawBody);
   // Kozhikode demo-restaurant orders (pickup/delivery) are tracked from browser storage.
   const pub = method === "GET" ? path.match(/^\/menu\/api\/orders\/(\d+)\/public\/$/) : null;
-  if (pub && isDemoOrder(pub[1]) && !isOwnerDemoOrder(pub[1])) {
+  if (pub && DEMO_DINER && isDemoOrder(pub[1]) && !isOwnerDemoOrder(pub[1])) {
     const o = demoGetOrder(Number(pub[1]));
     return o ? { status: 200, data: o } : { status: 404, data: { detail: "Not found" } };
   }
-  if (!wants(method, path, body, auth)) return null;
+  if (!DEMO_RESTAURANT || !wants(method, path, body, auth)) return null;
   const res = await handleOwnerDemo({ method, path, query: u.searchParams, body, auth });
   if (res) return res;
   // Demo owner on a route the demo doesn't model: answer like a server without the feature.

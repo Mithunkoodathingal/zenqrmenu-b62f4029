@@ -13,7 +13,7 @@ import { setToken, setRefreshToken, setStoredUser } from "@/lib/auth";
 import { clearStoredSubscriptionStatus } from "@/hooks/useSubscription";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
 import { queryClient } from "@/App";
-import { DEMO_ENABLED } from "@/lib/demo/demoData";
+import { DEMO_RESTAURANT } from "@/lib/demo/demoData";
 import { DEMO_OWNER_PASSWORD, DEMO_OWNER_USERNAME } from "@/lib/demo/owner/db";
 
 const LoginPage = () => {
@@ -117,7 +117,7 @@ const LoginPage = () => {
             </Button>
           </form>
 
-          {DEMO_ENABLED && (
+          {DEMO_RESTAURANT && (
             <div className="mt-4 rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm">
               <p className="font-semibold text-foreground">Try the demo restaurant</p>
               <p className="text-muted-foreground mt-0.5">

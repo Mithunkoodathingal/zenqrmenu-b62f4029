@@ -25,7 +25,7 @@ import { loadProfile, toggleFavoriteRestaurant } from "@/lib/customerProfile";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SEO from "@/components/SEO";
-import { DEMO_ENABLED, KOZHIKODE } from "@/lib/demo/demoData";
+import { DEMO_DISCOVERY as DEMO_ENABLED, KOZHIKODE } from "@/lib/demo/demoData";
 import { searchAddress } from "@/lib/geocoding";
 
 type SortKey = "distance" | "eta" | "rating";

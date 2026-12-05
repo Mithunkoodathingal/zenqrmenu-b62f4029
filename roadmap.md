@@ -74,3 +74,8 @@
 - [ ] Live operations remain blocked on Django deployment/official provider integration: owner catering contracts, server staff authorization, email/payment/receipt verification, real delivery booking and provider-charge collection; no backend changed
 - Scheduled Stage 5: platform administration — capability must be established before adding live controls
 - Scheduled Stage 6: full acceptance walkthroughs after remaining stages
+
+## Final remediation
+- [x] Phase 1 audit, Phase 2 Django Admin demo switches (server ZIP Stage 5), Phase 3 website follows switches
+- [ ] Deploy Stage 5 server ZIP + migrate (until then published site hides demo)
+- [ ] Phase 4 move direct server callers to shared client; Phases 5–9

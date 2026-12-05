@@ -1,4 +1,4 @@
-import { DEMO_ENABLED, DEMO_CUSTOMER_EMAIL, DEMO_PASSWORD } from "@/lib/demo/demoData";
+import { DEMO_DINER, DEMO_CUSTOMER_EMAIL, DEMO_PASSWORD } from "@/lib/demo/demoData";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
@@ -116,7 +116,7 @@ export default function CustomerLoginPage() {
       <main className="flex-1 container max-w-md py-10 space-y-4">
         <h1 className="text-2xl font-bold">{title}</h1>
         <p className="text-sm text-muted-foreground">Needed for pick-up, delivery, offers and reviews. Dine-in works without an account. Restaurant owner? <Link to="/login" className="text-primary hover:underline">Restaurant login</Link></p>
-        {DEMO_ENABLED && (mode === "login" || mode === "register") && (
+        {DEMO_DINER && (mode === "login" || mode === "register") && (
           <div className="rounded-lg border border-dashed border-primary/50 bg-primary/5 p-3 text-xs">
             <strong>Demo:</strong> sign in as {DEMO_CUSTOMER_EMAIL} with password <strong>{DEMO_PASSWORD}</strong>. Any other email is a real account and gets a real email.
           </div>

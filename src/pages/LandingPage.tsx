@@ -14,7 +14,7 @@ import { RestaurantCard } from "@/components/customer/RestaurantCard";
 import { CuisineIcon } from "@/components/customer/CuisineIcon";
 import { useCurrentLocation } from "@/hooks/useCurrentLocation";
 import { plannedApi } from "@/lib/api/planned";
-import { DEMO_ENABLED, demoNearby, KOZHIKODE } from "@/lib/demo/demoData";
+import { DEMO_DISCOVERY as DEMO_ENABLED, demoNearby, KOZHIKODE } from "@/lib/demo/demoData";
 import { loadProfile, toggleFavoriteRestaurant } from "@/lib/customerProfile";
 import foodPhoto from "@/assets/orbitdine-food.asset.json";
 

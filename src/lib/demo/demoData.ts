@@ -1,7 +1,7 @@
 /**
  * TEMPORARY DEMO DATA — for UI review only. Remove this folder (and the
  * `isDemo*` hooks that import it) once the real backend endpoints ship.
- * Turn off instantly with DEMO_ENABLED = false.
+ * Switched by Django Admin runtime settings, loaded by src/lib/runtimeConfig.ts before render.
  */
 import type { PublicMenuData } from "@/lib/restaurantApi";
 import type { NearbyRestaurant } from "@/lib/api/delivery";
@@ -14,13 +14,23 @@ import foodPhoto from "@/assets/orbitdine-food.asset.json";
 import { getDemoDispatch } from "./owner/dispatch";
 import { calculateDemoDeliveryQuote } from "./deliveryQuote";
 
-export const DEMO_ENABLED = true;
+/** Live bindings set once at startup by applyDemoFlags; all false until the runtime config allows them. */
+export let DEMO_ENABLED = false;
+export let DEMO_DINER = false;
+export let DEMO_RESTAURANT = false;
+export let DEMO_DISCOVERY = false;
+export function applyDemoFlags(f: { demo_mode_enabled: boolean; demo_diner_enabled: boolean; demo_restaurant_enabled: boolean; demo_discovery_enabled: boolean }) {
+  DEMO_ENABLED = f.demo_mode_enabled;
+  DEMO_DINER = DEMO_ENABLED && f.demo_diner_enabled;
+  DEMO_RESTAURANT = DEMO_ENABLED && f.demo_restaurant_enabled;
+  DEMO_DISCOVERY = DEMO_ENABLED && f.demo_discovery_enabled;
+}
 
 export const DEMO_CUSTOMER_EMAIL = "demo@zenqrmenu.com";
 export const DEMO_OTP = "123456";
 export const DEMO_PASSWORD = "demo1234";
 /** Only this exact email is handled by the browser demo; real emails always go to the server. */
-export const isDemoEmail = (email: string) => DEMO_ENABLED && email.trim().toLowerCase() === DEMO_CUSTOMER_EMAIL;
+export const isDemoEmail = (email: string) => DEMO_DINER && email.trim().toLowerCase() === DEMO_CUSTOMER_EMAIL;
 export const DEMO_TOKEN = "demo-customer-token";
 export const KOZHIKODE = { latitude: 11.2588, longitude: 75.7804 };
 
@@ -29,9 +39,9 @@ const DEMO_REST_BASE = 99000;     // restaurant ids 99001..
 const DEMO_ORDER_BASE = 9900000;  // order ids 9900001..
 
 export const isDemoTable = (id: unknown) => DEMO_ENABLED && Number(id) > DEMO_TABLE_BASE && Number(id) < DEMO_TABLE_BASE + 1000;
-export const isDemoRestaurant = (id: unknown) => DEMO_ENABLED && Number(id) > DEMO_REST_BASE && Number(id) < DEMO_REST_BASE + 1000;
+export const isDemoRestaurant = (id: unknown) => DEMO_DISCOVERY && Number(id) > DEMO_REST_BASE && Number(id) < DEMO_REST_BASE + 1000;
 export const isDemoOrder = (id: unknown) => DEMO_ENABLED && Number(id) > DEMO_ORDER_BASE;
-export const isDemoToken = (t?: string | null) => DEMO_ENABLED && !!t && (t === DEMO_TOKEN || t.startsWith(`${DEMO_TOKEN}:`));
+export const isDemoToken = (t?: string | null) => DEMO_DINER && !!t && (t === DEMO_TOKEN || t.startsWith(`${DEMO_TOKEN}:`));
 /** Demo sessions encode the customer's email so several demo diners can coexist. */
 export const demoTokenFor = (email: string) => (email.toLowerCase() === DEMO_CUSTOMER_EMAIL ? DEMO_TOKEN : `${DEMO_TOKEN}:${email.toLowerCase()}`);
 
