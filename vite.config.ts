@@ -14,6 +14,9 @@ export default defineConfig({
   // The ported OrbitDine app code lives in src/live and imports itself through @live/.
   vite: { resolve: { alias: { "@live": fileURLToPath(new URL("./src/live", import.meta.url)) } } },
   tanstackStart: {
+    // Serve the application as a static SPA on Render; all business data and
+    // authentication continue to come from the external Django API.
+    spa: { enabled: true },
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
