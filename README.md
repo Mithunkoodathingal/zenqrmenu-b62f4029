@@ -1,10 +1,13 @@
-# ZenQR Menu
 
-Digital QR menu platform for restaurants. Frontend (React + Vite + TypeScript + Tailwind) for [zenqrmenu.com](https://www.zenqrmenu.com).
+**Live app**: https://orbitdine-demo-tour.onrender.com
 
 ## Development
 
+Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+
 ```sh
-bun install
-bun run dev
+git clone <this-repository-url>
+cd <repository-name>
+npm i
+npm run dev
 ```

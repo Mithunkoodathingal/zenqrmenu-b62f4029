@@ -2,8 +2,8 @@
 
 # North star
 
-Restaurants serve diners the meals they want to order
+Prospective clients try the builder's work firsthand and choose to hire them.
 
 ## Metric
 
-QR menu orders marked completed each week
+Visitors who place a demo order or open the restaurant portal each month
