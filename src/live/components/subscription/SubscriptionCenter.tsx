@@ -1,19 +1,15 @@
 import { useState } from "react";
-import { Crown, CalendarDays, Receipt, RefreshCw, AlertTriangle } from "lucide-react";
+import { Crown, CalendarDays, Receipt, AlertTriangle } from "lucide-react";
 import { Button } from "@live/components/ui/button";
 import { Progress } from "@live/components/ui/progress";
-import { Switch } from "@live/components/ui/switch";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogDescription,
-  DialogFooter,
 } from "@live/components/ui/dialog";
 import { useSubscriptionCenter } from "@live/hooks/useSubscriptionCenter";
-import { subscriptionCenterApi } from "@live/lib/api/subscriptionCenter";
-import { DEMO_FORCED } from "@live/lib/runtimeConfig";
 import {
   PLANS,
   TRIAL,
@@ -29,21 +25,6 @@ import PlanPicker from "./PlanPicker";
 export default function SubscriptionCenter() {
   const { state: s, usage, loading, error, refresh } = useSubscriptionCenter();
   const [invoice, setInvoice] = useState<History | null>(null);
-  const [action, setAction] = useState<"renew" | "authorize" | null>(null);
-  const [message, setMessage] = useState("");
-  const [busy, setBusy] = useState(false);
-  const run = async (task: () => Promise<unknown>, text: string) => {
-    setBusy(true);
-    try {
-      await task();
-      await refresh();
-      setMessage(text);
-    } catch (e) {
-      setMessage(e instanceof Error ? e.message : "Please try again.");
-    } finally {
-      setBusy(false);
-    }
-  };
   if (loading) return <p className="py-8 text-muted-foreground">Loading your subscription…</p>;
   if (!s || error)
     return (
@@ -54,27 +35,12 @@ export default function SubscriptionCenter() {
     );
   const days = s.end <= 0 ? null : Math.max(0, Math.ceil((s.end - Date.now()) / DAY));
   const target = s.scheduled ?? { tier: s.tier, cycle: s.cycle };
-  const manualTarget = s.status === "active" ? { tier: s.tier, cycle: s.cycle } : target;
   const expiry = s.end <= 0 ? "No scheduled expiry" : new Date(s.end).toLocaleDateString("en-IN", {
     day: "numeric",
     month: "short",
     year: "numeric",
   });
   const isFreePlan = (s.planLabel || "").toLowerCase() === "free";
-  const complete = (success: boolean) =>
-    run(
-      () =>
-        action === "renew"
-          ? subscriptionCenterApi.renew(success ? "success" : "failure")
-          : subscriptionCenterApi.renewal(true, success ? "success" : "failure"),
-      success
-        ? action === "renew"
-          ? "Simulated renewal successful."
-          : "Simulated auto-renewal authorization enabled. No real mandate was created."
-        : action === "renew"
-          ? "Simulated renewal failed. Access dates are unchanged."
-          : "Simulated authorization failed. Auto-renewal remains off.",
-    ).then(() => setAction(null));
   return (
     <div className="space-y-8">
       <header>
@@ -110,10 +76,10 @@ export default function SubscriptionCenter() {
         </div>
         <div>
           <p className="text-sm text-muted-foreground">Renewal</p>
-          <p className="text-xl font-bold mt-1">{isFreePlan ? "No charge" : money(price(target.tier, target.cycle))}</p>
+          <p className="text-xl font-bold mt-1">{isFreePlan || s.status === "trialing" ? "No charge during trial" : money(price(target.tier, target.cycle))}</p>
           <p className="text-sm text-muted-foreground">
             {target.cycle === "annual" ? "Yearly · 12 months access" : "Monthly"} ·{" "}
-            {s.autoRenew ? "Automatic (simulated)" : "Manual"}
+            {s.autoRenew ? "Automatic" : "Manual"}
           </p>
         </div>
       </section>
@@ -126,7 +92,7 @@ export default function SubscriptionCenter() {
             {s.status === "expired"
               ? "Your subscription has expired. Choose a paid plan or renew to restore access. All restaurant data is preserved."
               : s.renewalFailed
-                ? "The simulated automatic renewal failed. Renew manually to restore access."
+                ? "A previous renewal did not complete. Renew manually to restore access."
                 : `Your trial ends in ${days ?? "—"} days. Choose a paid plan to keep your Pro features.`}
           </p>
         </div>
@@ -135,11 +101,6 @@ export default function SubscriptionCenter() {
         <p className="text-sm border-l-4 border-primary p-3 bg-accent/30">
           Scheduled change: {PLANS[s.scheduled.tier]?.name || s.scheduled.tier} ({s.scheduled.cycle}) on {expiry}.
           Current features remain available until then.
-        </p>
-      )}
-      {message && (
-        <p role="status" className="text-sm text-primary">
-          {message}
         </p>
       )}
       <PlanPicker />
@@ -183,43 +144,11 @@ export default function SubscriptionCenter() {
             })}
         </div>
       </section>
-      <section className="border-t pt-6 space-y-4">
-        <h2 className="font-heading text-xl font-bold">Renewal settings</h2>
-        <div className="flex flex-wrap justify-between gap-4 items-center">
-          <div className="space-y-1">
-            <label htmlFor="auto-renew" className="flex gap-3 items-center font-medium">
-              <Switch
-                id="auto-renew"
-                checked={s.autoRenew}
-                disabled={busy || s.status === "trialing" || isFreePlan}
-                onCheckedChange={(enabled) =>
-                  enabled
-                    ? setAction("authorize")
-                    : run(
-                        () => subscriptionCenterApi.renewal(false, "success"),
-                        "Auto-renewal disabled. Access continues to the end of the current period.",
-                      )
-                }
-              />
-              Automatic renewal (simulated)
-            </label>
-            <p className="text-sm text-muted-foreground">
-              {s.status === "trialing"
-                ? "Choose a paid plan before setting up renewal."
-                : isFreePlan
-                  ? "Your current Free plan has no scheduled charge."
-                  : `${money(price(target.tier, target.cycle))} on ${expiry}. No real payment authorization.`}
-            </p>
-          </div>
-          <Button
-            variant="outline"
-            disabled={busy || s.status === "trialing" || isFreePlan}
-            onClick={() => setAction("renew")}
-          >
-            <RefreshCw className="size-4 mr-2" />
-            Renew manually
-          </Button>
-        </div>
+      <section className="border-t pt-6 space-y-3">
+        <h2 className="font-heading text-xl font-bold">Renewal</h2>
+        <p className="text-sm text-muted-foreground">
+          OrbitDine subscriptions are currently renewed manually. Choose your current plan above to make a verified Razorpay payment and extend access. Annual checkout charges ten monthly instalments for twelve months of access.
+        </p>
       </section>
       <section className="border-t pt-6 space-y-4">
         <h2 className="font-heading text-xl font-bold">Subscription history</h2>
@@ -253,7 +182,7 @@ export default function SubscriptionCenter() {
                       <Button
                         variant="ghost"
                         size="icon"
-                        title="Preview simulated invoice"
+                        title="Preview invoice"
                         aria-label={`Preview invoice ${h.reference}`}
                         onClick={() => setInvoice(h)}
                       >
@@ -267,106 +196,12 @@ export default function SubscriptionCenter() {
           </table>
         </div>
       </section>
-      {DEMO_FORCED && (
-        <details className="border-t pt-4 text-sm">
-          <summary className="cursor-pointer text-muted-foreground">Demo testing controls</summary>
-          <div className="flex flex-wrap gap-2 pt-4">
-            {s.status === "trialing" && (
-              <Button
-                variant="outline"
-                disabled={busy}
-                onClick={() =>
-                  run(
-                    () => subscriptionCenterApi.scenario("reminder"),
-                    "Trial reminder preview enabled.",
-                  )
-                }
-              >
-                Trial ending soon
-              </Button>
-            )}
-            <Button
-              variant="outline"
-              disabled={busy}
-              onClick={() =>
-                run(
-                  () => subscriptionCenterApi.scenario("expire"),
-                  "Subscription expired for testing. Restaurant data is untouched.",
-                )
-              }
-            >
-              Simulate expiry
-            </Button>
-            <Button
-              variant="outline"
-              disabled={busy || s.status !== "active"}
-              onClick={() =>
-                run(() => subscriptionCenterApi.scenario("renewal-due"), "Renewal date reached.")
-              }
-            >
-              Reach renewal date
-            </Button>
-            <Button
-              variant="outline"
-              disabled={busy || s.status !== "active"}
-              onClick={() =>
-                run(
-                  () => subscriptionCenterApi.scenario("renewal-due", "failure"),
-                  "Automatic renewal failure simulated.",
-                )
-              }
-            >
-              Fail automatic renewal
-            </Button>
-            {!s.trialUsed && (
-              <Button
-                disabled={busy}
-                onClick={() =>
-                  run(subscriptionCenterApi.startTrial, "Trial started without payment.")
-                }
-              >
-                Start {TRIAL.days}-day trial
-              </Button>
-            )}
-          </div>
-        </details>
-      )}
-      <Dialog open={action !== null} onOpenChange={(o) => !o && !busy && setAction(null)}>
-        <DialogContent className="max-w-lg w-[calc(100%-2rem)]">
-          <DialogHeader>
-            <DialogTitle>
-              {action === "authorize"
-                ? "Simulated renewal authorization"
-                : "Confirm manual renewal"}
-            </DialogTitle>
-            <DialogDescription>
-              {PLANS[(action === "renew" ? manualTarget : target).tier]?.name || (action === "renew" ? manualTarget : target).tier} ·{" "}
-              {(action === "renew" ? manualTarget : target).cycle} ·{" "}
-              {money(
-                price(
-                  (action === "renew" ? manualTarget : target).tier,
-                  (action === "renew" ? manualTarget : target).cycle,
-                ),
-              )}
-              . No money is charged and no actual Razorpay mandate is created.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button disabled={busy} variant="outline" onClick={() => complete(false)}>
-              Simulate failure
-            </Button>
-            <Button disabled={busy} onClick={() => complete(true)}>
-              {busy ? "Processing…" : "Simulate success"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
       <Dialog open={invoice !== null} onOpenChange={(o) => !o && setInvoice(null)}>
         <DialogContent className="max-w-lg w-[calc(100%-2rem)]">
           <DialogHeader>
-            <DialogTitle>OrbitDine · Simulated invoice</DialogTitle>
+            <DialogTitle>OrbitDine · Subscription invoice</DialogTitle>
             <DialogDescription>
-              Demo preview only — not a tax invoice or proof of a real payment.
+              Payment record from the subscription billing system.
             </DialogDescription>
           </DialogHeader>
           {invoice && (

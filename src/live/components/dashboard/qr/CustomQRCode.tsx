@@ -1,5 +1,5 @@
 // Config-driven QR renderer + downloader. Complements StyledQRCode preset renderer.
-import { useEffect, useRef } from "react";
+import { useEffect, useState } from "react";
 import QRCodeStyling from "qr-code-styling";
 import { buildQROptions, type QRCustomConfig } from "./qrConfig";
 
@@ -12,25 +12,41 @@ interface Props {
 }
 
 const CustomQRCode = ({ value, size, config, logoUrl, className }: Props) => {
-  const ref = useRef<HTMLDivElement>(null);
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    if (!ref.current) return;
-    const qr = new QRCodeStyling(buildQROptions(config, value, size, logoUrl));
-    ref.current.innerHTML = "";
-    qr.append(ref.current);
-    return () => {
-      if (ref.current) ref.current.innerHTML = "";
+    let cancelled = false;
+    let objectUrl: string | null = null;
+    setImageUrl(null);
+    setFailed(false);
+    const render = async () => {
+      try {
+        const renderQr = async (withLogo: boolean) => {
+          const safeConfig = withLogo ? config : { ...config, logo: { ...config.logo, enabled: false } };
+          const qr = new QRCodeStyling(buildQROptions(safeConfig, value, size, withLogo ? logoUrl : null));
+          const blob = await qr.getRawData("png") as Blob | null;
+          if (!blob) throw new Error("QR renderer returned no image");
+          return blob;
+        };
+        let blob: Blob;
+        try { blob = await renderQr(Boolean(config.logo.enabled && (config.logo.src || logoUrl))); }
+        catch { blob = await renderQr(false); }
+        if (cancelled) return;
+        objectUrl = URL.createObjectURL(blob);
+        setImageUrl(objectUrl);
+      } catch {
+        if (!cancelled) setFailed(true);
+      }
     };
+    void render();
+    return () => { cancelled = true; if (objectUrl) URL.revokeObjectURL(objectUrl); };
   }, [value, size, config, logoUrl]);
 
-  return (
-    <div
-      ref={ref}
-      className={className}
-      style={{ width: size, height: size, display: "flex", alignItems: "center", justifyContent: "center" }}
-    />
-  );
+  if (failed) return <div className={className} role="img" aria-label="QR code could not be generated" style={{ width: size, height: size, display: "grid", placeItems: "center", background: "#fff", color: "#991b1b", fontSize: 12, textAlign: "center", padding: 8 }}>QR preview unavailable. Try resetting the QR design.</div>;
+  return <div className={className} style={{ width: size, height: size, display: "flex", alignItems: "center", justifyContent: "center", background: "#fff" }}>
+    {imageUrl ? <img src={imageUrl} alt="Table menu QR code" width={size} height={size} style={{ display: "block", width: size, height: size }} /> : <div aria-label="Generating QR code" style={{ width: size, height: size, background: "#fff" }} />}
+  </div>;
 };
 
 const roundRect = (
@@ -81,12 +97,20 @@ export const downloadCustomQR = async (
   const { frame, background } = config;
 
   if (frame.design === "none") {
-    const qr = new QRCodeStyling(buildQROptions(config, value, size, logoUrl));
-    await qr.download({ name: filename, extension: "png" });
+    try {
+      const qr = new QRCodeStyling(buildQROptions(config, value, size, logoUrl));
+      await qr.download({ name: filename, extension: "png" });
+    } catch {
+      const safe = { ...config, logo: { ...config.logo, enabled: false } };
+      const qr = new QRCodeStyling(buildQROptions(safe, value, size, null));
+      await qr.download({ name: filename, extension: "png" });
+    }
     return;
   }
 
-  const img = await loadQRImage(config, value, size, logoUrl);
+  let img: HTMLImageElement;
+  try { img = await loadQRImage(config, value, size, logoUrl); }
+  catch { img = await loadQRImage({ ...config, logo: { ...config.logo, enabled: false } }, value, size, null); }
 
   const pad = Math.max(10, Math.round(size * 0.06));
   const labelPx = Math.max(12, Math.round(size * 0.09));

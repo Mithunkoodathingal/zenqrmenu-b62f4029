@@ -63,13 +63,17 @@ const QRManager = ({ onFirstQRCreated }: { onFirstQRCreated?: () => void } = {})
     const b = allTables.find((t) => t.id === tableId)?.branch_name;
     return b ? `-${b.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}` : "";
   };
-  const handleDownload = (tableId: number, tableNumber: string) => {
-    downloadCustomQR(
+  const handleDownload = async (tableId: number, tableNumber: string) => {
+    try {
+    await downloadCustomQR(
       getMenuUrl(tableId),
       config,
       `${restaurantName}${showBranchName(tableId)}-table-${tableNumber}-qr`,
       restaurantLogoUrl,
     );
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not generate this QR code.");
+    }
   };
 
   const firstTableId = tables.length > 0 ? tables[0].id : null;

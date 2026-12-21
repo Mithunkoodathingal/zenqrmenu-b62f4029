@@ -47,21 +47,19 @@ export default function PlanPicker() {
     setMessage("");
     setSelected(tier);
   };
-  const submit = async (success: boolean) => {
+  const submit = async () => {
     if (!selected) return;
     setBusy(true);
     try {
       if (lower) await subscriptionCenterApi.downgrade(selected, cycle);
-      else await subscriptionCenterApi.purchase(selected, cycle, success ? "success" : "failure");
+      else await subscriptionCenterApi.purchase(selected, cycle);
       await refresh();
       setMessage(
         lower
-          ? "Downgrade scheduled. Your current access remains until the period ends."
-          : success
-            ? "Simulated payment successful. Your plan is now active."
-            : "Simulated payment failed. Your existing plan and data are unchanged.",
+          ? "Cancellation recorded. Your current access remains until the paid period ends."
+          : "Payment verified successfully. Your plan is now active.",
       );
-      if (lower || success) setSelected(null);
+      setSelected(null);
     } catch (e) {
       setMessage(e instanceof Error ? e.message : "Please try again.");
     } finally {
@@ -148,14 +146,13 @@ export default function PlanPicker() {
               <Button
                 className="w-full"
                 variant={tier === "growth" ? "default" : "outline"}
-                disabled={current}
                 onClick={() => choose(tier)}
               >
                 {current
-                  ? "Current Plan"
+                  ? "Renew / extend"
                   : hasPaidPlan && s
                     ? rank(tier) < rank(s.tier)
-                      ? "Downgrade"
+                      ? "Cancel current plan"
                       : tier === s.tier
                         ? "Change billing cycle"
                         : "Upgrade"
@@ -213,16 +210,17 @@ export default function PlanPicker() {
       >
         <DialogContent className="max-w-lg w-[calc(100%-2rem)] max-h-[85dvh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>{lower ? "Schedule downgrade" : "Confirm simulated checkout"}</DialogTitle>
+            <DialogTitle>{lower ? "Cancel current subscription" : "Confirm subscription checkout"}</DialogTitle>
             <DialogDescription>
-              {selected &&
-                `${PLANS[selected].name} · ${cycle === "annual" ? "Yearly" : "Monthly"} · ${money(price(selected, cycle))}`}
+              {selected && (lower
+                ? "Cancel renewal of your current paid subscription"
+                : `${PLANS[selected].name} · ${cycle === "annual" ? "Yearly" : "Monthly"} · ${money(price(selected, cycle))}`)}
             </DialogDescription>
           </DialogHeader>
           {lower ? (
             <div className="text-sm space-y-3">
               <p>
-                Takes effect {s && s.end > 0 ? new Date(s.end).toLocaleDateString() : "at the end of the current period"}. No payment is taken today.
+                This will cancel renewal of your current subscription. Your existing plan remains active until {s && s.end > 0 ? new Date(s.end).toLocaleDateString() : "the end of the current paid period"}, then your account moves to Free. No payment is taken today.
               </p>
               <p>
                 Features no longer available:{" "}
@@ -245,10 +243,8 @@ export default function PlanPicker() {
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">
-              This is a simulated payment. No money is charged and no real recurring mandate is
-              created.{" "}
-              {cycle === "annual" &&
-                "Annual billing charges ten months and provides twelve months of access."}
+              Complete payment securely through Razorpay. OrbitDine activates your plan only after the backend verifies the payment.{" "}
+              {cycle === "annual" && "Annual billing charges ten months and provides twelve months of access."}
             </p>
           )}
           {message && (
@@ -257,13 +253,9 @@ export default function PlanPicker() {
             </p>
           )}
           <DialogFooter>
-            {!lower && (
-              <Button disabled={busy} variant="outline" onClick={() => submit(false)}>
-                Simulate failure
-              </Button>
-            )}
-            <Button disabled={busy} onClick={() => submit(true)}>
-              {busy ? "Processing…" : lower ? "Schedule change" : "Simulate successful payment"}
+            <Button disabled={busy} variant="outline" onClick={() => setSelected(null)}>Close</Button>
+            <Button disabled={busy} onClick={() => submit()}>
+              {busy ? "Processing…" : lower ? "Cancel at period end" : "Continue to secure payment"}
             </Button>
           </DialogFooter>
         </DialogContent>

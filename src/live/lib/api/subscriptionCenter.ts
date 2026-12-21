@@ -1,5 +1,4 @@
 import { apiClient } from "@live/lib/apiClient";
-import { DEMO_FORCED } from "@live/lib/runtimeConfig";
 import { PLANS, type Subscription, type Tier, type Cycle, type Resource, type LiveUsage } from "@live/lib/subscriptions/model";
 const P = {
   currentPlan: "/subscription/api/current/",
@@ -8,13 +7,56 @@ const P = {
   upgrade: "/subscription/api/upgrade/",
   cancel: "/subscription/api/cancel/",
 };
-// Mutations are deliberately demo-only until the Django payment contract is implemented.
-function simulate<T>(path: string, body: unknown = {}) {
-  if (!DEMO_FORCED)
-    return Promise.reject(
-      new Error("Subscription billing is not configured for live payments yet."),
-    );
-  return apiClient.post<T>(path, body);
+type RazorpayOrder = { order_id: string; razorpay_order_id: string; amount: number; currency: string; key: string; plan: string; cycle: Cycle; free?: boolean; success?: boolean; message?: string };
+type RazorpayResult = { razorpay_payment_id: string; razorpay_order_id: string; razorpay_signature: string };
+type RazorpayOptions = {
+  key: string; amount: number; currency: string; name: string; description: string; order_id: string;
+  theme?: { color: string }; modal?: { ondismiss?: () => void };
+  handler: (result: RazorpayResult) => void;
+};
+declare global { interface Window { Razorpay?: new (options: RazorpayOptions) => { open: () => void; on: (event: string, callback: (result: unknown) => void) => void }; } }
+
+async function loadRazorpay() {
+  if (window.Razorpay) return;
+  await new Promise<void>((resolve, reject) => {
+    const existing = document.querySelector<HTMLScriptElement>('script[data-razorpay-checkout="true"]');
+    const script = existing ?? document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.async = true;
+    script.dataset.razorpayCheckout = "true";
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error("Could not load Razorpay Checkout. Check your connection and try again."));
+    if (!existing) document.body.appendChild(script);
+  });
+  if (!window.Razorpay) throw new Error("Razorpay Checkout did not initialize.");
+}
+
+async function purchasePlan(plan: Tier, cycle: Cycle) {
+  const order = await apiClient.post<RazorpayOrder>(P.upgrade, { plan, cycle });
+  if (order.free || order.success) return order;
+  await loadRazorpay();
+  return await new Promise<RazorpayResult>((resolve, reject) => {
+    const RazorpayConstructor = window.Razorpay;
+    if (!RazorpayConstructor) { reject(new Error("Razorpay Checkout is unavailable.")); return; }
+    const checkout = new RazorpayConstructor({
+      key: order.key, amount: order.amount, currency: order.currency,
+      name: "OrbitDine", description: `${order.plan} subscription (${cycle})`,
+      order_id: order.razorpay_order_id, theme: { color: "#ea580c" },
+      modal: { ondismiss: () => reject(new Error("Payment was cancelled. No subscription change was made.")) },
+      handler: async (result) => {
+        try {
+          const verified = await apiClient.post<{ success: boolean; message?: string }>("/subscription/api/verify/", result);
+          if (!verified.success) throw new Error(verified.message || "Payment verification failed.");
+          resolve(result);
+        } catch (error) { reject(error); }
+      },
+    });
+    checkout.on("payment.failed", (failure: unknown) => {
+      const description = (failure as { error?: { description?: string } })?.error?.description;
+      reject(new Error(description || "Payment failed. Your existing subscription is unchanged."));
+    });
+    checkout.open();
+  });
 }
 type AnyRecord = Record<string, unknown>;
 const record = (value: unknown): AnyRecord =>
@@ -44,7 +86,7 @@ export function normalizeCurrentPlan(payload: unknown): Subscription {
     ? PLANS[resolvedTier].name
     : typeof planValue === "string" ? planValue : String(record(planValue).name ?? PLANS[resolvedTier].name);
   const statusValue = String(first(raw.status, raw.subscription_status, raw.is_active === false ? "expired" : "active")).toLowerCase();
-  const status: Subscription["status"] = statusValue.includes("trial") ? "trialing" : (statusValue.includes("expired") || statusValue.includes("inactive") ? "expired" : "active");
+  const status: Subscription["status"] = statusValue.includes("trial") ? "trialing" : (statusValue.includes("expired") || statusValue.includes("inactive") || statusValue.includes("past_due") ? "expired" : "active");
   const start = asDate(first(raw.started_at, raw.start, raw.start_date, raw.created_at)) ?? Date.now();
   const end = asDate(first(raw.renews_at, raw.ends_at, raw.end, raw.expiry_date, raw.expires_at));
   const cycleValue = String(first(raw.cycle, raw.billing_cycle, raw.interval, "monthly")).toLowerCase();
@@ -113,16 +155,7 @@ export const subscriptionCenterApi = {
   currentPlan: async () => normalizeCurrentPlan(await apiClient.get<unknown>(P.currentPlan)),
   usage: async () => normalizeUsage(await apiClient.get<unknown>(P.usage)),
   invoices: () => apiClient.get<Subscription["history"]>(P.invoices),
-  purchase: (plan: Tier, cycle: Cycle, outcome: "success" | "failure") =>
-    simulate<Subscription>(P.upgrade, { plan, cycle, outcome }),
-  downgrade: (plan: Tier, cycle: Cycle) =>
-    simulate<Subscription>("/subscription/api/downgrade/", { plan, cycle }),
-  renew: (outcome: "success" | "failure") =>
-    simulate<Subscription>("/subscription/api/renew/", { outcome }),
-  renewal: (enabled: boolean, outcome: "success" | "failure") =>
-    simulate<Subscription>("/subscription/api/renewal-settings/", { enabled, outcome }),
-  startTrial: () => simulate<Subscription>("/subscription/api/trial/"),
-  scenario: (action: string, outcome: "success" | "failure" = "success") =>
-    simulate<Subscription>("/subscription/api/demo-clock/", { action, outcome }),
-  cancel: () => simulate<Subscription>(P.cancel),
+  purchase: (plan: Tier, cycle: Cycle) => purchasePlan(plan, cycle),
+  downgrade: (_plan: Tier, _cycle: Cycle) => apiClient.post(P.cancel),
+  cancel: () => apiClient.post(P.cancel),
 };

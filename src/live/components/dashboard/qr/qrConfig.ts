@@ -100,7 +100,7 @@ export const FONT_OPTIONS = [
 ];
 
 export const DEFAULT_QR_CONFIG: QRCustomConfig = {
-  logo: { enabled: true, src: null },
+  logo: { enabled: false, src: null },
   background: { color: "#FFFFFF" },
   pattern: {
     type: "rounded",
