@@ -7,12 +7,17 @@ const RTL_LANGS = new Set(["ar", "ur", "he", "fa"]);
 
 export const isRtl = (lng: string) => RTL_LANGS.has(lng.split("-")[0]);
 
-i18n
+export const i18nReady = i18n
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
     resources,
     fallbackLng: "en",
+    // The resources are bundled locally; initialize synchronously so lazy-loaded
+    // pages never render translation keys before the English dictionary is ready.
+    initImmediate: false,
+    returnNull: false,
+    returnEmptyString: false,
     supportedLngs: SUPPORTED_LANGUAGES.map((l) => l.code),
     nonExplicitSupportedLngs: true,
     load: "languageOnly",

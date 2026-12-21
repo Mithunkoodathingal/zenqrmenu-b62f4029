@@ -1,6 +1,6 @@
 /** Browser-only shell for the ported OrbitDine app: language, theme, demo server and shared providers. */
-import type { ReactNode } from "react";
-import "./i18n";
+import { useEffect, useState, type ReactNode } from "react";
+import i18n, { i18nReady } from "./i18n";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "@live/App";
 import { ThemeProvider } from "@live/components/ThemeProvider";
@@ -20,6 +20,23 @@ if (DEMO_FORCED) installOwnerDemo();
 void ready;
 
 export default function LiveRoot({ children }: { children: ReactNode }) {
+  // Keep lazy-loaded pages from calling t() until the bundled dictionaries are ready.
+  const [translationsReady, setTranslationsReady] = useState(i18n.isInitialized);
+
+  useEffect(() => {
+    let mounted = true;
+    void i18nReady.then(
+      () => { if (mounted) setTranslationsReady(true); },
+      (error) => {
+        console.error("OrbitDine translations failed to initialize", error);
+        if (mounted) setTranslationsReady(true);
+      },
+    );
+    return () => { mounted = false; };
+  }, []);
+
+  if (!translationsReady) return null;
+
   return (
     <QueryClientProvider client={queryClient}>
     <ThemeProvider>
